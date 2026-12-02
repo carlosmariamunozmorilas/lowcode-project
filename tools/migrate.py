@@ -19,7 +19,6 @@ How it works:
 
 Standard library only. Works on Windows and Mac with Python 3.10 or newer.
 """
-
 import argparse
 import hashlib
 import os
@@ -93,9 +92,7 @@ def migrate(db_path, schema_dir="schema", quiet=False):
             raise SystemExit(
                 f"{CROSS} {name} has been changed since it was applied to {db_path}.\n"
                 "  Never edit a migration that has already run. Put the file back the way it was\n"
-                "  (git checkout -- schema/"
-                + name
-                + ") and write the change as a NEW numbered file."
+                "  (git checkout -- schema/" + name + ") and write the change as a NEW numbered file."
             )
 
     applied = []
@@ -146,15 +143,9 @@ def split_statements(sql):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Apply schema/NNN_*.sql files in order, once each."
-    )
-    parser.add_argument(
-        "database", help="the database file, for example app.db (created if missing)"
-    )
-    parser.add_argument(
-        "--schema", default="schema", help="folder holding the .sql files (default: schema)"
-    )
+    parser = argparse.ArgumentParser(description="Apply schema/NNN_*.sql files in order, once each.")
+    parser.add_argument("database", help="the database file, for example app.db (created if missing)")
+    parser.add_argument("--schema", default="schema", help="folder holding the .sql files (default: schema)")
     args = parser.parse_args()
 
     print(f"Migrating {args.database} using files in {args.schema}/")
