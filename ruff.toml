@@ -1,0 +1,14 @@
+# Line length chosen by Carlos on 2 Dec 2026 (decision D2): 100, the style the code already uses.
+line-length = 100
+
+# Not our code to restyle: experiments/ holds other AI tools' output kept verbatim as Week 2
+# evidence, and tools/ is the Session 5 kit, kept as supplied.
+extend-exclude = ["experiments", "tools"]
+
+# Which rule families Ruff should check
+[lint]
+select = ["E", "F", "I", "B", "S"]
+
+# pytest uses "assert" on purpose, so allow it in test files only
+[lint.per-file-ignores]
+"test_*.py" = ["S101"]

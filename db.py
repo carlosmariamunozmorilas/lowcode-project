@@ -59,10 +59,21 @@ def load_plan_templates(conn: sqlite3.Connection) -> int:
                    lifecycle_stage, default_window_days, default_post_period_days,
                    default_hurdle_eur, setup_hours, data_fit, featured, source_file)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (p["id"], p["discipline"], p["title"], p["summary"], p["benefit_type"],
-             p["lifecycle_stage"], p["default_window_days"], p["default_post_period_days"],
-             p["default_hurdle_eur"], p["setup_hours"], p["data_fit"], int(p["featured"]),
-             p["source_file"]),
+            (
+                p["id"],
+                p["discipline"],
+                p["title"],
+                p["summary"],
+                p["benefit_type"],
+                p["lifecycle_stage"],
+                p["default_window_days"],
+                p["default_post_period_days"],
+                p["default_hurdle_eur"],
+                p["setup_hours"],
+                p["data_fit"],
+                int(p["featured"]),
+                p["source_file"],
+            ),
         )
         tags = [("moves", m) for m in p["moves"]] + [(f["kind"], f["value"]) for f in p["fits"]]
         for kind, value in tags:

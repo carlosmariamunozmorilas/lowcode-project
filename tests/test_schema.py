@@ -3,40 +3,55 @@
 import sqlite3
 
 import pytest
-
 from conftest import CONSULTANT, LEAD_A, LUNA, add_action
 
 
 def test_16_history_and_months_refuse_update_and_delete(conn):
     action = add_action(conn)
-    conn.execute("""INSERT INTO action_history (action_id, to_status, actor_id)
-                    VALUES (?, 'submitted', ?)""", (action, CONSULTANT))
+    conn.execute(
+        """INSERT INTO action_history (action_id, to_status, actor_id)
+                    VALUES (?, 'submitted', ?)""",
+        (action, CONSULTANT),
+    )
     for statement in ("UPDATE action_history SET note = 'changed'", "DELETE FROM action_history"):
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
             conn.execute(statement)
-    conn.execute("""INSERT INTO components (id, client_id, name, discipline, lifecycle_stage,
+    conn.execute(
+        """INSERT INTO components (id, client_id, name, discipline, lifecycle_stage,
                         benefit_type, measurement, started_on)
                     VALUES (1, ?, 'C', 'automations', 'conversion', 'contribution',
-                            'holdout_kept', '2026-07-01')""", (LUNA,))
-    conn.execute("""INSERT INTO component_months (component_id, client_id, month, recorded_by)
-                    VALUES (1, ?, '2026-08', ?)""", (LUNA, CONSULTANT))
-    for statement in ("UPDATE component_months SET operating_cost_eur = 1",
-                      "DELETE FROM component_months"):
+                            'holdout_kept', '2026-07-01')""",
+        (LUNA,),
+    )
+    conn.execute(
+        """INSERT INTO component_months (component_id, client_id, month, recorded_by)
+                    VALUES (1, ?, '2026-08', ?)""",
+        (LUNA, CONSULTANT),
+    )
+    for statement in (
+        "UPDATE component_months SET operating_cost_eur = 1",
+        "DELETE FROM component_months",
+    ):
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
             conn.execute(statement)
 
 
-@pytest.mark.parametrize("is_service, hashed, automation", [
-    (0, None, None),               # a person without a password
-    (1, "hash", "shop_intake_2"),  # an automation with one
-    (1, None, None),               # an automation without a name
-    (0, "hash", "named"),          # a person with an automation name
-])
+@pytest.mark.parametrize(
+    "is_service, hashed, automation",
+    [
+        (0, None, None),  # a person without a password
+        (1, "hash", "shop_intake_2"),  # an automation with one
+        (1, None, None),  # an automation without a name
+        (0, "hash", "named"),  # a person with an automation name
+    ],
+)
 def test_23_schema_refuses_mismatched_accounts(conn, is_service, hashed, automation):
     with pytest.raises(sqlite3.IntegrityError):
-        conn.execute("""INSERT INTO users (email, full_name, password_hash, is_service,
+        conn.execute(
+            """INSERT INTO users (email, full_name, password_hash, is_service,
                             automation_name) VALUES ('x@test.example', 'X', ?, ?, ?)""",
-                     (hashed, is_service, automation))
+            (hashed, is_service, automation),
+        )
 
 
 def test_24_foreign_keys_on_and_nothing_is_deleted(conn):
@@ -49,15 +64,24 @@ def test_24_foreign_keys_on_and_nothing_is_deleted(conn):
 
 
 def test_44_a_month_row_must_carry_its_components_client(conn):
-    conn.execute("""INSERT INTO components (id, client_id, name, discipline, lifecycle_stage,
+    conn.execute(
+        """INSERT INTO components (id, client_id, name, discipline, lifecycle_stage,
                         benefit_type, measurement, started_on)
                     VALUES (1, ?, 'C', 'automations', 'conversion', 'contribution',
-                            'holdout_kept', '2026-07-01')""", (LUNA,))
+                            'holdout_kept', '2026-07-01')""",
+        (LUNA,),
+    )
     with pytest.raises(sqlite3.IntegrityError, match="must match"):
-        conn.execute("""INSERT INTO component_months (component_id, client_id, month, recorded_by)
-                        VALUES (1, 2, '2026-08', ?)""", (CONSULTANT,))
-    conn.execute("""INSERT INTO component_months (component_id, client_id, month, recorded_by)
-                    VALUES (1, ?, '2026-08', ?)""", (LUNA, CONSULTANT))
+        conn.execute(
+            """INSERT INTO component_months (component_id, client_id, month, recorded_by)
+                        VALUES (1, 2, '2026-08', ?)""",
+            (CONSULTANT,),
+        )
+    conn.execute(
+        """INSERT INTO component_months (component_id, client_id, month, recorded_by)
+                    VALUES (1, ?, '2026-08', ?)""",
+        (LUNA, CONSULTANT),
+    )
 
 
 def test_reviewer_is_never_requester_or_owner_in_the_schema(conn):

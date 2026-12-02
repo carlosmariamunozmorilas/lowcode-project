@@ -8,28 +8,70 @@ owns (status, measured result, decision) are never read from an edit form.
 import sqlite3
 from dataclasses import replace
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 import lifecycle
 import measure
 import roi
-from auth import actor, assigned_people, eligible_lead_ids, get_client, login_required, today
+from auth import (
+    actor,
+    assigned_people,
+    eligible_lead_ids,
+    get_client,
+    login_required,
+    today,
+)
 from db import get_db, transaction
 
 bp = Blueprint("actions", __name__)
 
-TEXT_FIELDS = ("title", "hypothesis", "primary_metric", "lifecycle_stage", "benefit_type",
-               "comparison", "scope_channel", "window_start", "window_end", "benefit_key",
-               "discipline")
-MONEY_FIELDS = ("expected_benefit_eur", "setup_cost_eur", "setup_hours", "operating_cost_eur",
-                "operating_hours", "hurdle_eur")
+TEXT_FIELDS = (
+    "title",
+    "hypothesis",
+    "primary_metric",
+    "lifecycle_stage",
+    "benefit_type",
+    "comparison",
+    "scope_channel",
+    "window_start",
+    "window_end",
+    "benefit_key",
+    "discipline",
+)
+MONEY_FIELDS = (
+    "expected_benefit_eur",
+    "setup_cost_eur",
+    "setup_hours",
+    "operating_cost_eur",
+    "operating_hours",
+    "hurdle_eur",
+)
 INT_FIELDS = ("post_period_days",)
-NOT_NULL_NUMBERS = {"setup_cost_eur", "setup_hours", "operating_cost_eur", "operating_hours",
-                    "hurdle_eur"}
-DISCIPLINES = ("ecommerce", "digital_marketing", "performance_marketing", "digital_growth",
-               "agentic_ai", "automations")
-DEFAULT_COMPARISON = {"contribution": "before_after", "avoided_cost": "invoice",
-                      "enabler": "none"}
+NOT_NULL_NUMBERS = {
+    "setup_cost_eur",
+    "setup_hours",
+    "operating_cost_eur",
+    "operating_hours",
+    "hurdle_eur",
+}
+DISCIPLINES = (
+    "ecommerce",
+    "digital_marketing",
+    "performance_marketing",
+    "digital_growth",
+    "agentic_ai",
+    "automations",
+)
+DEFAULT_COMPARISON = {"contribution": "before_after", "avoided_cost": "invoice", "enabler": "none"}
 
 
 class FormError(ValueError):
@@ -77,7 +119,10 @@ def read_form(form) -> dict:
         raise FormError("unknown discipline")
     if values.get("primary_metric") and values["primary_metric"] not in lifecycle.METRICS:
         raise FormError("the primary metric must come from the vocabulary")
-    if values.get("lifecycle_stage") and values["lifecycle_stage"] not in lifecycle.LIFECYCLE_STAGES:
+    if (
+        values.get("lifecycle_stage")
+        and values["lifecycle_stage"] not in lifecycle.LIFECYCLE_STAGES
+    ):
         raise FormError("unknown lifecycle stage")
     if values.get("benefit_type") and values["benefit_type"] not in lifecycle.BENEFIT_TYPES:
         raise FormError("unknown benefit type")
@@ -136,24 +181,37 @@ def new(client_id):
                 raise FormError("an action needs a title")
             values.setdefault("benefit_type", plan["benefit_type"] if plan else "contribution")
             values.setdefault("discipline", plan["discipline"] if plan else "digital_growth")
-            values["discipline"] = values["discipline"] or (plan["discipline"] if plan
-                                                            else "digital_growth")
+            values["discipline"] = values["discipline"] or (
+                plan["discipline"] if plan else "digital_growth"
+            )
             values["benefit_type"] = values["benefit_type"] or "contribution"
             if values.get("comparison") not in lifecycle.COMPARISONS_FOR[values["benefit_type"]]:
                 values["comparison"] = DEFAULT_COMPARISON[values["benefit_type"]]
             check_scope(client_id, values.get("scope_channel"), values["comparison"])
-            columns = {**values, "client_id": client_id, "requester_id": g.user["id"],
-                       "plan_template_id": plan["id"] if plan else None, "status": "submitted"}
+            columns = {
+                **values,
+                "client_id": client_id,
+                "requester_id": g.user["id"],
+                "plan_template_id": plan["id"] if plan else None,
+                "status": "submitted",
+            }
             with transaction(conn):
                 cur = conn.execute(
                     f"INSERT INTO actions ({', '.join(columns)}) "
-                    f"VALUES ({', '.join('?' for _ in columns)})", tuple(columns.values()))
+                    f"VALUES ({', '.join('?' for _ in columns)})",
+                    tuple(columns.values()),
+                )
                 record(conn, cur.lastrowid, None, "submitted")
         except (FormError, sqlite3.IntegrityError) as error:
             flash(f"Not saved: {error}", "error")
-            return render_template("action_form.html", client=client, plan=plan,
-                                   action=request.form, editing=False,
-                                   **form_choices(client_id)), 400
+            return render_template(
+                "action_form.html",
+                client=client,
+                plan=plan,
+                action=request.form,
+                editing=False,
+                **form_choices(client_id),
+            ), 400
         flash("Action created.", "success")
         return redirect(url_for("actions.show", action_id=cur.lastrowid))
 
@@ -161,21 +219,33 @@ def new(client_id):
     if plan:
         moves = conn.execute(
             """SELECT value FROM plan_template_tags WHERE plan_template_id = ? AND kind = 'moves'
-               ORDER BY value""", (plan["id"],)).fetchall()
+               ORDER BY value""",
+            (plan["id"],),
+        ).fetchall()
         start = today()
         defaults = {
-            "title": plan["title"], "discipline": plan["discipline"],
-            "benefit_type": plan["benefit_type"], "lifecycle_stage": plan["lifecycle_stage"],
+            "title": plan["title"],
+            "discipline": plan["discipline"],
+            "benefit_type": plan["benefit_type"],
+            "lifecycle_stage": plan["lifecycle_stage"],
             "comparison": DEFAULT_COMPARISON[plan["benefit_type"]],
-            "primary_metric": moves[0]["value"] if moves and plan["benefit_type"] != "enabler"
+            "primary_metric": moves[0]["value"]
+            if moves and plan["benefit_type"] != "enabler"
             else ("avoided_cost" if plan["benefit_type"] == "avoided_cost" else None),
-            "setup_hours": plan["setup_hours"], "hurdle_eur": plan["default_hurdle_eur"],
+            "setup_hours": plan["setup_hours"],
+            "hurdle_eur": plan["default_hurdle_eur"],
             "post_period_days": plan["default_post_period_days"],
             "window_start": start.isoformat(),
             "window_end": measure.shift(start.isoformat(), plan["default_window_days"] - 1),
         }
-    return render_template("action_form.html", client=client, plan=plan, action=defaults,
-                           editing=False, **form_choices(client_id))
+    return render_template(
+        "action_form.html",
+        client=client,
+        plan=plan,
+        action=defaults,
+        editing=False,
+        **form_choices(client_id),
+    )
 
 
 @bp.route("/actions/<int:action_id>")
@@ -185,8 +255,13 @@ def show(action_id):
     conn = get_db()
     client = conn.execute("SELECT * FROM clients WHERE id = ?", (action["client_id"],)).fetchone()
     rate = client["hourly_rate_eur"]
-    invested = roi.action_investment(action["setup_cost_eur"], action["setup_hours"],
-                                     action["operating_cost_eur"], action["operating_hours"], rate)
+    invested = roi.action_investment(
+        action["setup_cost_eur"],
+        action["setup_hours"],
+        action["operating_cost_eur"],
+        action["operating_hours"],
+        rate,
+    )
     people = {u["id"]: u["full_name"] for u in conn.execute("SELECT id, full_name FROM users")}
     history = conn.execute(
         "SELECT * FROM action_history WHERE action_id = ? ORDER BY created_at, id", (action_id,)
@@ -199,29 +274,44 @@ def show(action_id):
     if started and action["window_end"] and action["benefit_type"] == "contribution":
         measured = measure.action_measured_benefit(conn, action)
     if started and action["window_end"]:
-        guardrails = measure.window_guardrail_breach(conn, action["client_id"],
-                                                     action["window_start"], action["window_end"])
+        guardrails = measure.window_guardrail_breach(
+            conn, action["client_id"], action["window_start"], action["window_end"]
+        )
     benefit = action["measured_benefit_eur"]
     net = roi.action_net_benefit(benefit, invested) if benefit is not None else None
-    plan = (conn.execute("SELECT * FROM plan_templates WHERE id = ?",
-                         (action["plan_template_id"],)).fetchone()
-            if action["plan_template_id"] else None)
+    plan = (
+        conn.execute(
+            "SELECT * FROM plan_templates WHERE id = ?", (action["plan_template_id"],)
+        ).fetchone()
+        if action["plan_template_id"]
+        else None
+    )
     # The pilot's own groups: an adopted component keeps assigning customers
     # under the same action afterwards.
-    period_end = (measure.measurement_period(action)[1] if action["window_end"]
-                  else "9999-12-31")
+    period_end = measure.measurement_period(action)[1] if action["window_end"] else "9999-12-31"
     groups = conn.execute(
         """SELECT "group", COUNT(*) AS n FROM assignments
            WHERE action_id = ? AND substr(assigned_at, 1, 10) <= ? GROUP BY "group" """,
-        (action_id, period_end)).fetchall()
+        (action_id, period_end),
+    ).fetchall()
     return render_template(
-        "action.html", action=action, client=client, plan=plan, invested=invested, net=net,
+        "action.html",
+        action=action,
+        client=client,
+        plan=plan,
+        invested=invested,
+        net=net,
         roi_value=roi.action_roi(benefit, invested) if benefit is not None else None,
-        people=people, history=history, measured=measured, guardrails=guardrails,
+        people=people,
+        history=history,
+        measured=measured,
+        guardrails=guardrails,
         measurement_end=lifecycle.measurement_end(to_action(action)),
         groups={r["group"]: r["n"] for r in groups},
         allowed=sorted(lifecycle.ALLOWED[action["status"]] - {action["status"]}),
-        choices=form_choices(action["client_id"]), today=today().isoformat())
+        choices=form_choices(action["client_id"]),
+        today=today().isoformat(),
+    )
 
 
 @bp.route("/actions/<int:action_id>/edit", methods=["GET", "POST"])
@@ -241,32 +331,58 @@ def edit(action_id):
                 if comparison and comparison not in lifecycle.COMPARISONS_FOR[benefit_type]:
                     raise FormError(
                         f"a {benefit_type} action needs the comparison: "
-                        + ", ".join(sorted(lifecycle.COMPARISONS_FOR[benefit_type])))
-                current_scope = action["scope_channel"] if "scope_channel" in action.keys() else None
-                check_scope(action["client_id"], values.get("scope_channel", current_scope),
-                            comparison)
-                sets =", ".join(f"{k} = ?" for k in changed)
+                        + ", ".join(sorted(lifecycle.COMPARISONS_FOR[benefit_type]))
+                    )
+                current_scope = (
+                    action["scope_channel"] if "scope_channel" in action.keys() else None
+                )
+                check_scope(
+                    action["client_id"], values.get("scope_channel", current_scope), comparison
+                )
+                sets = ", ".join(f"{k} = ?" for k in changed)
                 with transaction(conn):
-                    conn.execute(f"UPDATE actions SET {sets} WHERE id = ?",
-                                 (*(values[k] for k in changed), action_id))
+                    conn.execute(
+                        f"UPDATE actions SET {sets} WHERE id = ?",
+                        (*(values[k] for k in changed), action_id),
+                    )
         except (FormError, lifecycle.TransitionError, sqlite3.IntegrityError) as error:
             flash(f"Not saved: {error}", "error")
-            return render_template("action_form.html", client=client, plan=None,
-                                   action=request.form, editing=True, action_id=action_id,
-                                   **form_choices(action["client_id"])), 400
+            return render_template(
+                "action_form.html",
+                client=client,
+                plan=None,
+                action=request.form,
+                editing=True,
+                action_id=action_id,
+                **form_choices(action["client_id"]),
+            ), 400
         flash("Saved.", "success")
         return redirect(url_for("actions.show", action_id=action_id))
-    return render_template("action_form.html", client=client, plan=None, action=action,
-                           editing=True, action_id=action_id,
-                           **form_choices(action["client_id"]))
+    return render_template(
+        "action_form.html",
+        client=client,
+        plan=None,
+        action=action,
+        editing=True,
+        action_id=action_id,
+        **form_choices(action["client_id"]),
+    )
 
 
-def move(action_row, to_status: str, ctx: lifecycle.Context, note: str = "",
-         updates: dict | None = None, outbound: str | None = None):
+def move(
+    action_row,
+    to_status: str,
+    ctx: lifecycle.Context,
+    note: str = "",
+    updates: dict | None = None,
+    outbound: str | None = None,
+):
     """Check the transition, then write the change and its history row together."""
     updates = updates or {}
-    candidate = to_action(action_row, **{k: v for k, v in updates.items()
-                                         if k in lifecycle.Action.__dataclass_fields__})
+    candidate = to_action(
+        action_row,
+        **{k: v for k, v in updates.items() if k in lifecycle.Action.__dataclass_fields__},
+    )
     lifecycle.check_transition(candidate, to_status, actor(), ctx)
     conn = get_db()
     columns = {**updates, "status": to_status}
@@ -274,17 +390,20 @@ def move(action_row, to_status: str, ctx: lifecycle.Context, note: str = "",
     with transaction(conn):
         # The WHERE on status makes a stale form fail instead of reviving a
         # cancelled action (the Week 3 bug).
-        cur = conn.execute(f"UPDATE actions SET {sets} WHERE id = ? AND status = ?",
-                           (*columns.values(), action_row["id"], action_row["status"]))
+        cur = conn.execute(
+            f"UPDATE actions SET {sets} WHERE id = ? AND status = ?",
+            (*columns.values(), action_row["id"], action_row["status"]),
+        )
         if cur.rowcount != 1:
             raise lifecycle.TransitionError("the action changed in the meantime; reload it")
         record(conn, action_row["id"], action_row["status"], to_status, note)
         if outbound:
             conn.execute(
                 "INSERT INTO outbound_events (event_type, client_id, entity_id) VALUES (?, ?, ?)",
-                (outbound, action_row["client_id"], action_row["id"]))
+                (outbound, action_row["client_id"], action_row["id"]),
+            )
     if outbound:
-        g.announce = True      # sent to Make after the response is built (app.py)
+        g.announce = True  # sent to Make after the response is built (app.py)
 
 
 def done(action_id, message):
@@ -310,9 +429,14 @@ def assign(action_id):
             raise lifecycle.TransitionError("the owner must work on this client")
         if reviewer_id is not None and reviewer_id not in leads:
             raise lifecycle.TransitionError(
-                "the reviewer must be one of this client's assigned leads")
-        move(action, "assigned", lifecycle.Context(today()),
-             updates={"owner_id": owner_id, "reviewer_id": reviewer_id})
+                "the reviewer must be one of this client's assigned leads"
+            )
+        move(
+            action,
+            "assigned",
+            lifecycle.Context(today()),
+            updates={"owner_id": owner_id, "reviewer_id": reviewer_id},
+        )
     except (lifecycle.TransitionError, sqlite3.IntegrityError) as error:
         return refused(action_id, error)
     return done(action_id, "Assigned.")
@@ -335,8 +459,13 @@ def send_to_review(action_id):
 def approve(action_id):
     action = get_action(action_id, write=True)
     try:
-        move(action, "approved", lifecycle.Context(today()),
-             note=request.form.get("note", ""), outbound="action.approved")
+        move(
+            action,
+            "approved",
+            lifecycle.Context(today()),
+            note=request.form.get("note", ""),
+            outbound="action.approved",
+        )
     except lifecycle.TransitionError as error:
         return refused(action_id, error)
     return done(action_id, "Approved.")
@@ -347,8 +476,13 @@ def approve(action_id):
 def reject(action_id):
     action = get_action(action_id, write=True)
     try:
-        move(action, "rejected", lifecycle.Context(today()), note=request.form.get("note", ""),
-             outbound="action.rejected")
+        move(
+            action,
+            "rejected",
+            lifecycle.Context(today()),
+            note=request.form.get("note", ""),
+            outbound="action.rejected",
+        )
     except lifecycle.TransitionError as error:
         return refused(action_id, error)
     return done(action_id, "Rejected.")
@@ -394,25 +528,45 @@ def close(action_id):
             return refused(action_id, "an avoided cost needs the amount the invoices show")
         updates["confidence"] = "documented"
         updates["evidence_note"] = form.get("evidence_note", "").strip() or None
-    invested = roi.action_investment(action["setup_cost_eur"], action["setup_hours"],
-                                     action["operating_cost_eur"], action["operating_hours"],
-                                     client["hourly_rate_eur"])
+    invested = roi.action_investment(
+        action["setup_cost_eur"],
+        action["setup_hours"],
+        action["operating_cost_eur"],
+        action["operating_hours"],
+        client["hourly_rate_eur"],
+    )
     benefit = updates.get("measured_benefit_eur")
-    breached = any(gr.breached for gr in measure.window_guardrail_breach(
-        conn, action["client_id"], action["window_start"], action["window_end"]))
+    breached = any(
+        gr.breached
+        for gr in measure.window_guardrail_breach(
+            conn, action["client_id"], action["window_start"], action["window_end"]
+        )
+    )
     ctx = lifecycle.Context(
-        today(), net_benefit_eur=None if benefit is None else benefit - invested,
-        guardrail_breached=breached, result_incomplete=incomplete)
+        today(),
+        net_benefit_eur=None if benefit is None else benefit - invested,
+        guardrail_breached=breached,
+        result_incomplete=incomplete,
+    )
     try:
-        move(action, "closed", ctx, note=updates["decision_note"] or "", updates=updates,
-             outbound="action.closed")
+        move(
+            action,
+            "closed",
+            ctx,
+            note=updates["decision_note"] or "",
+            updates=updates,
+            outbound="action.closed",
+        )
     except lifecycle.TransitionError as error:
         return refused(action_id, error)
 
     if updates["decision"] == "adopt" and form.get("add_component") == "1":
         measurement = form.get("measurement")
-        allowed = {"contribution": {"holdout_kept", "pilot_estimate"},
-                   "avoided_cost": {"invoice"}, "enabler": {None}}[action["benefit_type"]]
+        allowed = {
+            "contribution": {"holdout_kept", "pilot_estimate"},
+            "avoided_cost": {"invoice"},
+            "enabler": {None},
+        }[action["benefit_type"]]
         if measurement not in allowed:
             measurement = sorted(allowed, key=str)[0]
         with transaction(conn):
@@ -420,8 +574,17 @@ def close(action_id):
                 """INSERT INTO components (client_id, origin_action_id, name, discipline,
                        lifecycle_stage, benefit_type, measurement, started_on, benefit_key)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (action["client_id"], action_id, action["title"], action["discipline"],
-                 action["lifecycle_stage"], action["benefit_type"], measurement,
-                 today().isoformat(), action["benefit_key"]))
+                (
+                    action["client_id"],
+                    action_id,
+                    action["title"],
+                    action["discipline"],
+                    action["lifecycle_stage"],
+                    action["benefit_type"],
+                    measurement,
+                    today().isoformat(),
+                    action["benefit_key"],
+                ),
+            )
         return done(action_id, "Closed and added to the growth system.")
     return done(action_id, "Closed.")

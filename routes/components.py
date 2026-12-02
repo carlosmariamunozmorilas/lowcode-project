@@ -9,7 +9,16 @@ assigned lead who neither requested nor owned the origin action.
 import re
 import sqlite3
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 import lifecycle
 import measure
@@ -22,8 +31,9 @@ bp = Blueprint("components", __name__)
 
 
 def get_component(component_id: int, *, write: bool = False):
-    component = get_db().execute(
-        "SELECT * FROM components WHERE id = ?", (component_id,)).fetchone()
+    component = (
+        get_db().execute("SELECT * FROM components WHERE id = ?", (component_id,)).fetchone()
+    )
     if component is None:
         abort(404)
     get_client(component["client_id"], write=write)
@@ -45,27 +55,42 @@ def number(form, name, default=0.0):
 def show(component_id):
     component = get_component(component_id)
     conn = get_db()
-    client = conn.execute("SELECT * FROM clients WHERE id = ?",
-                          (component["client_id"],)).fetchone()
+    client = conn.execute(
+        "SELECT * FROM clients WHERE id = ?", (component["client_id"],)
+    ).fetchone()
     rate = client["hourly_rate_eur"]
     months = conn.execute(
         """SELECT cm.*, u.full_name AS recorder,
                   EXISTS (SELECT 1 FROM component_months n WHERE n.supersedes_id = cm.id)
                       AS superseded
            FROM component_months cm JOIN users u ON u.id = cm.recorded_by
-           WHERE component_id = ? ORDER BY month, cm.id""", (component_id,)).fetchall()
+           WHERE component_id = ? ORDER BY month, cm.id""",
+        (component_id,),
+    ).fetchall()
     rows = []
     for m in months:
         cost = roi.component_month_cost(m["operating_cost_eur"], m["operating_hours"], rate)
-        rows.append({"m": m, "cost": cost,
-                     "roi": roi.continuation_roi(m["measured_benefit_eur"], cost)})
-    origin = (conn.execute("SELECT * FROM actions WHERE id = ?",
-                           (component["origin_action_id"],)).fetchone()
-              if component["origin_action_id"] else None)
+        rows.append(
+            {"m": m, "cost": cost, "roi": roi.continuation_roi(m["measured_benefit_eur"], cost)}
+        )
+    origin = (
+        conn.execute(
+            "SELECT * FROM actions WHERE id = ?", (component["origin_action_id"],)
+        ).fetchone()
+        if component["origin_action_id"]
+        else None
+    )
     may_invoice = lifecycle.may_record_invoice_month(
-        actor(), to_action(origin) if origin else None, eligible_lead_ids(component["client_id"]))
-    return render_template("component.html", component=component, client=client, rows=rows,
-                           origin=origin, may_invoice=may_invoice)
+        actor(), to_action(origin) if origin else None, eligible_lead_ids(component["client_id"])
+    )
+    return render_template(
+        "component.html",
+        component=component,
+        client=client,
+        rows=rows,
+        origin=origin,
+        may_invoice=may_invoice,
+    )
 
 
 @bp.route("/components/<int:component_id>/months", methods=["POST"])
@@ -78,9 +103,13 @@ def record_month(component_id):
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
         flash("Refused: the month must look like 2026-10.", "error")
         return redirect(url_for("components.show", component_id=component_id))
-    origin = (conn.execute("SELECT * FROM actions WHERE id = ?",
-                           (component["origin_action_id"],)).fetchone()
-              if component["origin_action_id"] else None)
+    origin = (
+        conn.execute(
+            "SELECT * FROM actions WHERE id = ?", (component["origin_action_id"],)
+        ).fetchone()
+        if component["origin_action_id"]
+        else None
+    )
     try:
         cost = number(form, "operating_cost_eur")
         hours = number(form, "operating_hours")
@@ -89,11 +118,14 @@ def record_month(component_id):
         freed = number(form, "hours_freed", None)
         if component["measurement"] == "invoice":
             if not lifecycle.may_record_invoice_month(
-                    actor(), to_action(origin) if origin else None,
-                    eligible_lead_ids(component["client_id"])):
+                actor(),
+                to_action(origin) if origin else None,
+                eligible_lead_ids(component["client_id"]),
+            ):
                 raise lifecycle.TransitionError(
                     "an invoice month is recorded by an assigned lead who neither requested "
-                    "nor owned the original action")
+                    "nor owned the original action"
+                )
             benefit, confidence = number(form, "measured_benefit_eur", None), "documented"
             if benefit is None:
                 raise ValueError("an invoice month needs the amount the invoices show")
@@ -106,26 +138,34 @@ def record_month(component_id):
                 """SELECT * FROM component_months WHERE id = ? AND component_id = ?
                    AND month = ? AND NOT EXISTS (SELECT 1 FROM component_months n
                                                  WHERE n.supersedes_id = component_months.id)""",
-                (supersedes, component_id, month)).fetchone()
+                (supersedes, component_id, month),
+            ).fetchone()
             if old is None:
-                raise ValueError("a correction must replace this component's current row for "
-                                 "the same month")
+                raise ValueError(
+                    "a correction must replace this component's current row for the same month"
+                )
         else:
             existing = conn.execute(
                 "SELECT 1 FROM component_months WHERE component_id = ? AND month = ?",
-                (component_id, month)).fetchone()
+                (component_id, month),
+            ).fetchone()
             if existing:
                 raise ValueError("this month is already recorded; record a correction instead")
         # Each benefit is counted once: when another component already carries
         # this benefit for the month, this one records its cost and hours only.
         # (Found by the 2 November code review: refusing the whole month lost
         # the cost.)
-        shared = benefit is not None and component["benefit_key"] and conn.execute(
-            """SELECT 1 FROM component_months cm
+        shared = (
+            benefit is not None
+            and component["benefit_key"]
+            and conn.execute(
+                """SELECT 1 FROM component_months cm
                WHERE cm.client_id = ? AND cm.month = ? AND cm.benefit_key = ?
                  AND cm.measured_benefit_eur IS NOT NULL AND cm.component_id <> ?
                  AND NOT EXISTS (SELECT 1 FROM component_months n WHERE n.supersedes_id = cm.id)""",
-            (component["client_id"], month, component["benefit_key"], component_id)).fetchone()
+                (component["client_id"], month, component["benefit_key"], component_id),
+            ).fetchone()
+        )
         if shared:
             benefit, confidence = None, None
         with transaction(conn):
@@ -134,18 +174,37 @@ def record_month(component_id):
                        operating_cost_eur, operating_hours, measured_benefit_eur, confidence,
                        benefit_key, runs, failed_runs, hours_freed, supersedes_id, recorded_by)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (component_id, component["client_id"], month, cost, hours, benefit, confidence,
-                 component["benefit_key"], runs, failed, freed, supersedes, g.user["id"]))
+                (
+                    component_id,
+                    component["client_id"],
+                    month,
+                    cost,
+                    hours,
+                    benefit,
+                    confidence,
+                    component["benefit_key"],
+                    runs,
+                    failed,
+                    freed,
+                    supersedes,
+                    g.user["id"],
+                ),
+            )
     except sqlite3.IntegrityError:
-        flash("Refused: another component already carries this benefit for this month — "
-              "each benefit is counted once.", "error")
+        flash(
+            "Refused: another component already carries this benefit for this month — "
+            "each benefit is counted once.",
+            "error",
+        )
     except (ValueError, lifecycle.TransitionError) as error:
         flash(f"Refused: {error}", "error")
     else:
         if shared:
-            flash("Month recorded with cost and hours only: another component already "
-                  "carries this benefit for the month, and each benefit is counted once.",
-                  "success")
+            flash(
+                "Month recorded with cost and hours only: another component already "
+                "carries this benefit for the month, and each benefit is counted once.",
+                "success",
+            )
         else:
             flash("Month recorded.", "success")
     return redirect(url_for("components.show", component_id=component_id))
@@ -166,6 +225,7 @@ def set_status(component_id):
             # A component brought back from retirement has no retirement date.
             "UPDATE components SET status = ?, retired_on = CASE WHEN ? = 'retired' "
             "THEN date('now') ELSE NULL END WHERE id = ?",
-            (status, status, component_id))
+            (status, status, component_id),
+        )
     flash("Status updated.", "success")
     return redirect(url_for("components.show", component_id=component_id))

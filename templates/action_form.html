@@ -17,7 +17,7 @@
         <div><label for="discipline">Discipline</label>
             <select id="discipline" name="discipline">{% for d in disciplines %}<option value="{{ d }}" {% if action.discipline == d %}selected{% endif %}>{{ d|label }}</option>{% endfor %}</select></div>
         <div><label for="benefit_type">Benefit type</label>
-            <select id="benefit_type" name="benefit_type">{% for b in benefit_types %}<option value="{{ b }}" {% if action.benefit_type == b %}selected{% endif %}>{{ b|label }}</option>{% endfor %}</select></div>
+            <select id="benefit_type" name="benefit_type">{% for b in benefit_types %}<option value="{{ b }}" {% if (action.benefit_type or 'contribution') == b %}selected{% endif %}>{{ b|label }}</option>{% endfor %}</select></div>
         <div><label for="comparison">Comparison</label>
             <select id="comparison" name="comparison"><option value="">—</option>
                 {% for b, cs in comparisons.items() %}{% for cmp in cs|sort %}<option value="{{ cmp }}" {% if action.comparison == cmp %}selected{% endif %}>{{ cmp|label }} ({{ b|label }})</option>{% endfor %}{% endfor %}</select></div>
@@ -34,7 +34,7 @@
 
     <div class="grid">
         <div><label for="expected_benefit_eur">Expected benefit (€)</label><input type="number" step="0.01" id="expected_benefit_eur" name="expected_benefit_eur" value="{{ action.expected_benefit_eur if action.expected_benefit_eur is not none else '' }}"></div>
-        <div><label for="hurdle_eur">Hurdle (€ net)</label><input type="number" step="0.01" min="0" id="hurdle_eur" name="hurdle_eur" value="{{ action.hurdle_eur if action.hurdle_eur is not none else 500 }}"></div>
+        <div><label for="hurdle_eur">Hurdle (€ net)</label><input type="number" step="0.01" min="0" id="hurdle_eur" name="hurdle_eur" value="{{ action.hurdle_eur if action.hurdle_eur is defined and action.hurdle_eur is not none else 500 }}"></div>
         <div><label for="setup_cost_eur">Setup cost (€)</label><input type="number" step="0.01" min="0" id="setup_cost_eur" name="setup_cost_eur" value="{{ action.setup_cost_eur or 0 }}"></div>
         <div><label for="setup_hours">Setup hours</label><input type="number" step="0.5" min="0" id="setup_hours" name="setup_hours" value="{{ action.setup_hours or 0 }}"></div>
         <div><label for="operating_cost_eur">Operating cost for the pilot (€)</label><input type="number" step="0.01" min="0" id="operating_cost_eur" name="operating_cost_eur" value="{{ action.operating_cost_eur or 0 }}"></div>

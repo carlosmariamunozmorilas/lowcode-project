@@ -109,9 +109,7 @@ class ProjectImpact:
     roi_after: float | None
 
 
-def project_impact(
-    actions: Iterable[ActionResult], proposed: ActionResult
-) -> ProjectImpact:
+def project_impact(actions: Iterable[ActionResult], proposed: ActionResult) -> ProjectImpact:
     """What a proposed action would do to the whole project's ROI.
 
     An action can make money and still lower the project's return, when it earns
@@ -145,12 +143,20 @@ def people_cost(hours: float, hourly_rate: float) -> float:
     return hours * hourly_rate
 
 
-def action_investment(setup_cost_eur: float, setup_hours: float,
-                      operating_cost_eur: float, operating_hours: float,
-                      hourly_rate: float) -> float:
+def action_investment(
+    setup_cost_eur: float,
+    setup_hours: float,
+    operating_cost_eur: float,
+    operating_hours: float,
+    hourly_rate: float,
+) -> float:
     """Everything a pilot cost: cash and people time, setup and operation."""
-    return (setup_cost_eur + people_cost(setup_hours, hourly_rate)
-            + operating_cost_eur + people_cost(operating_hours, hourly_rate))
+    return (
+        setup_cost_eur
+        + people_cost(setup_hours, hourly_rate)
+        + operating_cost_eur
+        + people_cost(operating_hours, hourly_rate)
+    )
 
 
 def action_net_benefit(measured_benefit_eur: float, invested: float) -> float:
@@ -164,8 +170,9 @@ def action_roi(measured_benefit_eur: float, invested: float) -> float | None:
     return action_net_benefit(measured_benefit_eur, invested) / invested
 
 
-def component_month_cost(operating_cost_eur: float, operating_hours: float,
-                         hourly_rate: float) -> float:
+def component_month_cost(
+    operating_cost_eur: float, operating_hours: float, hourly_rate: float
+) -> float:
     return operating_cost_eur + people_cost(operating_hours, hourly_rate)
 
 

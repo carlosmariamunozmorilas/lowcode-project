@@ -1,0 +1,32 @@
+Clean-clone test, 2 December 2026 (run by Claude Code, Windows 11, Git Bash)
+Commit tested: origin/main adb2d50 (cloned fresh from GitHub; no .env, no database)
+Steps: exactly the README's 'Run it' section, then pytest, ruff and two requests to the running app.
+
+$ git clone https://github.com/carlosmariamunozmorilas/lowcode-project.git
+$ python3 -m venv .venv && source .venv/Scripts/activate
+$ pip install -r requirements-dev.txt
+$ python scripts/generate_shop_data.py
+$ pytest -q && ruff check .
+$ flask --app app run --port 5055   (then curl)
+
+--- output ---
+Python 3.11.9
+17
+Demo database written to <clone>\marketingops_v2.db: {'orders': 10068, 'refunds': 517, 'assignments': 11152, 'actions': 8, 'component_months': 5}
+158 passed in 74.37s (0:01:14)
+All checks passed!
+GET /login -> 200
+GET / (signed out) -> 302
+(17 = lines printed by 'pip list': 15 packages plus two header lines)
+Result: PASSED. Install, demo data, 158 tests and lint all work from a fresh clone with no .env;
+the app starts without a SECRET_KEY (random key, with a warning) and serves the sign-in page.
+
+--- app log ---
+[2026-12-02 12:16:08,709] WARNING in app: SECRET_KEY is not set; using a random key for this run
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5055
+Press CTRL+C to quit
+127.0.0.1 - - [02/Dec/2026 12:16:11] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 12:16:11] "GET / HTTP/1.1" 302 -
