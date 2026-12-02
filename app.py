@@ -37,8 +37,9 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.jinja_env.filters.update(eur=fmt_eur, pct=fmt_pct, num=fmt_num, label=fmt_label)
 
     def send_announcements() -> int:
-        return outbox.dispatch(db.get_db(), app.config["MAKE_WEBHOOKS"],
-                               app.config["OUTBOX_SECRET"])
+        return outbox.dispatch(
+            db.get_db(), app.config["MAKE_WEBHOOKS"], app.config["OUTBOX_SECRET"]
+        )
 
     @app.after_request
     def announce(response):
@@ -64,8 +65,9 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     @app.errorhandler(403)
     def forbidden(error):
-        return render_template("error.html", code=403,
-                               message=getattr(error, "description", "Not allowed.")), 403
+        return render_template(
+            "error.html", code=403, message=getattr(error, "description", "Not allowed.")
+        ), 403
 
     return app
 

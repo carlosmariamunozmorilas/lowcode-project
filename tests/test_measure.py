@@ -28,13 +28,23 @@ def test_01b_missing_cost_is_incomplete_not_zero():
 
 
 def test_02_holdout_counts_every_assigned_customer_including_non_buyers(conn):
-    action = add_action(conn, comparison="holdout", window_start="2026-06-01",
-                        window_end="2026-06-10", post_period_days=0)
-    other = add_action(conn, comparison="holdout", window_start="2026-06-01",
-                       window_end="2026-06-10", post_period_days=0)
+    action = add_action(
+        conn,
+        comparison="holdout",
+        window_start="2026-06-01",
+        window_end="2026-06-10",
+        post_period_days=0,
+    )
+    other = add_action(
+        conn,
+        comparison="holdout",
+        window_start="2026-06-01",
+        window_end="2026-06-10",
+        post_period_days=0,
+    )
     # Four test customers, one buys; four control customers, none buys.
     assign_customers(conn, action, ["T1", "T2", "T3", "T4"], ["C1", "C2", "C3", "C4"])
-    assign_customers(conn, other, ["T1"], ["C9"])   # T1 is in two actions at once
+    assign_customers(conn, other, ["T1"], ["C9"])  # T1 is in two actions at once
     add_order(conn, "2026-06-05", "T1", revenue=100, product=40, shipping=5, fee=2)  # 53
     result = measure.holdout_benefit(conn, LUNA, action, "2026-06-01", "2026-06-10")
     # (53/4 − 0/4) × 4 test customers = 53, not (53/1 − 0) × 4 = 212.
@@ -45,10 +55,10 @@ def test_02_holdout_counts_every_assigned_customer_including_non_buyers(conn):
 
 
 def test_03_before_after_compares_equal_length_periods(conn):
-    add_order(conn, "2026-06-03", "A", revenue=100)   # before: 1 order
-    add_order(conn, "2026-06-12", "B", revenue=100)   # after: 2 orders
+    add_order(conn, "2026-06-03", "A", revenue=100)  # before: 1 order
+    add_order(conn, "2026-06-12", "B", revenue=100)  # after: 2 orders
     add_order(conn, "2026-06-18", "C", revenue=100)
-    add_order(conn, "2026-06-21", "D", revenue=100)   # outside both
+    add_order(conn, "2026-06-21", "D", revenue=100)  # outside both
     result = measure.before_after_benefit(conn, LUNA, "2026-06-11", "2026-06-20")
     assert result.benefit_eur == pytest.approx(53.0)
     assert result.confidence == "before_after"
@@ -56,8 +66,10 @@ def test_03_before_after_compares_equal_length_periods(conn):
 
 
 def _spend(conn, day: str, channel: str, amount: float) -> None:
-    conn.execute("INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, ?, ?, ?)",
-                 (LUNA, day, channel, amount))
+    conn.execute(
+        "INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, ?, ?, ?)",
+        (LUNA, day, channel, amount),
+    )
 
 
 def test_46_a_channel_scope_measures_that_channel_after_media(conn):
@@ -70,17 +82,24 @@ def test_46_a_channel_scope_measures_that_channel_after_media(conn):
     _spend(conn, "2026-06-05", "google_search", 300.0)
     _spend(conn, "2026-06-15", "google_search", 100.0)
     _spend(conn, "2026-06-15", "meta", 999.0)
-    scoped = measure.before_after_benefit(conn, LUNA, "2026-06-11", "2026-06-20",
-                                          channel="google_search")
-    assert scoped.benefit_eur == pytest.approx((53 - 53) - (100 - 300))   # = 200
+    scoped = measure.before_after_benefit(
+        conn, LUNA, "2026-06-11", "2026-06-20", channel="google_search"
+    )
+    assert scoped.benefit_eur == pytest.approx((53 - 53) - (100 - 300))  # = 200
     assert scoped.confidence == "before_after"
     assert "google_search only" in scoped.detail
     # The whole store, as before D1: contribution only, every channel, no spend.
     whole = measure.before_after_benefit(conn, LUNA, "2026-06-11", "2026-06-20")
     assert whole.benefit_eur == pytest.approx(106 - 53)
     # An action carries its scope into its own result.
-    action = add_action(conn, comparison="before_after", scope_channel="google_search",
-                        window_start="2026-06-11", window_end="2026-06-20", post_period_days=0)
+    action = add_action(
+        conn,
+        comparison="before_after",
+        scope_channel="google_search",
+        window_start="2026-06-11",
+        window_end="2026-06-20",
+        post_period_days=0,
+    )
     row = conn.execute("SELECT * FROM actions WHERE id = ?", (action,)).fetchone()
     assert measure.action_measured_benefit(conn, row).benefit_eur == pytest.approx(200.0)
 
@@ -105,11 +124,13 @@ def test_06_continuation_roi_excludes_setup():
 
 
 def test_07_each_benefit_key_counted_once():
-    result = roi.system_result([
-        roi.ComponentMonth("luna:cart", 1000, 200),
-        roi.ComponentMonth("luna:cart", 1000, 100),   # same outcome: cost only
-        roi.ComponentMonth("luna:report", 500, 100),
-    ])
+    result = roi.system_result(
+        [
+            roi.ComponentMonth("luna:cart", 1000, 200),
+            roi.ComponentMonth("luna:cart", 1000, 100),  # same outcome: cost only
+            roi.ComponentMonth("luna:report", 500, 100),
+        ]
+    )
     assert result.benefit_eur == 1500
     assert result.cost_eur == 400
     assert result.roi == pytest.approx(1100 / 400)
@@ -121,18 +142,29 @@ def test_07b_schema_refuses_a_second_benefit_for_the_same_key_and_month(conn):
             """INSERT INTO components (client_id, name, discipline, lifecycle_stage, benefit_type,
                    measurement, started_on, benefit_key)
                VALUES (?, ?, 'automations', 'conversion', 'contribution', 'holdout_kept',
-                       '2026-07-01', 'luna:cart')""", (LUNA, name))
-    conn.execute("""INSERT INTO component_months (component_id, client_id, month,
+                       '2026-07-01', 'luna:cart')""",
+            (LUNA, name),
+        )
+    conn.execute(
+        """INSERT INTO component_months (component_id, client_id, month,
                         measured_benefit_eur, benefit_key, recorded_by)
-                    VALUES (1, ?, '2026-08', 900, 'luna:cart', ?)""", (LUNA, CONSULTANT))
+                    VALUES (1, ?, '2026-08', 900, 'luna:cart', ?)""",
+        (LUNA, CONSULTANT),
+    )
     with pytest.raises(sqlite3.IntegrityError):
-        conn.execute("""INSERT INTO component_months (component_id, client_id, month,
+        conn.execute(
+            """INSERT INTO component_months (component_id, client_id, month,
                             measured_benefit_eur, benefit_key, recorded_by)
-                        VALUES (2, ?, '2026-08', 900, 'luna:cart', ?)""", (LUNA, CONSULTANT))
+                        VALUES (2, ?, '2026-08', 900, 'luna:cart', ?)""",
+            (LUNA, CONSULTANT),
+        )
     # Cost only for the second component is allowed.
-    conn.execute("""INSERT INTO component_months (component_id, client_id, month,
+    conn.execute(
+        """INSERT INTO component_months (component_id, client_id, month,
                         operating_cost_eur, benefit_key, recorded_by)
-                    VALUES (2, ?, '2026-08', 50, 'luna:cart', ?)""", (LUNA, CONSULTANT))
+                    VALUES (2, ?, '2026-08', 50, 'luna:cart', ?)""",
+        (LUNA, CONSULTANT),
+    )
 
 
 def test_08_an_enabler_never_shows_a_benefit_or_roi():
@@ -146,14 +178,18 @@ def test_10_hours_freed_never_enter_a_benefit(conn):
         """INSERT INTO components (id, client_id, name, discipline, lifecycle_stage, benefit_type,
                measurement, started_on, benefit_key)
            VALUES (1, ?, 'Agent', 'agentic_ai', 'operations', 'avoided_cost', 'invoice',
-                   '2026-07-01', 'k')""", (LUNA,))
-    conn.execute("""INSERT INTO component_months (component_id, client_id, month,
+                   '2026-07-01', 'k')""",
+        (LUNA,),
+    )
+    conn.execute(
+        """INSERT INTO component_months (component_id, client_id, month,
                         operating_cost_eur, measured_benefit_eur, benefit_key, hours_freed,
                         recorded_by) VALUES (1, ?, '2026-08', 100, 200, 'k', 40, ?)""",
-                 (LUNA, LEAD_A))
+        (LUNA, LEAD_A),
+    )
     client = conn.execute("SELECT * FROM clients WHERE id = ?", (LUNA,)).fetchone()
     system = measure.system_month(conn, client, "2026-08")
-    assert system.benefit_eur == 200        # 40 freed hours × €35 would have been €1,400
+    assert system.benefit_eur == 200  # 40 freed hours × €35 would have been €1,400
     assert measure.quality_metrics(conn, LUNA, "2026-08")["hours_freed"] == 40
 
 
@@ -165,28 +201,35 @@ def _months_of_orders(conn, months: dict[str, tuple[int, float]]):
 
 
 def test_26_guardrail_breach_needs_more_than_the_tolerance(conn):
-    _months_of_orders(conn, {"2026-07": (10, 40), "2026-08": (10, 40), "2026-09": (10, 40),
-                             "2026-10": (10, 42)})
+    _months_of_orders(
+        conn, {"2026-07": (10, 40), "2026-08": (10, 40), "2026-09": (10, 40), "2026-10": (10, 42)}
+    )
     current = measure.store_metrics(conn, LUNA, "2026-10")
     baseline = measure.baseline_metrics(conn, LUNA, "2026-10")
     margin = {g.metric: g for g in measure.guardrails(current, baseline)}["margin_pct"]
     assert margin.current == pytest.approx(51.0) and margin.baseline == pytest.approx(53.0)
-    assert not margin.breached      # exactly 2 points lower: within tolerance
+    assert not margin.breached  # exactly 2 points lower: within tolerance
     conn.execute("UPDATE orders SET product_cost_eur = 43 WHERE ordered_at LIKE '2026-10%'")
     current = measure.store_metrics(conn, LUNA, "2026-10")
     margin = {g.metric: g for g in measure.guardrails(current, baseline)}["margin_pct"]
-    assert margin.breached          # 3 points lower
+    assert margin.breached  # 3 points lower
 
 
 def test_28_growth_pnl_adds_up_and_its_identity_holds(conn):
     o1 = add_order(conn, "2026-08-02", "A", revenue=90, discount=10, product=40, shipping=5, fee=2)
     add_order(conn, "2026-08-03", "B", revenue=110, product=50, shipping=6, fee=3)
     add_refund(conn, o1, "2026-08-10", 90, restocked=20)
-    conn.execute("INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, '2026-08-01', 'meta', 100)", (LUNA,))
-    conn.execute("INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, '2026-08-01', 'meta', 30)", (LUNA,))
+    conn.execute(
+        "INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, '2026-08-01', 'meta', 100)",
+        (LUNA,),
+    )
+    conn.execute(
+        "INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, '2026-08-01', 'meta', 30)",
+        (LUNA,),
+    )
     p = measure.growth_pnl(conn, LUNA, "2026-08")
     assert p["net_revenue"].value == 200
-    assert p["discounts"].value == 10           # shown, never subtracted again
+    assert p["discounts"].value == 10  # shown, never subtracted again
     before = 200 - 90 - (90 - 20) - (11 + 5)
     assert p["contribution_before_marketing"].value == pytest.approx(before)
     assert p["contribution_after_marketing"].value == pytest.approx(before - 30)
@@ -202,8 +245,12 @@ def test_29_missing_cost_makes_dependent_lines_incomplete(conn):
     assert p["contribution_before_marketing"].incomplete
     assert not p["net_revenue"].incomplete
     # Review fix D: an incomplete line carries no value, not a zero-assumed one.
-    for line in ("product_cost", "contribution_before_marketing",
-                 "contribution_after_marketing", "margin_pct"):
+    for line in (
+        "product_cost",
+        "contribution_before_marketing",
+        "contribution_after_marketing",
+        "margin_pct",
+    ):
         assert p[line].value is None, line
     assert p["net_revenue"].value == 200
     # A plain SUM() would have reported €40 of product cost as if it were complete.
@@ -212,43 +259,63 @@ def test_29_missing_cost_makes_dependent_lines_incomplete(conn):
 
 
 def test_30_store_contribution_never_enters_an_action_benefit(conn):
-    action = add_action(conn, comparison="holdout", window_start="2026-06-01",
-                        window_end="2026-06-10", post_period_days=0)
+    action = add_action(
+        conn,
+        comparison="holdout",
+        window_start="2026-06-01",
+        window_end="2026-06-10",
+        post_period_days=0,
+    )
     assign_customers(conn, action, ["T1", "T2"], ["C1", "C2"])
     add_order(conn, "2026-06-03", "T1")
     before = measure.holdout_benefit(conn, LUNA, action, "2026-06-01", "2026-06-10").benefit_eur
-    for i in range(20):                       # the store has a great month anyway
+    for i in range(20):  # the store has a great month anyway
         add_order(conn, "2026-06-05", f"walk-in-{i}", revenue=500)
     after = measure.holdout_benefit(conn, LUNA, action, "2026-06-01", "2026-06-10").benefit_eur
     assert before == after
 
 
 def test_41_where_to_grow_lists_only_matching_suitable_measurable_plans(conn):
-    _months_of_orders(conn, {"2026-07": (20, 40), "2026-08": (20, 40), "2026-09": (20, 40),
-                             "2026-10": (12, 40)})   # orders fall 40%
+    _months_of_orders(
+        conn, {"2026-07": (20, 40), "2026-08": (20, 40), "2026-09": (20, 40), "2026-10": (12, 40)}
+    )  # orders fall 40%
     client = conn.execute("SELECT * FROM clients WHERE id = ?", (LUNA,)).fetchone()
     grow = {w["metric"]: w for w in measure.where_to_grow(conn, client, "2026-10")}
     assert "orders" not in grow or all(p["data_fit"] != "no" for p in grow["orders"]["plans"])
-    assert "average_order_value" not in grow          # unchanged: within tolerance
+    assert "average_order_value" not in grow  # unchanged: within tolerance
     for w in grow.values():
         for p in w["plans"]:
-            tags = {r[0] for r in conn.execute(
-                "SELECT value FROM plan_template_tags WHERE plan_template_id = ? AND kind = 'moves'",
-                (p["id"],))}
+            tags = {
+                r[0]
+                for r in conn.execute(
+                    "SELECT value FROM plan_template_tags WHERE plan_template_id = ? AND kind = 'moves'",
+                    (p["id"],),
+                )
+            }
             assert w["metric"] in tags and p["data_fit"] != "no"
-            models = {r[0] for r in conn.execute(
-                """SELECT value FROM plan_template_tags WHERE plan_template_id = ?
-                   AND kind = 'business_model'""", (p["id"],))}
-            assert not models or "dtc" in models      # B2B-only plans never shown to a DTC store
+            models = {
+                r[0]
+                for r in conn.execute(
+                    """SELECT value FROM plan_template_tags WHERE plan_template_id = ?
+                   AND kind = 'business_model'""",
+                    (p["id"],),
+                )
+            }
+            assert not models or "dtc" in models  # B2B-only plans never shown to a DTC store
 
 
 def test_42_refunds_after_the_measurement_period_never_change_a_result(conn):
-    action = add_action(conn, comparison="holdout", window_start="2026-06-01",
-                        window_end="2026-06-10", post_period_days=0)
+    action = add_action(
+        conn,
+        comparison="holdout",
+        window_start="2026-06-01",
+        window_end="2026-06-10",
+        post_period_days=0,
+    )
     assign_customers(conn, action, ["T1"], ["C1"])
     order = add_order(conn, "2026-06-05", "T1")
     before = measure.holdout_benefit(conn, LUNA, action, "2026-06-01", "2026-06-10").benefit_eur
-    add_refund(conn, order, "2026-06-25", 100)        # after the period ends
+    add_refund(conn, order, "2026-06-25", 100)  # after the period ends
     after = measure.holdout_benefit(conn, LUNA, action, "2026-06-01", "2026-06-10").benefit_eur
     assert before == after
-    assert measure.growth_pnl(conn, LUNA, "2026-06")["refunds"].value == 100   # still in its month
+    assert measure.growth_pnl(conn, LUNA, "2026-06")["refunds"].value == 100  # still in its month

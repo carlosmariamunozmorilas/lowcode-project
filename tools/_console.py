@@ -4,6 +4,7 @@ Some Windows terminals (and Git Bash) cannot show the tick and cross
 characters. If the terminal cannot encode them, we fall back to plain text
 so the tools never crash just because of a symbol.
 """
+
 import sys
 
 

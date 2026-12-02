@@ -16,8 +16,12 @@ from test_api import batch, count
 
 def send(client, raw: bytes, automation: str = "shop_intake"):
     signature = hmac.new(SECRETS[automation].encode(), raw, hashlib.sha256).hexdigest()
-    return client.post("/api/events", data=raw, content_type="application/json",
-                       headers={"X-Automation": automation, "X-Signature": signature})
+    return client.post(
+        "/api/events",
+        data=raw,
+        content_type="application/json",
+        headers={"X-Automation": automation, "X-Signature": signature},
+    )
 
 
 def body(**changes) -> bytes:
@@ -95,8 +99,13 @@ REPORT_CASES = {
 
 @pytest.mark.parametrize("change", REPORT_CASES.values(), ids=REPORT_CASES.keys())
 def test_bad_report_draft_is_refused_without_a_crash(client, app_conn, change):
-    event = {"event_type": "report_draft", "external_id": "R-1", "client_id": LUNA,
-             "month": "2026-10", "draft_text": "October went well."}
+    event = {
+        "event_type": "report_draft",
+        "external_id": "R-1",
+        "client_id": LUNA,
+        "month": "2026-10",
+        "draft_text": "October went well.",
+    }
     for key, value in change.items():
         if value is ...:
             event.pop(key)

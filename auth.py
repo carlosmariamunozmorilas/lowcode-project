@@ -49,15 +49,21 @@ def load_user() -> None:
     user_id = session.get("user_id")
     if user_id is None:
         return
-    user = get_db().execute(
-        "SELECT * FROM users WHERE id = ? AND is_active = 1 AND is_service = 0", (user_id,)
-    ).fetchone()
+    user = (
+        get_db()
+        .execute(
+            "SELECT * FROM users WHERE id = ? AND is_active = 1 AND is_service = 0", (user_id,)
+        )
+        .fetchone()
+    )
     if user is None:
         session.clear()
         return
     g.user = user
-    g.roles = frozenset(r["role"] for r in get_db().execute(
-        "SELECT role FROM user_roles WHERE user_id = ?", (user_id,)))
+    g.roles = frozenset(
+        r["role"]
+        for r in get_db().execute("SELECT role FROM user_roles WHERE user_id = ?", (user_id,))
+    )
 
 
 def actor() -> lifecycle.User:
@@ -65,6 +71,7 @@ def actor() -> lifecycle.User:
 
 
 # --- CSRF ------------------------------------------------------------------------
+
 
 def csrf_token() -> str:
     if "csrf" not in session:
@@ -84,12 +91,14 @@ def check_csrf() -> None:
 
 # --- decorators and access ---------------------------------------------------------
 
+
 def login_required(view):
     @functools.wraps(view)
     def wrapped(**kwargs):
         if g.user is None:
             return redirect(url_for("auth.login", next=request.path))
         return view(**kwargs)
+
     return wrapped
 
 
@@ -101,13 +110,16 @@ def role_required(*roles):
             if not g.roles & set(roles):
                 abort(403, f"This page needs the role: {' or '.join(roles)}.")
             return view(**kwargs)
+
         return wrapped
+
     return decorator
 
 
 def assigned_client_ids() -> set[int]:
     rows = get_db().execute(
-        "SELECT client_id FROM client_assignments WHERE user_id = ?", (g.user["id"],))
+        "SELECT client_id FROM client_assignments WHERE user_id = ?", (g.user["id"],)
+    )
     return {r["client_id"] for r in rows}
 
 
@@ -117,8 +129,11 @@ def get_client(client_id: int, *, write: bool = False):
     Admin may read every client; only people assigned to a client may change
     its data.
     """
-    client = get_db().execute(
-        "SELECT * FROM clients WHERE id = ? AND is_active = 1", (client_id,)).fetchone()
+    client = (
+        get_db()
+        .execute("SELECT * FROM clients WHERE id = ? AND is_active = 1", (client_id,))
+        .fetchone()
+    )
     if client is None:
         abort(404)
     if client_id in assigned_client_ids():
@@ -141,28 +156,39 @@ def eligible_lead_ids(client_id: int) -> frozenset[int]:
 
 
 def assigned_people(client_id: int) -> list:
-    return get_db().execute(
-        """SELECT u.id, u.full_name, GROUP_CONCAT(r.role) AS roles FROM users u
+    return (
+        get_db()
+        .execute(
+            """SELECT u.id, u.full_name, GROUP_CONCAT(r.role) AS roles FROM users u
            JOIN client_assignments a ON a.user_id = u.id AND a.client_id = ?
            JOIN user_roles r ON r.user_id = u.id
            WHERE u.is_active = 1 AND u.is_service = 0
            GROUP BY u.id ORDER BY u.full_name""",
-        (client_id,),
-    ).fetchall()
+            (client_id,),
+        )
+        .fetchall()
+    )
 
 
 # --- routes --------------------------------------------------------------------------
+
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = get_db().execute(
-            "SELECT * FROM users WHERE lower(email) = ? AND is_active = 1", (email,)).fetchone()
+        user = (
+            get_db()
+            .execute("SELECT * FROM users WHERE lower(email) = ? AND is_active = 1", (email,))
+            .fetchone()
+        )
         # A service account has no password hash and can never sign in.
-        if user is None or user["password_hash"] is None or not check_password_hash(
-                user["password_hash"], password):
+        if (
+            user is None
+            or user["password_hash"] is None
+            or not check_password_hash(user["password_hash"], password)
+        ):
             flash("Email or password is not right.", "error")
             return render_template("login.html", email=email), 401
         session.clear()

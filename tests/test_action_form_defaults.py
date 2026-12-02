@@ -49,7 +49,7 @@ def test_action_saved_from_the_untouched_form_keeps_those_defaults(client, app_c
     # Assert
     assert response.status_code == 302
     row = app_conn.execute(
-        "SELECT hurdle_eur, benefit_type FROM actions WHERE title = ?",
-        ("Defaults check",)).fetchone()
+        "SELECT hurdle_eur, benefit_type FROM actions WHERE title = ?", ("Defaults check",)
+    ).fetchone()
     assert row["hurdle_eur"] == 500
     assert row["benefit_type"] == "contribution"

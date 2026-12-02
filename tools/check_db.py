@@ -16,6 +16,7 @@ A cross means "fix this". A warning sign means "have a look and decide".
 The tool exits with code 1 if there is any cross, so you can use it in tests
 or GitHub Actions later in the course.
 """
+
 import argparse
 import os
 import re
@@ -27,8 +28,19 @@ sys.dont_write_bytecode = True  # keep tools/ free of __pycache__ folders
 sys.path.insert(0, HERE)
 from _console import CROSS, TICK, WARN  # noqa: E402
 
-SKIP_DIRS = {".git", ".venv", "venv", "env", "node_modules", "__pycache__", ".pytest_cache",
-             "site-packages", ".idea", ".vscode", "migrations_backup"}
+SKIP_DIRS = {
+    ".git",
+    ".venv",
+    "venv",
+    "env",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    "site-packages",
+    ".idea",
+    ".vscode",
+    "migrations_backup",
+}
 
 problems = 0
 warnings = 0
@@ -56,24 +68,34 @@ def note(text):
 
 # ---------------------------------------------------------------- database
 
+
 def check_database(db_path):
     print(f"\nDATABASE: {db_path}")
     if not os.path.exists(db_path):
-        bad(f"There is no file called {db_path}. Run tools/migrate.py first, or check the folder you are in.")
+        bad(
+            f"There is no file called {db_path}. Run tools/migrate.py first, or check the folder you are in."
+        )
         return
     conn = sqlite3.connect(db_path)
-    tables = [r[0] for r in conn.execute(
-        "SELECT name FROM sqlite_master WHERE type = 'table' "
-        "AND name NOT LIKE 'sqlite_%' AND name != 'schema_migrations' ORDER BY name")]
+    tables = [
+        r[0]
+        for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name NOT LIKE 'sqlite_%' AND name != 'schema_migrations' ORDER BY name"
+        )
+    ]
     if not tables:
         bad("No tables found. Did the migration run? Try: python tools/migrate.py " + db_path)
         conn.close()
         return
     ok(f"{len(tables)} table(s) found: {', '.join(tables)}")
     has_log = conn.execute(
-        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_migrations'").fetchone()
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_migrations'"
+    ).fetchone()
     if has_log:
-        applied = [r[0] for r in conn.execute("SELECT filename FROM schema_migrations ORDER BY filename")]
+        applied = [
+            r[0] for r in conn.execute("SELECT filename FROM schema_migrations ORDER BY filename")
+        ]
         ok(f"Migrations recorded: {', '.join(applied) if applied else 'none'}")
     else:
         warn("No schema_migrations table, so this database was not built with tools/migrate.py.")
@@ -91,15 +113,19 @@ def check_database(db_path):
             by_table.setdefault((table, parent), []).append(rowid)
         for (table, parent), rowids in by_table.items():
             shown = ", ".join(str(r) for r in rowids[:10])
-            bad(f"{len(rowids)} row(s) in {table} point at a row in {parent} that does not exist "
-                f"(row id: {shown}). Foreign keys were not being enforced when these went in.")
+            bad(
+                f"{len(rowids)} row(s) in {table} point at a row in {parent} that does not exist "
+                f"(row id: {shown}). Foreign keys were not being enforced when these went in."
+            )
     conn.close()
 
 
 def check_table(conn, table):
     print(f"\nTABLE: {table}")
     quoted = '"' + table.replace('"', '""') + '"'
-    columns = conn.execute(f"PRAGMA table_info({quoted})").fetchall()  # table name from sqlite_master, not user input
+    columns = conn.execute(
+        f"PRAGMA table_info({quoted})"
+    ).fetchall()  # table name from sqlite_master, not user input
     # columns: cid, name, type, notnull, default, pk
     pk = [c[1] for c in sorted(columns, key=lambda c: c[5]) if c[5]]
     if pk:
@@ -127,15 +153,23 @@ def check_table(conn, table):
     if uniques:
         ok(f"UNIQUE: {'; '.join(uniques)}")
     else:
-        warn("No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?")
+        warn(
+            "No UNIQUE rule. Is there anything here that must never be duplicated (email, code, tag)?"
+        )
 
-    create_sql = conn.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name = ?", (table,)).fetchone()[0] or ""
+    create_sql = (
+        conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name = ?", (table,)
+        ).fetchone()[0]
+        or ""
+    )
     checks = len(re.findall(r"\bCHECK\s*\(", create_sql, re.IGNORECASE))
     if checks:
         ok(f"CHECK rules: {checks}")
     else:
-        warn("No CHECK rule. Is there a column with a fixed list of allowed values, or a number/date with limits?")
+        warn(
+            "No CHECK rule. Is there a column with a fixed list of allowed values, or a number/date with limits?"
+        )
 
     foreign_keys = conn.execute(f"PRAGMA foreign_key_list({quoted})").fetchall()
     # id, seq, table, from, to, on_update, on_delete, match
@@ -143,11 +177,15 @@ def check_table(conn, table):
         parent, child_col, parent_col, on_delete = fk[2], fk[3], fk[4] or "id", fk[6].upper()
         where = f"{table}.{child_col} -> {parent}.{parent_col}"
         if on_delete == "CASCADE":
-            warn(f"Foreign key {where}, ON DELETE CASCADE: deleting a {parent} silently deletes its "
-                 f"{table} rows. Decision needed: was this yours? Write the reason in docs/data-model.md.")
+            warn(
+                f"Foreign key {where}, ON DELETE CASCADE: deleting a {parent} silently deletes its "
+                f"{table} rows. Decision needed: was this yours? Write the reason in docs/data-model.md."
+            )
         elif on_delete == "NO ACTION":
-            bad(f"Foreign key {where}, no delete rule chosen (NO ACTION is the default). "
-                "Decide RESTRICT, CASCADE or SET NULL and write the reason in docs/data-model.md.")
+            bad(
+                f"Foreign key {where}, no delete rule chosen (NO ACTION is the default). "
+                "Decide RESTRICT, CASCADE or SET NULL and write the reason in docs/data-model.md."
+            )
         else:
             ok(f"Foreign key {where}, ON DELETE {on_delete}")
     if not foreign_keys:
@@ -156,8 +194,10 @@ def check_table(conn, table):
 
 # ---------------------------------------------------------------- source code
 
-SQL_WORD = (r"(SELECT\s.*?\bFROM\b|INSERT\s+INTO\b|UPDATE\s+\S+\s+SET\b|DELETE\s+FROM\b|"
-            r"REPLACE\s+INTO\b|CREATE\s+TABLE\b|DROP\s+TABLE\b|ALTER\s+TABLE\b)")
+SQL_WORD = (
+    r"(SELECT\s.*?\bFROM\b|INSERT\s+INTO\b|UPDATE\s+\S+\s+SET\b|DELETE\s+FROM\b|"
+    r"REPLACE\s+INTO\b|CREATE\s+TABLE\b|DROP\s+TABLE\b|ALTER\s+TABLE\b)"
+)
 GLUED_SQL = [
     # cursor.execute(f"..."), conn.execute(f'...')
     (re.compile(r"\.execute(?:many|script)?\(\s*[rR]?[fF][\"']"), "an f-string inside execute()"),
@@ -234,16 +274,22 @@ def check_source(src):
 
     if lists:
         for rel, number, name in lists:
-            warn(f"{rel} line {number}: a list called '{name}' at the top of the file. "
-                 "If it holds your app's data, that data disappears when the app restarts.")
+            warn(
+                f"{rel} line {number}: a list called '{name}' at the top of the file. "
+                "If it holds your app's data, that data disappears when the app restarts."
+            )
     else:
         ok("No lists at the top of a file that look like in-memory storage.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Plain-English health check for a SQLite database and its code.")
+    parser = argparse.ArgumentParser(
+        description="Plain-English health check for a SQLite database and its code."
+    )
     parser.add_argument("database", help="the database file, for example app.db")
-    parser.add_argument("--src", default=None, help="your project folder to scan for .py files (for example: .)")
+    parser.add_argument(
+        "--src", default=None, help="your project folder to scan for .py files (for example: .)"
+    )
     args = parser.parse_args()
 
     print("CA2 data layer check")

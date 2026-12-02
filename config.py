@@ -33,8 +33,9 @@ WEBHOOK_SETTINGS = {
 
 def make_webhooks() -> dict[str, str]:
     """Event type → Make webhook URL, for the ones configured in the environment."""
-    return {event: os.environ[name] for event, name in WEBHOOK_SETTINGS.items()
-            if os.environ.get(name)}
+    return {
+        event: os.environ[name] for event, name in WEBHOOK_SETTINGS.items() if os.environ.get(name)
+    }
 
 
 def automation_secrets() -> dict[str, str]:

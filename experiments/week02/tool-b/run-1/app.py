@@ -2,7 +2,8 @@ from flask import Flask
 
 app = Flask(__name__)
 
-@app.route('/', methods=['GET'])
+
+@app.route("/", methods=["GET"])
 def index():
     return """<!DOCTYPE html>
 <html lang="en">
@@ -17,6 +18,7 @@ def index():
 </body>
 </html>"""
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     # Runs on port 5000 with debug disabled, as requested
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)
