@@ -25,6 +25,8 @@ yet.** Update this table when they are.
 | Governance policy | [`governance-policy.md`](governance-policy.md) | CA2 | Week 11 | not started |
 | Workflow automation portfolio | [`ca1-portfolio.md`](ca1-portfolio.md) | CA1, 40% | end of Week 12 | A1 written up; A2–A5 built in Make, not written up |
 | Presentation (10 min + 5 min questions) | [`presentation/outline.md`](presentation/outline.md) | CA2 | Week 12 | not started |
+| Presentation script, slide by slide | [`presentation/script.md`](presentation/script.md) | CA2 | Week 12 | first draft; slides 5 and 7 ✍️ |
+| Presentation slides (deck in Claude, downloads as .pptx/PDF) | https://claude.ai/artifact/Vaw9pZycKdbNGDfaEttjYq | CA2 | Week 12 | 8 slides, placeholders |
 | Answers to likely questions | [`presentation/qa-prep.md`](presentation/qa-prep.md) | CA2 | Week 12 | not started |
 | Three forum answers, before the session | [`week12-forum-answers.md`](week12-forum-answers.md) | Week 12 Block A | before the Week 12 session | not started |
 | 500-word reflective statement | [`reflective-statement.md`](reflective-statement.md) | Week 12 Block B | after the Week 12 session | not started |
