@@ -8,12 +8,28 @@ owns (status, measured result, decision) are never read from an edit form.
 import sqlite3
 from dataclasses import replace
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 import lifecycle
 import measure
 import roi
-from auth import actor, assigned_people, eligible_lead_ids, get_client, login_required, today
+from auth import (
+    actor,
+    assigned_people,
+    eligible_lead_ids,
+    get_client,
+    login_required,
+    today,
+)
 from db import get_db, transaction
 
 bp = Blueprint("actions", __name__)

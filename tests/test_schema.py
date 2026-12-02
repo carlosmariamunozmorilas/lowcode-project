@@ -3,7 +3,6 @@
 import sqlite3
 
 import pytest
-
 from conftest import CONSULTANT, LEAD_A, LUNA, add_action
 
 

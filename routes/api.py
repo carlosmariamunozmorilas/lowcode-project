@@ -17,7 +17,6 @@ import hmac
 import json
 import math
 import sqlite3
-
 from datetime import date, timedelta
 
 from flask import Blueprint, current_app, g, jsonify, request

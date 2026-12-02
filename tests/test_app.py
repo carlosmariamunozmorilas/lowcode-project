@@ -1,10 +1,22 @@
 """Routes, access and the workflow end to end: spec v2 §11 tests 13–15, 17, 21, 34, 35, 38."""
 
 import pytest
+from conftest import (
+    CONSULTANT,
+    INTAKE,
+    LEAD_A,
+    LEAD_B,
+    LUNA,
+    OTHER,
+    OTHER_CONSULTANT,
+    PASSWORD,
+    add_action,
+    login,
+    post,
+    ready_action,
+)
 
 import routes.actions
-from conftest import (CONSULTANT, INTAKE, LEAD_A, LEAD_B, LUNA, OTHER, OTHER_CONSULTANT, PASSWORD,
-                      add_action, login, post, ready_action)
 
 
 def test_sign_in_and_out(client):

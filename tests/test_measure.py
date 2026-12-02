@@ -3,11 +3,18 @@
 import sqlite3
 
 import pytest
+from conftest import (
+    CONSULTANT,
+    LEAD_A,
+    LUNA,
+    add_action,
+    add_order,
+    add_refund,
+    assign_customers,
+)
 
 import measure
 import roi
-from conftest import (CONSULTANT, LEAD_A, LUNA, add_action, add_order, add_refund,
-                      assign_customers)
 
 
 def test_01_order_contribution_never_subtracts_the_discount_again():

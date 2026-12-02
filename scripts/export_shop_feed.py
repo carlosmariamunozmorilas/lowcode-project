@@ -28,8 +28,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import db  # noqa: E402
 import generate_shop_data as gen  # noqa: E402
+
+import db  # noqa: E402
 
 COLUMNS = ("date", "client_id", "client_code", "external_id", "expected_rows",
            "expected_revenue_eur", "orders_json", "refunds_json", "sessions_json",

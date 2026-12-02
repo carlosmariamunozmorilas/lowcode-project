@@ -5,8 +5,16 @@ from datetime import date
 
 import pytest
 
-from lifecycle import (Action, Context, TransitionError, User, check_edit, check_transition,
-                       component_review_due, may_record_invoice_month)
+from lifecycle import (
+    Action,
+    Context,
+    TransitionError,
+    User,
+    check_edit,
+    check_transition,
+    component_review_due,
+    may_record_invoice_month,
+)
 
 REQUESTER, OWNER, REVIEWER, OTHER_LEAD, ADMIN = 1, 2, 3, 4, 5
 TODAY = date(2026, 11, 2)

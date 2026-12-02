@@ -10,9 +10,7 @@ import hmac
 import json
 
 import pytest
-
 from conftest import LUNA, SECRETS
-
 from test_api import batch, count
 
 

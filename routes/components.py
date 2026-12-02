@@ -9,7 +9,16 @@ assigned lead who neither requested nor owned the origin action.
 import re
 import sqlite3
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 import lifecycle
 import measure

@@ -11,9 +11,9 @@ All of it runs on a temporary database (the `conn` fixture), never the demo one.
 import sqlite3
 
 import pytest
+from conftest import CONSULTANT, LUNA, build
 
 import db
-from conftest import CONSULTANT, LUNA, build
 
 CLIENT_COLUMNS = """INSERT INTO clients (name, sector, products, audience, main_channels,
     avg_order_value_eur, contribution_margin, purchase_frequency, monthly_budget_eur,

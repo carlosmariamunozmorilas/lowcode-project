@@ -6,9 +6,18 @@ import json
 import urllib.error
 from datetime import date
 
+from conftest import (
+    CONSULTANT,
+    LEAD_A,
+    LUNA,
+    OTHER,
+    SECRETS,
+    add_action,
+    ready_action,
+    signed,
+)
+
 import outbox
-from conftest import (CONSULTANT, LEAD_A, LUNA, OTHER, SECRETS, add_action, ready_action,
-                      signed)
 from routes.api import business_days_between
 
 
