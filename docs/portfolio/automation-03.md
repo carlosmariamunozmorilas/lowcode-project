@@ -1,0 +1,115 @@
+# Automation 3 — Below-target alert · *triggered by an app event*
+
+**Week 7 · built 16 November 2026** · Make, team *CCT APP*, folder *Scaling · course
+automations* · **status: built, inactive, not yet run.** It starts when automation 2 loads a day of
+shop data, so it runs for the first time after automation 2 does.
+
+When new data arrives for a client store, the app recalculates its numbers. If the store's growth
+system, or one of its running components, is now **below the client's ROI target**, or a test has
+**finished measuring with no result recorded**, the client's consultants get one email about it,
+once per item per month, with a link to the page in the app.
+
+> **Who wrote what.** The scenario, the app side and this description were produced with Claude
+> Code. The ✍️ parts are Carlos's.
+
+---
+
+## 1 · The business problem
+
+**What is done by hand today:** a consultant opens each client's dashboard to see whether anything
+slipped below target, or remembers to chase a test whose measuring period ended. With several
+clients, a problem can sit unnoticed until the monthly report.
+
+| | |
+|---|---|
+| Who does it | ✍️ |
+| How often | ✍️ |
+| How long it takes | ✍️ |
+| What it costs when missed | ✍️ *e.g. a month of a component running below target* |
+
+**Why an event, not a schedule.** The only moment a flag can change is when new data is loaded, so
+the app announces `data.loaded` and the check runs then, not on a timer that would mostly find
+nothing new.
+
+## 2 · Architecture
+
+```mermaid
+flowchart LR
+    APP1[(App: batch accepted)] -->|outbox, ids only:<br/>data.loaded, client_id| W[1 · Make webhook]
+    W --> P[2 · Path to read]
+    P --> G[3 · App: what deserves an alert?<br/>signed GET /api/alerts]
+    G --> I[4 · One flag at a time]
+    I --> J[5 · Alert record, JSON built by Make]
+    J --> S[6 · Record it in the app<br/>signed POST /api/events]
+    S --> R{7 · App's answer}
+    R -->|201 new| M[8 · Email the client's<br/>consultants, link to the page] --> L1[9 · Run log: sent]
+    R -->|200 already recorded| X([nothing: already told this month])
+    R -->|refused| L2[10 · Run log: refused]
+    G -.->|error| E1[Log + email the team,<br/>stop the run as failed]
+    S -.->|error| E2[Log + email the team,<br/>skip this flag, go on]
+```
+
+**The app decides, Make only follows.** The rules live in the app (`GET /api/alerts`):
+
+| Flag | When | Once per |
+|---|---|---|
+| `system_below_target` | the growth system's ROI for the month is under the client's target | client and month |
+| `component_below_target` | a running component's continuation ROI for the month is under target | component and month |
+| `window_ended` | an approved action's measuring period is over and no result is recorded | action |
+
+Each flag carries its own `external_id`. Recording it in the app is what prevents a repeat: the
+second time the same flag is sent, the app answers 200 instead of 201 and no email goes out.
+
+## 3 · The build
+
+| # | Module | What it does |
+|---|---|---|
+| 1 | Custom webhook | Receives the app's announcement: the event name and `client_id`, nothing else |
+| 2 | Set variable | The path `/api/alerts?client_id=…` (the signature covers path and query) |
+| 3 | HTTP GET `/api/alerts` | Signed with the alert automation's own secret |
+| 4 | Iterator | One flag at a time |
+| 5 | Create JSON | The alert record; Make escapes the text, so a store or component name cannot break the JSON |
+| 6 | HTTP POST `/api/events` | Signed; does not stop on an HTTP error, so the router can read the answer |
+| 7 | Router | New (201) → email and log; already recorded (200) → nothing; refused → log |
+| 8 | Gmail | To the client's consultants, as listed by the app (or to the demo inbox while testing) |
+| 9–10 | Google Sheets | Run log |
+| E | Error routes on 3 and 6 | Log, email the team; at 3 the run stops as failed, at 6 that flag is skipped |
+
+Systems: the app (event source and rules), Make, Gmail, Google Sheets.
+
+## 4 · Three failure answers
+
+**What if it fires twice?** The same `data.loaded` delivered twice, or two loads on the same day:
+every flag is recorded in the app before anyone is emailed, and a flag already recorded comes back
+as 200, so nobody is told twice in a month.
+
+**What if a step fails halfway?** If reading the flags fails, nothing is sent, the team is told,
+and the flags remain visible on the client's page in the app. If recording one flag fails, that
+flag is skipped and the next `data.loaded` tries again; the others go on. If the email fails after
+the flag was recorded, the flag is not resent automatically: the run log and Make's history show
+the failure (see weak points).
+
+**What data crosses a third party, and is any of it personal?** The webhook carries only an event
+name and a client id. The flags hold fictional store, component and action names and ROI figures.
+The **recipients are staff email addresses** (the client's consultants), which pass through Make
+and Gmail: personal data of the team, used for their work.
+
+**Credentials.** One secret for this automation (`below_target_alert`): it may read the metrics and
+flags and record alerts, nothing else. Stored in a Make team variable (same decision as
+automation 2). The webhook itself is not signed by the app; a forged call to it can only make Make
+ask the app again, with its own signed request, for the real flags.
+
+## 5 · Known weak points (facts)
+
+- **An email that fails after its flag is recorded is lost for that month:** the flag is already
+  "known", so the next run will not resend it. The run log records the failure.
+- The error emails use the same Gmail connection as the alert emails (the pattern automation 1 hit
+  on 14 November); the run-log row, through Google Sheets, is written first.
+- Untested until the first run, as in automation 2: the signature match, and whether the key shows
+  in Make's execution log.
+
+## 6 · Runs
+
+Not run yet. ✍️ *Evidence to add after the first run: the scenario screenshot, one run with a new
+flag (email received), the same flag a second time (no email, logged as known), and the run-log
+rows.*
