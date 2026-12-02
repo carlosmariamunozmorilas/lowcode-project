@@ -5,3 +5,4 @@ Taken 2 December 2026 after the fixes in `docs/week06-ui-review.md`, same pages 
 - App: local demo, all data fictional; signed in as the fictional lead *Marta Gil*
 - Headless Chrome through the DevTools protocol: desktop 1366 × 900 and phone 375 × 812 (`phone/`); each shot is the visible part of the page only
 - The visible changes are small: the fixes are mostly for keyboard and screen-reader users. `10-skip-link-on-first-tab.png` shows the skip link that appears on the first Tab.
+- `11-create-still-works-form.jpg` and `12-create-still-works-result.jpg`: the brief's acceptance check, an action created after the fixes (on a scratch copy of the demo database)

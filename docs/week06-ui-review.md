@@ -9,22 +9,25 @@
 
 ## 1. Heuristic scores (before any change) ✍️
 
-Score each heuristic from 0 (no problem) to 4 (usability catastrophe), with one line of evidence
-from the "before" screenshots in `docs/portfolio/img/week06-before/` (desktop) and
-`week06-before/phone/` (375 px wide).
+Score each heuristic **from 1 to 5**, as the Session 6 brief and solution sheet ask, with one
+line of evidence from the "before" screenshots in `docs/portfolio/img/week06-before/` (desktop) and
+`week06-before/phone/` (375 px wide). The brief does not say which end is best; this table assumes
+5 = no problem. The "what to check" column is the brief's own question for each heuristic.
 
-| # | Nielsen heuristic | Score | Evidence (one line) |
-|---|---|---|---|
-| 1 | Visibility of system status | ✍️ | ✍️ |
-| 2 | Match between system and the real world | ✍️ | ✍️ |
-| 3 | User control and freedom | ✍️ | ✍️ |
-| 4 | Consistency and standards | ✍️ | ✍️ |
-| 5 | Error prevention | ✍️ | ✍️ |
-| 6 | Recognition rather than recall | ✍️ | ✍️ |
-| 7 | Flexibility and efficiency of use | ✍️ | ✍️ |
-| 8 | Aesthetic and minimalist design | ✍️ | ✍️ |
-| 9 | Help users recognise, diagnose and recover from errors | ✍️ | ✍️ |
-| 10 | Help and documentation | ✍️ | ✍️ |
+| # | Nielsen heuristic | What to check (from the brief) | Score /5 | Evidence (one line) |
+|---|---|---|---|---|
+| 1 | Visibility of system status | Does anything confirm a task was saved? | ✍️ | ✍️ |
+| 2 | Match between system and the real world | Is the language yours or the database's? | ✍️ | ✍️ |
+| 3 | User control and freedom | Can you undo, or cancel out of a form? | ✍️ | ✍️ |
+| 4 | Consistency and standards | Do buttons look and behave alike? | ✍️ | ✍️ |
+| 5 | Error prevention | Can you submit an empty form? | ✍️ | ✍️ |
+| 6 | Recognition rather than recall | Do you have to remember ids? | ✍️ | ✍️ |
+| 7 | Flexibility and efficiency of use | Any shortcut for frequent actions? | ✍️ | ✍️ |
+| 8 | Aesthetic and minimalist design | Anything on screen earning no keep? | ✍️ | ✍️ |
+| 9 | Help users recognise, diagnose and recover from errors | Is the error message actionable? | ✍️ | ✍️ |
+| 10 | Help and documentation | Is any needed? | ✍️ | ✍️ |
+
+*Stretch (from the brief):* re-score after the changes. Did anything get worse?
 
 ## 2. What the accessibility checks found
 
@@ -53,8 +56,12 @@ The raw results are in `docs/evidence/session06/checks-before-*.txt` and `checks
 | Links and buttons named in context ("start an action from plan 03, Discounts", "Deactivate Luna Home") | same two templates | text hidden visually, read by screen readers |
 | Email column wraps at 200% zoom | `templates/admin_users.html`, `static/style.css` | no page wider than the window at 683 px |
 
-The full test suite still passes (158 tests) and lint is clean. Creating an action is covered by
-the existing tests; the markup of the new-action form was not changed.
+The full test suite still passes (158 tests) and lint is clean.
+
+**Creating still works (the brief's acceptance check).** After the fixes, an action was created
+through the browser on a scratch copy of the demo database, signed in as the fictional lead:
+the form (`week06-after/11-create-still-works-form.jpg`) saved, and the app showed "Action
+created." with the new action (`12-create-still-works-result.jpg`).
 
 Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (before),
 `docs/portfolio/img/week06-after/` and `week06-after/phone/` (after).
@@ -67,6 +74,12 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
   readers stop treating a table restyled this way as a table. Not tested with a real screen reader.
 - **The focus ring is the browser's default**, with no `:focus-visible` style in the stylesheet.
   It is visible in Chrome; other browsers were not tested.
+- **Two form defaults are wrong (found by the create check, not caused by the fixes):** on a
+  blank *New action* form the **Hurdle** box is empty instead of showing €500, so an action created
+  without a plan is saved with a **€0 hurdle**. In `templates/action_form.html:37`, `action.hurdle_eur
+  is not none` is true when the value is missing altogether, so the `else 500` never applies. And
+  **Benefit type** shows "avoided cost" first (the options are sorted alphabetically), although the
+  route's own default for a blank form is "contribution". Recorded in `docs/week07-bugs.md`.
 - **No real screen reader was used** (NVDA, Narrator or VoiceOver); all checks above are automated
   or keyboard-only.
 - **The Lab 1 redesign was not done.** The lab asks to regenerate the templates with Tailwind; the
