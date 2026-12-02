@@ -5,7 +5,7 @@ Taken 17 Nov 2026, before the Session 6 heuristic review, so the "after" shots c
 - App: local demo (`flask --app app run`, demo database from `scripts/generate_shop_data.py`), all data fictional
 - Signed in as the fictional lead *Marta Gil*
 - Chrome, desktop window about 1366 × 900; each shot is the visible part of the page only
-- **Not captured:** phone width. The Chrome window would not shrink, so the mobile "before" still has to be taken (for example with the browser's device toolbar).
+- **Phone width** (375 × 812): in `phone/`, same nine pages, taken 2 December 2026 with headless Chrome, still before any fix.
 
 | File | Page |
 |---|---|
