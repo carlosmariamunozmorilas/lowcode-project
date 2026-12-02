@@ -79,7 +79,8 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
   without a plan is saved with a **€0 hurdle**. In `templates/action_form.html:37`, `action.hurdle_eur
   is not none` is true when the value is missing altogether, so the `else 500` never applies. And
   **Benefit type** shows "avoided cost" first (the options are sorted alphabetically), although the
-  route's own default for a blank form is "contribution". Recorded in `docs/week07-bugs.md`.
+  route's own default for a blank form is "contribution". Recorded in `docs/week07-bugs.md`
+  (rows 24–25) and **fixed in PR #41**, with tests.
 - **No real screen reader was used** (NVDA, Narrator or VoiceOver); all checks above are automated
   or keyboard-only.
 - **The Lab 1 redesign was not done.** The lab asks to regenerate the templates with Tailwind; the
