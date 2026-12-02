@@ -5,7 +5,7 @@
 {% include "_client_header.html" %}
 <p class="muted">All 72 ROI Action Plans, those that suit this store first. Only the six featured plans can start an action in the MVP; the rest are reference. The plans were generated with an AI assistant.</p>
 <table>
-    <tr><th>#</th><th>Plan</th><th>Discipline</th><th>Moves</th><th>Benefit</th><th>Data fit</th><th></th></tr>
+    <tr><th>#</th><th>Plan</th><th>Discipline</th><th>Moves</th><th>Benefit</th><th>Data fit</th><th><span class="visually-hidden">Use</span></th></tr>
     {% for p in plans %}
     <tr {% if not p.suits %}class="muted"{% endif %}>
         <td>{{ '%02d'|format(p.id) }}</td>
@@ -14,7 +14,7 @@
         <td>{{ (p.moves or 'none')|label }}</td>
         <td>{{ p.benefit_type|label }}</td>
         <td>{{ p.data_fit }}</td>
-        <td>{% if p.featured %}<a href="{{ url_for('actions.new', client_id=client.id, plan=p.id) }}">start an action</a>{% elif not p.suits %}does not suit this store{% else %}reference{% endif %}</td>
+        <td>{% if p.featured %}<a href="{{ url_for('actions.new', client_id=client.id, plan=p.id) }}">start an action<span class="visually-hidden"> from plan {{ '%02d'|format(p.id) }}, {{ p.title }}</span></a>{% elif not p.suits %}does not suit this store{% else %}reference{% endif %}</td>
     </tr>
     {% endfor %}
 </table>
