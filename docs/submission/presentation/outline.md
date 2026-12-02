@@ -5,6 +5,11 @@ the lecturer stops you. The structure below is the lecturer's own, from the
 Session 12 deck and the Week 12 sheet. Rehearse it against a clock at least
 once.
 
+**The words to say** are in [`script.md`](script.md), slide by slide. **The
+slides** are the deck "Scaling — Final presentation (CCT Week 12)" in Claude:
+https://claude.ai/artifact/Vaw9pZycKdbNGDfaEttjYq (download it as .pptx or
+PDF for the day).
+
 **Storyline:** *the tool an AI implementation specialist uses to prove ROI to a
 client.* Open with diagnosis and growth levers, and use ROI as the proof. Do
 not cite the Instagram post's figures.
