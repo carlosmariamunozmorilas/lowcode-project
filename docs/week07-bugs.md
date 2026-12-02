@@ -37,13 +37,20 @@ records: `docs/week03-review.md`, `docs/v2-build-notes.md`, `docs/v2-code-review
 | 21 | Automation 1's first-name formula: Make refused it on save, "Invalid IML" | Week 4 (4 Nov, Make blueprint) | Make's editor | Regex rewritten as a string | Saved with no warnings |
 | 22 | **Silent failure in automation 1:** the mailbox lost its Gmail permissions, the reply failed with `[403]`, and the warning failed too because it used the same connection | Week 4 design | The first real run (14 Nov) | Warning sent through a second, fallback mailbox | Not yet tested with a forced failure |
 | 23 | Re-authorising a Make connection only restored its basic scopes; the Gmail scopes come back only when requested from inside a module | Week 4 setup | Same run | Permissions re-granted from the module | — |
-| 24 | A blank *New action* form shows an empty **Hurdle** box instead of €500, so an action created without a plan is saved with a €0 hurdle: `action.hurdle_eur is not none` is true when the value is missing, so the template's `else 500` never applies (`templates/action_form.html:37`) | v2 build | The Week 6 acceptance check: creating an action in the browser (2 Dec) | **Not fixed yet** | — |
-| 25 | The same blank form preselects **Benefit type: avoided cost** (options sorted alphabetically), while the route's default for a blank form is "contribution" | v2 build | Same check | **Not fixed yet** | — |
+| 24 | A blank *New action* form shows an empty **Hurdle** box instead of €500, so an action created without a plan is saved with a €0 hurdle: `action.hurdle_eur is not none` is true when the value is missing, so the template's `else 500` never applies (`templates/action_form.html:37`) | v2 build | The Week 6 acceptance check: creating an action in the browser (2 Dec) | Template falls back to 500 when the value is missing, not only when it is empty | `tests/test_action_form_defaults.py` (3 tests, seen failing first) |
+| 25 | The same blank form preselects **Benefit type: avoided cost** (options sorted alphabetically), while the route's default for a blank form is "contribution" | v2 build | Same check | Template preselects "contribution" when no benefit type is given | Same tests |
 
 **Totals:** 26 defects (rows 1–25 and 5b). Found by: extra checks or a second assistant's review 10
 (rows 1–5b, 12–15), running or looking at the app 7 (6–10, 24, 25), tests 4 (11, 16, 19, 20), Make's own
 editor or first run 3 (21–23), and design work 2 (17, 18). Two Week 3 findings, no CSRF tokens (F7)
 and no sign-in or roles (F8), were left knowingly at the time and built into v2.
+
+**How rows 24–25 were fixed (2 December).** Three tests were written first from what the app
+is meant to do (a blank form proposes the €500 hurdle and "contribution", and an action saved from
+the untouched form keeps them), run, and **seen to fail**: `'' == '500'`, `'avoided_cost' ==
+'contribution'`, `0.0 == 500` (`docs/evidence/session07/form-defaults-tests-before-fix.txt`).
+Then `templates/action_form.html` was changed and the same tests passed. A form started from a
+plan template still takes the plan's own values. The tests and the fix were written by Claude Code.
 
 ## 2. Lab 2: the suite, the hand-written test and the deliberate break ✍️
 

@@ -1,0 +1,6 @@
+The same tests, run AFTER the fix to templates/action_form.html (2 December 2026)
+$ python -m pytest tests/test_action_form_defaults.py -v
+tests/test_action_form_defaults.py::test_blank_form_proposes_the_500_hurdle PASSED [ 33%]
+tests/test_action_form_defaults.py::test_blank_form_preselects_contribution PASSED [ 66%]
+tests/test_action_form_defaults.py::test_action_saved_from_the_untouched_form_keeps_those_defaults PASSED [100%]
+============================== 3 passed in 2.99s ==============================
