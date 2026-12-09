@@ -2,3 +2,8 @@
 -r requirements.txt
 pytest==8.3.5
 ruff==0.11.12
+# Security scanners (Week 8): see security/ and docs/security-report.md.
+bandit==1.9.4
+pip-audit==2.10.1
+# semgrep==1.188.0 is used too, but it cannot share one install with the app:
+# it needs click < 8.5 and requirements.txt pins click 8.5.0. Install it on its own.
