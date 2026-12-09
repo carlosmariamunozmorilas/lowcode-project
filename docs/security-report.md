@@ -1,0 +1,138 @@
+# Security report — MarketingOps v2
+
+Session 8, security scanning. Baseline scanned **9 December 2026** on branch
+`docs/session-08-security` (base commit `c188e44`, the same code as `main`).
+
+> **Who wrote what.** The facts below (commands, counts, file and line, what the
+> flagged code does) were gathered and written by Claude Code from the scan
+> outputs in [`security/`](../security/). Every judgement is Carlos's: the
+> *Real?* and *Action* columns, the decisions and the discussion are marked ✍️
+> and left blank on purpose. CA2 does not allow the AI to write them.
+
+## How the scans were run
+
+The commands follow the Session 8 solution sheet. They ran in the project's
+`.venv` on Windows 11 with Python 3.
+
+| Tool | Version | Command | Output |
+|---|---|---|---|
+| Bandit | 1.9.4 | `bandit -r . -x ./.venv,./tests -f json -o security/bandit-before.json` (and `-f txt` for the readable copy) | [`bandit-before.json`](../security/bandit-before.json), [`bandit-before.txt`](../security/bandit-before.txt) |
+| Semgrep | 1.188.0 | `semgrep --config=p/python --metrics=off --json -o security/semgrep-before.json .` | [`semgrep-before.json`](../security/semgrep-before.json) |
+| pip-audit | 2.10.1 | `pip-audit -r requirements.txt` · `pip-audit -r requirements-dev.txt` · `pip-audit` (the whole `.venv`) | [`pip-audit-before.json`](../security/pip-audit-before.json), [`pip-audit-dev-before.json`](../security/pip-audit-dev-before.json), [`pip-audit-venv-before.json`](../security/pip-audit-venv-before.json) |
+| pip freeze | — | `python -m pip freeze` | [`pip-freeze.txt`](../security/pip-freeze.txt) |
+
+Notes on scope:
+
+- Bandit scanned 4,683 lines, `tests/` and `.venv/` excluded as the sheet says.
+  It still scans `experiments/`, `scripts/` and `tools/`.
+- Semgrep scanned only files tracked by git (27 targets, 151 rules). The rules
+  were downloaded from the Semgrep registry; `--metrics=off` stopped it sending
+  usage data. No code was uploaded.
+- `pytest` before any change: **158 passed**.
+
+## Summary
+
+| Tool | Before (9 Dec) | After |
+|---|---|---|
+| Bandit HIGH | 0 | |
+| Bandit MEDIUM | 11 | |
+| Bandit LOW | 25 | |
+| Semgrep ERROR (blocking) | 3 | |
+| Semgrep WARNING | 2 | |
+| pip-audit, `requirements.txt` (the app) | 0 | |
+| pip-audit, `requirements-dev.txt` | 1 advisory (listed twice by the tool) | |
+| pip-audit, whole `.venv` | 13 advisories in 4 packages (the tool lists 20 rows, with repeats) | |
+
+The *After* column is filled when the fixes and justifications are done
+(Sheet item 70).
+
+## Bandit findings
+
+### MEDIUM (11)
+
+| # | ID | Conf. | File:line | What the flagged code does | Real? ✍️ | Action ✍️ |
+|---|---|---|---|---|---|---|
+| B1 | B608 SQL built from strings | Med | `routes/actions.py:149` | `INSERT INTO actions (…)`: the column names are the keys of the form values, read through `read_form()` from the fixed `TEXT_FIELDS`, `MONEY_FIELDS` and `INT_FIELDS` lists, plus four set in code; every value goes through `?` | | |
+| B2 | B608 | Med | `routes/actions.py:250` | `UPDATE actions SET {sets}`: column names from the same form fields, only the ones that changed; values through `?` | | |
+| B3 | B608 | Med | `routes/actions.py:277` | `UPDATE actions SET {sets} … AND status = ?` in `move()`, used by the lifecycle routes: column names from the `updates` the route code passes in, plus `status`; values through `?` | | |
+| B4 | B608 | Med | `routes/admin.py:35` | `INSERT INTO clients (…)`: column names from the fixed `CLIENT_TEXT` and `CLIENT_NUMBERS` tuples; values through `?` | | |
+| B5 | B608 | Med | `measure.py:587` | `report_quality()`: joins either `WHERE client_id = ?` or nothing into the query; the client id goes through `?` | | |
+| B6 | B608 | Med | `scripts/generate_shop_data.py:247` | The fictional-data generator's `INSERT INTO actions (…)`: column names from the generator's own dictionaries; values through `?` | | |
+| B7 | B608 | Med | `scripts/generate_shop_data.py:538` | `SELECT COUNT(*) FROM {t}` for five table names written in the code | | |
+| B8 | B608 | Low | `scripts/build_metric_templates.py:796` | The f-string is the Markdown text of the document the script writes. It is not sent to the database | | |
+| B9 | B310 `urllib` URL open | High | `outbox.py:22` | `urllib.request.urlopen()` posts announcements to the Make webhook URLs read from the environment; `timeout=5` is set | | |
+| B10 | B104 binds all interfaces | Med | `experiments/week02/tool-b/run-1/app.py:22` | `app.run(host='0.0.0.0', …)` in a Week 2 tool-comparison experiment, not part of the app | | |
+| B11 | B104 | Med | `experiments/week02/tool-b/run-2/app.py:21` | The same, in the second run of that experiment | | |
+
+### LOW (25)
+
+| # | ID | Count | Where | What the flagged code does | Real? ✍️ | Action ✍️ |
+|---|---|---|---|---|---|---|
+| B12 | B101 `assert` used | 23 | `scripts/build_metric_templates.py:524–659` | Self-checks in the script that builds `docs/metric-templates.md`. Python drops `assert` when run with `-O` (decision D4, Sheet item 59) | | |
+| B13 | B311 `random` | 1 | `scripts/export_shop_feed.py:76` | `random.Random(FEED_SEED)`: a fixed seed so the fictional shop-data feed is the same every run | | |
+| B14 | B311 `random` | 1 | `scripts/generate_shop_data.py:296` | `random.Random(SEED)`: the same, for the fictional seed data | | |
+
+Bandit found no HIGH. The 8 B608 lines are the same ones behind decision D3
+(Sheet item 37); Ruff counts 12 for the same rule (S608).
+
+## Semgrep findings (p/python)
+
+| # | Rule | Severity | File:line | What the flagged code does | Also found by | Real? ✍️ | Action ✍️ |
+|---|---|---|---|---|---|---|---|
+| S1 | `tainted-sql-string` | ERROR | `routes/actions.py:149` | The same `INSERT INTO actions` as B1. Semgrep follows the data from the request into the SQL string | Bandit B1 | | |
+| S2 | `tainted-sql-string` | ERROR | `routes/admin.py:35` | The same `INSERT INTO clients` as B4 | Bandit B4 | | |
+| S3 | `nan-injection` | ERROR | `routes/admin.py:32` | `float(request.form.get(k, ""))` for the admin's new-client numbers. `float()` accepts the text `nan` and `inf`. The action form's `read_form()` refuses both (`routes/actions.py:70–71`); this admin form has no such check | — | | |
+| S4 | `avoid_app_run_with_bad_host` | WARNING | `experiments/week02/tool-b/run-1/app.py:22` | The same `host='0.0.0.0'` as B10 | Bandit B10 | | |
+| S5 | `avoid_app_run_with_bad_host` | WARNING | `experiments/week02/tool-b/run-2/app.py:21` | The same as B11 | Bandit B11 | | |
+
+## Dependency findings (pip-audit)
+
+`requirements.txt` was already pinned (`==` on all seven packages), so no
+`pip freeze > requirements.txt` was needed. The app's own dependencies have
+**no known vulnerabilities**.
+
+| # | Package | Installed | Advisory | Aliases | Fixed in | Where it comes from | Ships with the app? | Action ✍️ |
+|---|---|---|---|---|---|---|---|---|
+| P1 | pytest | 8.3.5 | PYSEC-2026-1845 | GHSA-6w46-j5rx-g56g, CVE-2025-71176 | 9.0.3 | `requirements-dev.txt` | No | |
+| P2 | pip | 25.0.1 | PYSEC-2026-1795, -1796, -2875, -2876, -196, -3721 (6) | — | 25.3 to 26.2 (the latest fix is 26.2) | The installer inside `.venv` | No | |
+| P3 | mcp | 1.29.0 | CVE-2026-59951, -115563, -116684, -116685, -116686 (5) | — | 1.30.0 | A dependency of Semgrep | No | |
+| P4 | wcmatch | 8.5.2 | CVE-2026-132276 | — | 11.2 | A dependency of Semgrep | No | |
+
+What the advisory says, for P1: pytest up to 9.0.2 on Unix uses predictable
+`/tmp/pytest-of-{user}` folders, which can let another local user cause a
+denial of service or possibly gain privileges.
+
+### Two dependency facts found during the scan
+
+- **Semgrep and the app cannot share one install.** Semgrep 1.188.0 needs
+  `click` below 8.5, and `requirements.txt` pins `click==8.5.0`. Installing
+  Semgrep into `.venv` quietly downgraded `click` to 8.4.2 (see
+  `pip-freeze.txt`), so the `.venv` no longer matches `requirements.txt`.
+  `pip-audit -r requirements-dev.txt` refuses to resolve if Semgrep is added
+  there, so `requirements-dev.txt` now pins Bandit and pip-audit and only
+  names Semgrep in a comment.
+- **The tests passed with `click` 8.4.2** (158 passed). Whether `.venv` should
+  go back to 8.5.0, with Semgrep installed on its own (for example with
+  `pipx`), is open. ✍️
+
+## Triage and discussion ✍️
+
+*Carlos to write (Sheet items 70 and 71): for each finding above, real, false
+positive or accepted risk, and why; what was fixed and in which commit; the
+reason for anything left. Uses decisions D3 (item 37, the SQL lines) and D4
+(item 59, the `assert` lines). Every HIGH or blocking finding is fixed or
+justified in writing; `pytest` runs after each fix.*
+
+## Not found by any scanner
+
+The scanners read code line by line. They do not check who is allowed to do
+what. Two such questions were raised in the Week 8 forum post as OWASP A01
+(broken access control) risks and are still open:
+
+- Anyone assigned to a client can edit an action before review (decision D16,
+  Sheet item 35).
+- Anyone assigned to a client can approve the monthly AI report (decision D17,
+  Sheet item 36).
+
+The threats the design pack expects, and where each one stands, are in
+[`design/stride.md`](design/stride.md).
