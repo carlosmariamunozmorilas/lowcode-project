@@ -1,8 +1,13 @@
-# Threat analysis — STRIDE
+# Threat analysis — STRIDE (v2)
+
+*Brought up to v2 by Claude Code on 9 December 2026 (Session 8). Each
+mitigation and its status was checked against the code and the test names in
+`tests/`. Where a row needs a decision, it says so and names the Sheet item;
+the decision is Carlos's. The v1 table is in git history.*
 
 Brief requirement 5: *STRIDE applied to every flow that crosses a trust
 boundary, with a mitigation for each threat.* The flows are numbered in
-[`dfd.md`](dfd.md); eleven of them cross a boundary, and every one of those
+[`dfd.md`](dfd.md). Fourteen of them cross a boundary, and every one of those
 appears below at least once.
 
 The six questions, as the brief puts them: can someone pretend to be someone
@@ -11,38 +16,77 @@ action (**R**epudiation), see data they should not (**I**nformation
 disclosure), stop the service (**D**enial of service), or gain rights they
 should not have (**E**levation of privilege)?
 
-**Status** says honestly where each mitigation stands: *in repo* means the code
-exists and runs today; otherwise it names the week that builds it and the test
-in [`specification.md` §6](../specification.md#6--tests) that proves it. The
-column is updated as the term goes on — the brief asks which mitigations were
-*actually built and tested*.
+**Status** says where each mitigation stands:
+
+- **Built**: the code exists and the test named proves it (`pytest`, 158
+  passing on 9 December).
+- **In Make**: built in the scenario, with no automated test.
+- **Not built** or **Open**: nothing yet, or a decision is waiting. The Sheet
+  item is named.
+
+## The application (F1)
 
 | ID | STRIDE | Where | Threat | Mitigation | Status |
 |---|---|---|---|---|---|
-| T1 | Spoofing | F1 | Someone signs in as a colleague, or raises an action in someone else's name | Passwords hashed (`werkzeug.security`, algorithm checked in Week 8); session cookie `HttpOnly`, `Secure`, `SameSite`; the requester is taken from the session, never from a form field | Week 3–5 · checked Week 8 |
-| T2 | Tampering | F1 | An owner posts `status=closed` or `actual_delta=…` in a form and grades their own work (mass assignment) | Status, result and confidence are written only by the lifecycle routes; general edit forms ignore those fields | Week 5 · test 22 |
-| T3 | Elevation of privilege | F1 | A requester calls `/requests/<id>/approve` directly, the button being hidden but the route open | `check_transition()` runs server-side on every lifecycle route; role, independence and named-reviewer rules | `lifecycle.py` **in repo** · tests 3–6, 15, 24–28 |
-| T4 | Repudiation | F1 | A reviewer approves an action and later denies having done it | Every status change writes a `request_transitions` row with the actor, in the same transaction; triggers make that table append-only | Triggers **in repo** · test 10 |
-| T5 | Information disclosure | F1 | Error pages leak stack traces, configuration or SQL | `DEBUG` off outside development; generic error pages; secrets only from the environment | Week 8 · Week 9 config |
-| T6 | Denial of service | F1 | Password guessing against `/login` | Rate limit on failed sign-ins per account and address | Week 8 — or recorded as knowingly left ❓ |
-| T7 | Information disclosure | F3 | The platform-export sheet is shared too widely and exposes commercial figures | Sheet shared only with the Make connection's account; synthetic figures in this project | Week 4 |
-| T8 | Spoofing | F4, F8 | A forged request to `/api/events` records a fake measurement or opens a fake action | HMAC-SHA256 signature over the raw body with a secret from the environment; unsigned or wrongly signed → 401 | Week 4 · test 13 |
-| T9 | Tampering | F4, F8 | A replayed or duplicated event records a figure twice | `UNIQUE (source, external_id)`; a redelivery returns 200 and changes nothing | Unique key **in repo** · test 12 |
-| T10 | Tampering | F4, F8 | A malicious payload: SQL or HTML in a field, an unknown KPI, a 10,000-character value | Whitelist of fields read; parameterised SQL only; KPI must exist in the fixed tree; length limits; malformed → 400, never 500 | Week 4 · test 14 |
-| T11 | Spoofing | F7, F9 | Someone who learns the Make webhook URL sends a forged announcement | Announcements carry ids only; Make reads the true state over a signed call (F8, F10) before acting, so a forged one leads to a read and nothing else; the URL is treated as a secret and rotated if leaked | Weeks 5 and 7 · test 30 |
-| T12 | Information disclosure | F7, F9, F11 | Notifications put action content into inboxes, forwards and Slack history | Announcements and messages carry the action number and a link only — never the title, hypothesis or figures (the brief's helpdesk T5) | Weeks 5 and 7 · test 30 |
-| T13 | Denial of service | F7, F9 | A loop or a burst of changes uses up Make's 1,000 operations a month | One announcement per change; the drift alert is idempotent per KPI per week; Make's error notifications on; the outbox keeps undelivered events instead of retrying in a tight loop | Weeks 5 and 7 |
-| T14 | Spoofing | F11, then F1 | An approval link is forwarded and the wrong person approves (the brief's helpdesk T8) | The link only opens the action; the decision is made signed in, and only the **named reviewer** may approve, reject or close | `lifecycle.py` **in repo** · tests 26–27 |
-| T15 | Elevation of privilege | F4, F8, F10, F12 | An automation's credentials are used to approve or close work | Service accounts have no password and cannot sign in; their role is refused every sign-off by `check_transition()`; the machine routes cannot change a status | `lifecycle.py` **in repo** · test 28 |
-| T16 | Information disclosure | F10 | The awaiting-review list exposes staff emails to anyone who calls the API | `/api/metrics` requires the signature; it returns only the fields the reminder needs | Week 7 · test 13 |
-| T17 | Information disclosure | F13 | Commercial figures or personal data reach the AI provider and are retained | Aggregates only — no names, titles or hypotheses; the provider and its retention terms named in `automation-04.md` | Week 8 |
-| T18 | Tampering | F13, F14 | Prompt injection through typed text, or a narrative that turns "correlated" into "drove" | No typed text enters the prompt; the confidence labels are passed in and the prompt requires them; the narrative has no write path back into the application; the report says it was written by an AI from aggregates | Week 8 · written up Week 11 |
+| T1 | Spoofing | F1 | Someone signs in as a colleague, or raises an action in someone else's name | Passwords hashed with Werkzeug scrypt; session cookie `HttpOnly` and `SameSite=Lax`; the requester is taken from the session, never from a form field | **Built** · `test_sign_in_and_out`. The cookie is not yet marked `Secure`; that needs HTTPS, Week 10 |
+| T2 | Tampering | F1 | An owner posts `status=closed` or a result in a form and grades their own work (mass assignment) | `read_form()` reads only the editable fields; status, result and decision are written only by the lifecycle routes | **Built** · `test_15_mass_assignment_is_ignored`, `test_15b_workflow_fields_are_never_edited` |
+| T3 | Tampering | F1 | Another website makes a signed-in user's browser post a form (CSRF) | A per-session CSRF token checked on every POST | **Built** · `test_43_forms_without_the_csrf_token_are_refused` |
+| T4 | Information disclosure | F1 | A consultant changes the id in a URL and opens another client's pages | Access is checked where the data is loaded; any client not assigned to the user is 404 | **Built** · `test_13_another_clients_pages_are_404`, `test_13b_admin_reads_every_client_but_cannot_change_one` |
+| T5 | Elevation of privilege | F1 | A requester approves their own action, or calls `/actions/<id>/approve` directly | `lifecycle.check_transition()` on every lifecycle route: only the named, independent lead signs off; the schema refuses a reviewer who is the requester or owner | **Built** · `test_11_only_the_named_independent_lead_signs_off`, `test_14_reviewer_must_be_one_of_the_clients_leads`, `test_reviewer_is_never_requester_or_owner_in_the_schema` |
+| T6 | Elevation of privilege | F1 | Anyone assigned to a client edits an action before review, or approves the monthly AI report | None beyond client assignment. Named in the Week 8 forum post as an OWASP A01 risk | **Open**: decisions D16 and D17 (Sheet items 35, 36) |
+| T7 | Repudiation | F1 | A reviewer approves an action and later denies having done it | Every status change writes an `action_history` row with the actor, in the same transaction; triggers make history and monthly records append-only | **Built** · `test_17_status_change_and_history_are_one_transaction`, `test_16_history_and_months_refuse_update_and_delete` |
+| T8 | Information disclosure | F1 | Error pages leak stack traces, configuration or SQL | Debug only when `FLASK_DEBUG=1`, off by default; own 404 and 403 pages; secrets only from the environment | **Built**: Bandit found no B201 (debug) on 9 December. There is no custom 500 page; Flask's default shows no trace when debug is off |
+| T9 | Denial of service | F1 | Password guessing against `/login` | None: no limit on failed sign-ins | **Not built**. Decide: build it or record it as accepted ❓ |
+
+## The signed API (F9, F11, F13, F14)
+
+| ID | STRIDE | Where | Threat | Mitigation | Status |
+|---|---|---|---|---|---|
+| T10 | Spoofing | F9, F11, F13, F14 | A forged call to the API records fake shop data or reads a client's figures | `X-Automation` names the automation; `X-Signature` is an HMAC-SHA256 with that automation's own secret, over the POST body or the GET path and query; compared in constant time; refused with 401 before anything is read | **Built** · `test_18_refuses_missing_header_unknown_name_or_bad_signature`, `test_a_read_signature_cannot_be_reused_for_another_client` |
+| T11 | Tampering | F9, F11, F14 | A replayed or duplicated event records a batch, an alert or a report twice | `external_id` per event; a redelivery returns 200 "duplicate" and changes nothing; a second report for a month is refused with 409 | **Built** · `test_18b_accepts_a_valid_batch_once_and_records_its_automation`, `test_review_b_a_racing_copy_is_a_duplicate_not_a_crash` |
+| T12 | Tampering | F9, F14 | A malicious or broken payload: wrong types, unknown client, oversized body, a batch that does not add up | Fields checked by type and length; parameterised SQL; bodies over 2 MB refused; a shop-data batch is all or nothing against its control totals; bad input is 4xx, never 500 | **Built** · `test_bad_input_is_refused_without_a_crash`, `test_oversized_body_is_refused`, `test_27_control_totals_reject_the_whole_batch` |
+| T13 | Elevation of privilege | F9, F11, F13, F14 | One automation's secret is used for another's work, or to approve or close an action | Each automation may send only its own event types and read only its grants (`AUTOMATION_SCOPES`); service accounts cannot sign in; the API cannot change an action's status | **Built** · `test_36_report_automation_scope`, `test_only_the_routing_automation_reads_reviews`, `test_21_a_service_account_cannot_sign_in`, `test_service_account_cannot_move_an_action` |
+| T14 | Information disclosure | F13, F11 | The routing and alert reads expose staff names and emails to anyone who calls the API | Signature required; only the `reviews` grant reads requester and reviewer; `/api/alerts` returns only the client's consultants' emails | **Built** · `test_only_the_routing_automation_reads_reviews`, `test_alerts_refuse_wrong_scope_bad_month_and_unknown_client` |
+
+## Announcements (F10, F12)
+
+| ID | STRIDE | Where | Threat | Mitigation | Status |
+|---|---|---|---|---|---|
+| T15 | Spoofing | F10, F12 | Someone who learns a Make webhook URL sends a forged announcement | Announcements carry ids only, and Make reads the true state over the signed API before acting, so a forged one leads to a read and nothing else; each announcement is signed with `OUTBOX_SECRET`; the webhook URLs live in `.env`, not in the repository | **Built** on the app's side · `test_outbox_sends_ids_only_signed_and_marks_delivered`. Whether the scenarios check the signature: **to check** |
+| T16 | Denial of service | F10, F12 | Make is down, or a burst of changes uses up Make's monthly operations | One announcement per change; the outbox keeps undelivered rows in order and sends them later instead of retrying in a loop | **Built** · `test_outbox_keeps_rows_when_make_is_down_or_not_listening` |
+
+## Emails, the AI provider and Google (F5–F8, F15–F17)
+
+| ID | STRIDE | Where | Threat | Mitigation | Status |
+|---|---|---|---|---|---|
+| T17 | Spoofing | F5, F7 | Anyone who has the mailhook address makes A1 send mail; a forged sender makes A1 reply to someone who never wrote | The mailhook address is kept out of the repository; a filter drops automatic mail and Scaling's own address; one reply per address in 30 days (search of Sent) | **In Make** (`automation-01.md`) |
+| T18 | Information disclosure · Tampering | F6 | The prospect's email, which is personal data, goes to the AI provider; text in the email tries to change the label (prompt injection) | Only five labels are accepted and anything else becomes `other`; the label only routes the email, and the reply is a fixed template; the label is logged with no personal data | **In Make**. The five test emails, one of them a prompt injection, are not sent yet (Sheet items 22, 23). Provider and retention terms to name |
+| T19 | Information disclosure | F14, F15 | Commercial figures or personal data reach the AI provider and are kept | `/api/metrics` sends aggregates, no email addresses, no order rows or customer references. It does send the client's name, closed actions' titles and alert messages | **Built** · `test_20_metrics_are_aggregates_only`, `test_metrics_carry_closed_actions_and_alerts_but_no_emails`. Provider and retention terms to name |
+| T20 | Tampering | F14, F15 | An action title typed by a person carries instructions into the A5 prompt, or the draft turns "correlated" into "drove" | The data sits between `<<<DATA` markers and the prompt says it is data, not instructions; the confidence labels are passed in and must be kept; the result is saved only as a `draft`, and a consultant approves, corrects or rejects it; nothing reaches the client automatically; pages escape it (no `|safe` in the templates) | **Built** for the draft and the review · `test_34_report_needs_a_person_and_a_reason_to_reject`, `test_bad_report_draft_is_refused_without_a_crash`. No test of an injected title yet |
+| T21 | Information disclosure | F16 | Emails put client and action details into inboxes and forwards | Emails go only to staff: the client's consultants, the named reviewer, the requester, the team. v1 promised "action number and link only"; in v2 the alert messages and routing reads include the client's name and the action title | **Changed from v1**. Decide: accept titles in staff email, or go back to number and link ❓ |
+| T22 | Denial of service | F16 | A Gmail connection fails and the error warning, sent through the same connection, fails with it | A1 sends its warning through a second, fallback mailbox. A2 and A3 write the run-log row first, then email through the same connection | A1 **in Make**; A2 and A3 **Open**: decision D6 (Sheet item 41) |
+| T23 | Tampering | F8 | Someone with access to the feed Sheet changes figures, and A2 loads them | The control totals catch rows lost or changed in transfer. They come from the same Sheet, so they do not catch a deliberate edit. Keep the Sheet shared with as few accounts as possible | Control totals **built** · `test_feed_rows_carry_control_totals_that_match_their_orders`. Who the Sheet is shared with: **to check** |
+| T24 | Information disclosure | F17 | The run log collects personal data that is kept for longer than needed | A1 logs the label with no personal data | A1 **in Make**. What A2–A5 write: **to check** |
+
+## Inside the Make account (F18)
+
+F18 does not cross a boundary, but the secrets it carries protect every
+boundary-crossing flow to the API.
+
+| ID | STRIDE | Where | Threat | Mitigation | Status |
+|---|---|---|---|---|---|
+| T25 | Information disclosure · Elevation of privilege | F18, then F9–F14 | Someone gets into the Make account and reads the four API secrets, which Make stores unencrypted in team variables | One secret per automation, each limited to its own scope (T13); secrets out of the repository; Carlos's decision of 16 November to keep them in team variables; 2FA on Make; only one member in the team | Scopes **built**. 2FA and team membership: **Open** (Sheet item 24) |
 
 ## What this table does not cover yet
 
-**The host.** Threats against AWS Lightsail itself — the container, the network,
-the account — arrive with deployment in Weeks 9 and 10, and are added then.
+**The host.** Threats against the server itself (the container, the network,
+the cloud account) arrive with Docker and deployment in Weeks 9 and 10, and are
+added then.
 
-**Insiders with admin rights.** An admin can create users and change projects.
-That trust is deliberate; the record still shows what every admin did, because
-history and figures cannot be edited by anyone.
+**Insiders with admin rights.** An admin can create users and clients. That
+trust is deliberate; history and monthly records still cannot be edited by
+anyone, including an admin (T7).
+
+**The scanners' findings.** Line-level findings from Bandit, Semgrep and
+pip-audit are triaged in [`../security-report.md`](../security-report.md), not
+here.
