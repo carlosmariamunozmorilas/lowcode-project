@@ -105,6 +105,8 @@ ask the app again, with its own signed request, for the real flags.
   "known", so the next run will not resend it. The run log records the failure.
 - The error emails use the same Gmail connection as the alert emails (the pattern automation 1 hit
   on 14 November); the run-log row, through Google Sheets, is written first.
+- **A flag the app already knows leaves no trace in the run log.** The app answers `200` and the
+  router has no route for it (seen 30 times on 13 December; see §6).
 - Confirmed on 13 December: the signature matches (the app accepted the alert). Still unchecked:
   whether the key shows in Make's execution log.
 
@@ -118,5 +120,26 @@ Full record, with every Make execution id: `docs/evidence/automation-runs-2026-1
 ended with no result. The app accepted it as `alert:3:action:6:window_ended`, the email went out,
 and the run log recorded `ALERT SENT`. Luna Home and Brote Cosmetics had nothing new.
 
-✍️ *Still to add: the scenario screenshot, the email as received, the same flag a second time (no
-email, logged as known), and the run-log rows.*
+**13 December 2026, the same flag again: no email, but nothing logged either.** Automation 2's
+second run loaded 30 more days for Roble Muebles, and each `data.loaded` started A3 (for example
+execution `209b570232464ebb857ee7f236ba3159`; every run ended "Success"). Each time A3 found the
+same flag and sent it to the app, and each time the app answered `200` ("redelivered; nothing
+changed"; 30 such answers in its `automation_events`). No email went out, as designed.
+
+*What did not happen as planned:* the router at step 7 has a route for `201` (new) and one for
+"neither 200 nor 201" (refused), but none for `200`. So a known flag is dropped silently: **no
+run-log row says "known"**. The app's own record shows the 30 repeats; the run log does not. A
+third route (`200` → log `KNOWN`) would close this; not changed yet.
+
+**Run-log rows** (Sheet "runs"):
+
+| logged_at_utc | step | outcome | detail | execution |
+|---|---|---|---|---|
+| 2026-12-13 00:26 | 8 · notify | ALERT SENT | `alert:3:action:6:window_ended` | `f9fdadbb…` |
+
+(The 30 repeats left no row, as explained above.)
+
+**Screenshot:** the scenario after the runs, with its history:
+[`img/automation-03-scenario-2026-12-13.jpg`](img/automation-03-scenario-2026-12-13.jpg)
+
+✍️ *Still to add: the alert email as received (it went to a mailbox Claude cannot open).*

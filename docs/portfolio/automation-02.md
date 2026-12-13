@@ -145,5 +145,37 @@ to one day per store for the test (the repeater was set back to every missing da
 Each accepted batch put a `data.loaded` announcement in the outbox, and automation 3 ran from it.
 The rest of November (30 days per store) is not loaded yet; the next run loads it.
 
-✍️ *Still to add: screenshot of the scenario, the run-log rows, and one refused batch made on
-purpose (for example a control total changed by hand in a copy of the row).*
+**13 December 2026, second run, with one batch refused on purpose: passed.** Execution
+`33ea7af38e7149f399954a3dfabef271` (2 minutes, 471 operations). The stores were 31 days behind
+again (2 November to 2 December), so A2 sent 93 batches. To test a refusal, the control total of
+one row in the feed Sheet was changed by hand before the run (`R-2026-12-02`, expected rows
+11 → 12) and put back afterwards. That batch was chosen because it was the last day for its store,
+so the refusal could not leave a gap behind loaded days.
+
+| What | Result |
+|---|---|
+| Batches accepted | 92: `L-` and `B-` 2 Nov to 2 Dec, `R-` 2 Nov to 1 Dec, all `201` |
+| Batch refused | `R-2026-12-02`: `422 11 order rows against a control total of 12` |
+| What the app wrote for the refused batch | nothing; `R-2026-12-02` is still free for the next run |
+| Run-log row | `REFUSED`, with the batch id, the code and the app's reason |
+| Team email (step 11) | sent once: "[Scaling] Shop-data batch refused: R-2026-12-02" (Make's record of step 11) |
+
+**Run-log rows** (Sheet "runs", columns `logged_at_utc · scenario · step · outcome · detail ·
+execution_id`), shortened: 93 identical rows are shown once.
+
+| logged_at_utc | step | outcome | detail | execution |
+|---|---|---|---|---|
+| 2026-12-13 00:19–00:23 | 7 · send the batch | REFUSED | `: 400 body is not JSON` (×93) | `212b2bf4…` |
+| 2026-12-13 00:26 | 7 · send the batch | accepted | `L-2026-11-01: 201` | `d4805977…` |
+| 2026-12-13 00:26 | 7 · send the batch | accepted | `B-2026-11-01: 201` | `d4805977…` |
+| 2026-12-13 00:26 | 7 · send the batch | accepted | `R-2026-11-01: 201` | `d4805977…` |
+| 2026-12-13 00:49–00:51 | 7 · send the batch | accepted | `L-2026-11-02: 201` … `R-2026-12-01: 201` (×92) | `33ea7af3…` |
+| 2026-12-13 00:51 | 7 · send the batch | REFUSED | `R-2026-12-02: 422 11 order rows against a control total of 12` | `33ea7af3…` |
+
+**Screenshots** (Make, 13 December):
+
+- The scenario during the second run: [`img/automation-02-scenario-2026-12-13.jpg`](img/automation-02-scenario-2026-12-13.jpg)
+- Its history (the three runs, each switched on and off again): [`img/automation-02-history-2026-12-13.jpg`](img/automation-02-history-2026-12-13.jpg)
+
+✍️ *Still to add: the refusal email as it arrived in the team inbox (it went to a mailbox Claude
+cannot open).*

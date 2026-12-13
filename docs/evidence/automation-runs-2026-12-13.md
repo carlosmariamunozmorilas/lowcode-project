@@ -28,6 +28,8 @@ app's request log, and the `automation_events` and `outbound_events` tables.
 | A4, answer | `1fe23702d6dd419080cac656622ad6d8` | Reviewer approved action 8; app announced `action.approved`; A4 told the owner (`ANSWERED · approved`) | Passed |
 | A4c | `fda4a87ddcb04e6bb7b2daddef51399a` | Read `/api/reviews?min_business_days=2`; reminded the reviewer of action 7 (30 days in review) | Passed |
 | A5 | `eb25a1dce62c4abf992f3d54908187b4` | Read `/api/metrics` for November for each store; AI drafts saved as `report:1/2/3:2026-11` (`DRAFT SAVED`, 201) | Passed, with a caveat |
+| A2 (2nd run, one batch refused on purpose) | `33ea7af38e7149f399954a3dfabef271` | 93 batches (2 Nov – 2 Dec × 3 stores). 92 `201 accepted`; `R-2026-12-02` refused, `422 11 order rows against a control total of 12`, after its control total was changed by hand in the feed Sheet (11 → 12, put back after the run). One `REFUSED` row in the run log, one team email. | Passed |
+| A3 (30 repeats of the same flag) | e.g. `209b570232464ebb857ee7f236ba3159` | Each Roble Muebles `data.loaded` re-sent `alert:3:action:6:window_ended`; the app answered `200` ("redelivered; nothing changed") 30 times; no email | Passed, with a gap: no run-log row (see caveats) |
 
 ## The A2 bug and its fix
 
@@ -67,6 +69,16 @@ writing anything, so no batch id was used up and the next run can load them.
 - **93 refusal emails** from the first A2 run went to `team_inbox`
   (Carlos's student mailbox), one per batch. A2 sends one email per refused
   batch, with no cap.
-- 30 November days per store are still not loaded; the next A2 run loads them.
+- After the second A2 run the stores hold data up to 2 December (Luna Home,
+  Brote Cosmetics) and 1 December (Roble Muebles, whose 2 December batch was
+  refused on purpose). The next run retries it.
+- **A3 does not log a flag it already knew.** The app answers `200` for a
+  repeat; A3's router only has routes for `201` and for refusals, so the 30
+  repeats left no row in the run log. No email was sent, which is correct.
+- The emails themselves (the alert, the refusal) went to Carlos's student
+  mailbox, which Claude cannot open; they are known from Make's record of the
+  email step, not seen as received.
+- To run, the Make team variable `scaling_app_url` was set by hand to a new
+  temporary tunnel address; that tunnel is closed again.
 - Action 8 now holds placeholder test values and is approved; action 7 got a
   reminder; three report drafts exist. All of this is in the local database only.
