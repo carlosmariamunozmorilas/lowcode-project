@@ -60,6 +60,22 @@ def shift(day: str, days: int) -> str:
     return (date.fromisoformat(day) + timedelta(days=days)).isoformat()
 
 
+def month_coverage(conn: sqlite3.Connection, client_id: int, month: str, today: date) -> dict:
+    """How many days of a month have shop data loaded. A month is complete when it is over
+    and every day has its sessions rows (the intake loads one day per batch)."""
+    start, end = month_range(month)
+    loaded = conn.execute(
+        "SELECT COUNT(DISTINCT date) FROM sessions WHERE client_id = ? AND date BETWEEN ? AND ?",
+        (client_id, start, end),
+    ).fetchone()[0]
+    in_month = days_between(start, end)
+    return {
+        "days_in_month": in_month,
+        "days_loaded": loaded,
+        "month_complete": end < today.isoformat() and loaded == in_month,
+    }
+
+
 # --- one order ---------------------------------------------------------------
 
 
