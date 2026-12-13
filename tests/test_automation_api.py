@@ -247,6 +247,27 @@ def test_a_draft_for_an_incomplete_month_is_refused_and_not_saved(client, app_co
     assert response.status_code == 201  # the refusal did not use up the batch id
 
 
+def test_a_rejected_month_can_be_drafted_again_under_a_new_id(client, app_conn):
+    """Item 139: an accepted id is held for good, so automation 5 must send each run's
+    draft under its own id; the same id again is only a redelivery."""
+    load_days(app_conn, LUNA, "2026-10", range(1, 32))
+    first = {**report("2026-10"), "external_id": f"report:{LUNA}:2026-10:run-a"}
+    assert signed(client, "/api/events", first, automation="report_draft").status_code == 201
+    app_conn.execute(
+        "UPDATE client_reports SET status = 'rejected', rejection_reason = 'test', reviewed_by = ?",
+        (LEAD_A,),
+    )
+    app_conn.commit()
+    again = signed(client, "/api/events", first, automation="report_draft")
+    assert again.status_code == 200  # a redelivery: nothing saved
+    second = {**report("2026-10"), "external_id": f"report:{LUNA}:2026-10:run-b"}
+    assert signed(client, "/api/events", second, automation="report_draft").status_code == 201
+    third = {**report("2026-10"), "external_id": f"report:{LUNA}:2026-10:run-c"}
+    assert signed(client, "/api/events", third, automation="report_draft").status_code == 409
+    rows = app_conn.execute("SELECT status FROM client_reports ORDER BY id").fetchall()
+    assert [r[0] for r in rows] == ["rejected", "draft"]
+
+
 # --- the outbox -------------------------------------------------------------------------
 
 
