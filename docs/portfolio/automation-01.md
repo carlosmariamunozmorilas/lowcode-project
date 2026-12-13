@@ -365,8 +365,15 @@ to
 ```
 
 The change was read back from Make: nothing else in the scenario moved, and it
-stayed active. Not yet shown on a real inbound email: the test emails ran in
-the temporary scenario, not through the mailbox.
+stayed active. **Shown on a real inbound email at 01:56 UTC:** a synthetic
+supplier pitch ("Better product photos for your clients' stores"), sent by
+Claude Code from the personal test address through the Gmail connector at
+Carlos's request, with an invented phone number and address in the
+signature. Make run `f0f763e5fc814a73abe7247a0825ea42`: 6 steps, success,
+labelled `supplier`, team told, no automatic reply. In Make's record of the
+run, the AI step's input ends `Brightframe Studio\n[phone]\n[email]`; the
+number and address appear only in step 1 (the email as received). The name
+was sent, as designed.
 
 **Personal data sent to the AI provider (facts, 13 December).**
 
