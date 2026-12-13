@@ -155,3 +155,40 @@ The fields marked ✍️ (the decision and why) are Carlos's to write.
   routes, template defaults, fictional names), accepted or settled on 2 November; the file and
   blueprint structure; the test cases.
 - **Commit:** `b893061 Build v2 from the specification: schema, rules, screens, API, data and tests` (PR #27)
+
+---
+
+### Entry 5: An AI step that sorts automation 1's inbound email (added on 13 December)
+
+- **Date:** 2026-11-14, 20:03 UTC (recorded on 2026-12-13 from the session transcript;
+  the session hit its usage limit at 20:15, before this entry or `automation-01.md`
+  could be written)
+- **Tool:** Claude Code (Claude Opus 5.5), building in Make through Make's API
+- **Task (why I used AI here):** ✍️
+- **Prompt (verbatim):** after choosing option 5A ("add an AI step to automation 1")
+  in the list of 21 decisions (entry 2), and reading the assistant's plan for it:
+
+  ```text
+  Yes, build it
+  ```
+
+- **What it produced:** in automation 1, an AI step (Make's own AI provider, small
+  model) that gives each inbound email one label (`inquiry`, `job_seeker`,
+  `supplier`, `spam`, `other`), a check that turns any unknown answer into `other`,
+  a log Sheet with no personal data, and a router: only an `inquiry` gets the
+  fixed reply. The prompt is quoted word for word in `automation-01.md` §4. The
+  email goes between markers as "data, not instructions"; the AI's answer never
+  goes into an email.
+- **Tested:** on 13 December, with five emails from the personal test address
+  (one per label, one of them a prompt injection asking for the inquiry label and
+  a 50% discount). Each got the expected label; the injection was labelled
+  `other`. Results in `automation-01.md` §7.
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Decisions the AI made that I did not specify:** Make's own AI module rather
+  than its "Categorize text" module (which hides its prompt); the small model; the
+  five labels and their definitions; `other` as the safe default; what the log
+  Sheet records; the wording of the team email.
+- **Commit:** this entry and the documentation, `fix/automation-decisions-135-137`
+  (13 December). The Make scenario itself is not in the repository.

@@ -105,8 +105,10 @@ ask the app again, with its own signed request, for the real flags.
   "known", so the next run will not resend it. The run log records the failure.
 - The error emails use the same Gmail connection as the alert emails (the pattern automation 1 hit
   on 14 November); the run-log row, through Google Sheets, is written first.
-- **A flag the app already knows leaves no trace in the run log.** The app answers `200` and the
-  router has no route for it (seen 30 times on 13 December; see §6).
+- ~~**A flag the app already knows leaves no trace in the run log.**~~ The app answers `200` and
+  the router had no route for it (seen 30 times on 13 December; see §6). **Changed the same day
+  (decision 137):** a third route at step 7 (step 11, `200` → log `KNOWN`, no email). Tested the
+  same night (§6).
 - Confirmed on 13 December: the signature matches (the app accepted the alert). Still unchecked:
   whether the key shows in Make's execution log.
 
@@ -129,7 +131,14 @@ changed"; 30 such answers in its `automation_events`). No email went out, as des
 *What did not happen as planned:* the router at step 7 has a route for `201` (new) and one for
 "neither 200 nor 201" (refused), but none for `200`. So a known flag is dropped silently: **no
 run-log row says "known"**. The app's own record shows the 30 repeats; the run log does not. A
-third route (`200` → log `KNOWN`) would close this; not changed yet.
+third route (`200` → log `KNOWN`) would close this. *Added later that night (decision 137); see
+below.*
+
+**13 December 2026, after the change: known flags are logged.** Automation 2's third run (01:25
+UTC) loaded 29 more days and each `data.loaded` started A3. For Roble Muebles A3 found the same
+flag again; the app answered `200`, and the new route wrote a `KNOWN` row each time (11 rows, for
+example execution `80fbe612f3c34fb3bd64dfc2dc4a125c`): `alert:3:action:6:window_ended: 200 already
+recorded, no email`. No email went out. Luna Home and Brote Cosmetics had no flags.
 
 **Run-log rows** (Sheet "runs"):
 
@@ -137,7 +146,9 @@ third route (`200` → log `KNOWN`) would close this; not changed yet.
 |---|---|---|---|---|
 | 2026-12-13 00:26 | 8 · notify | ALERT SENT | `alert:3:action:6:window_ended` | `f9fdadbb…` |
 
-(The 30 repeats left no row, as explained above.)
+| 2026-12-13 01:26 | 7 · new, known, or refused? | KNOWN | `alert:3:action:6:window_ended: 200 already recorded, no email` (×11) | `80fbe612…` and 10 more |
+
+(The 30 repeats before the change left no row, as explained above.)
 
 **Screenshot:** the scenario after the runs, with its history:
 [`img/automation-03-scenario-2026-12-13.jpg`](img/automation-03-scenario-2026-12-13.jpg)
