@@ -11,10 +11,13 @@
 
 Score each heuristic **from 1 to 5**, as the Session 6 brief and solution sheet ask, with one
 line of evidence from the "before" screenshots in `docs/portfolio/img/week06-before/` (desktop) and
-`week06-before/phone/` (375 px wide). The brief does not say which end is best; this table assumes
-5 = no problem. The "what to check" column is the brief's own question for each heuristic.
+`week06-before/phone/` (375 px wide). The brief does not say which end is best. **Decided
+13 December (Carlos): the direction of Nielsen's severity rating, so a higher score is a worse
+problem:** 1 = no usability problem, 2 = cosmetic, 3 = minor, 4 = major, 5 = catastrophe
+(Nielsen's 0–4 severity scale moved up by one, to keep the brief's 1 to 5). The "what to check"
+column is the brief's own question for each heuristic.
 
-| # | Nielsen heuristic | What to check (from the brief) | Score /5 | Evidence (one line) |
+| # | Nielsen heuristic | What to check (from the brief) | Severity /5 | Evidence (one line) |
 |---|---|---|---|---|
 | 1 | Visibility of system status | Does anything confirm a task was saved? | ✍️ | ✍️ |
 | 2 | Match between system and the real world | Is the language yours or the database's? | ✍️ | ✍️ |
