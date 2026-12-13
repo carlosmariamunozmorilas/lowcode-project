@@ -1,8 +1,8 @@
 # Automation 3 — Below-target alert · *triggered by an app event*
 
 **Week 7 · built 16 November 2026** · Make, team *CCT APP*, folder *Scaling · course
-automations* · **status: built, inactive, not yet run.** It starts when automation 2 loads a day of
-shop data, so it runs for the first time after automation 2 does.
+automations* · **status: built, inactive; first run 13 December 2026, passed** (see §6). It starts
+when automation 2 loads a day of shop data, so it is off while automation 2 is.
 
 When new data arrives for a client store, the app recalculates its numbers. If the store's growth
 system, or one of its running components, is now **below the client's ROI target**, or a test has
@@ -105,11 +105,18 @@ ask the app again, with its own signed request, for the real flags.
   "known", so the next run will not resend it. The run log records the failure.
 - The error emails use the same Gmail connection as the alert emails (the pattern automation 1 hit
   on 14 November); the run-log row, through Google Sheets, is written first.
-- Untested until the first run, as in automation 2: the signature match, and whether the key shows
-  in Make's execution log.
+- Confirmed on 13 December: the signature matches (the app accepted the alert). Still unchecked:
+  whether the key shows in Make's execution log.
 
 ## 6 · Runs
 
-Not run yet. ✍️ *Evidence to add after the first run: the scenario screenshot, one run with a new
-flag (email received), the same flag a second time (no email, logged as known), and the run-log
-rows.*
+Full record, with every Make execution id: `docs/evidence/automation-runs-2026-12-13.md`.
+
+**13 December 2026: passed.** Execution `f9fdadbb78ba4598a9fe1f8bdddb7c6f`. Started by the app's
+`data.loaded` announcements after automation 2 loaded 1 November for the three stores. A3 read
+`/api/alerts` for each store and found one new item: Roble Muebles, action 6, measuring window
+ended with no result. The app accepted it as `alert:3:action:6:window_ended`, the email went out,
+and the run log recorded `ALERT SENT`. Luna Home and Brote Cosmetics had nothing new.
+
+✍️ *Still to add: the scenario screenshot, the email as received, the same flag a second time (no
+email, logged as known), and the run-log rows.*

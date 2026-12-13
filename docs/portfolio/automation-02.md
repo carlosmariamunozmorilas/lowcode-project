@@ -1,9 +1,9 @@
 # Automation 2 — Daily shop-data intake · *scheduled*
 
 **Weeks 5–7 · built 16 November 2026** · Make, team *CCT APP*, folder *Scaling · course
-automations* · **status: built, inactive, not yet run.** The scenario and the app side exist; the
-first run waits for the app to be reachable from Make (a tunnel or the Week 10 deployment) and for
-Carlos to resume the automations.
+automations* · **status: built, inactive; first run 13 December 2026** (failed, fixed, then
+passed; see §6). The schedule stays off until the app has a fixed address (Week 10 deployment);
+until then it is run by hand through a tunnel.
 
 Every morning, each client store's sales data for the previous day (orders, refunds, sessions and
 ad spend) is loaded into the app, so that the growth-system dashboard, the action results and the
@@ -68,7 +68,7 @@ which starts automation 3.
 | 2 | Iterator | One store at a time |
 | 3 | Repeater, filter "store is behind" | One missing day at a time, oldest first |
 | 4 | Set variable | The day to load |
-| 5 | Google Sheets, search rows | That store's row for that day in the feed Sheet |
+| 5 | Google Sheets, search rows | That store's row for that day in the feed Sheet (filter: column `B` = the store id, column `D` ends with the day; fixed 13 Dec, see §6) |
 | 6 | Set variable | The batch body, copied unchanged from the export, with its control totals |
 | 7 | HTTP POST `/api/events` | Signed with the shop-intake secret; does not stop on an HTTP error, so the router can read the app's answer |
 | 8 | Router | Accepted or duplicate → log; refused → log and email |
@@ -108,11 +108,42 @@ encrypt (decision of 16–17 November; the reasoning is in `automation-strategy.
 - If the Sheet has no row for a day, step 6 builds an incomplete body and the app refuses it with
   "body is not JSON" (400), not "row missing", so the team email does not say what is actually
   wrong.
-- Untested until the first run: that Make's `sha256(…; "hex"; key)` produces the same signature as
-  the app, that the Sheet search finds each day, and whether the key shows in Make's execution log.
+- **One email per refused batch, with no cap.** On 13 December a wrong filter made every batch fail
+  and the run sent 93 emails to the team inbox, one per batch.
+- Confirmed on 13 December: Make's `sha256(…; "hex"; key)` produces the same signature as the app
+  (no 401), and after the fix the Sheet search finds each day. Still unchecked: whether the key
+  shows in Make's execution log.
 
 ## 6 · Runs
 
-Not run yet. ✍️ *Evidence to add after the first run: screenshot of the scenario, one successful
-run, one refused batch (for example a control total changed by hand in a copy of the row), and the
-run-log rows.*
+Full record, with every Make execution id: `docs/evidence/automation-runs-2026-12-13.md`.
+
+**13 December 2026, first run: failed.** Execution `212b2bf4fa634e01860c4eed23b2b407`. All three
+stores were 31 days behind (data up to 31 October), so A2 sent 93 batches. The app refused all 93
+with `400 body is not JSON`; the signature was accepted. The run log's detail column showed an empty
+batch id (`: 400 body is not JSON`), and Make's record of step 6 showed the body as
+`{"event_type":"shop_data","client_id":,"external_id":"",...}`.
+
+*Cause.* Step 5 filtered on columns `"1"` and `"3"`, but this Google Sheets module names columns by
+letter (`B`, `D`) in its filter, as Make's own column list for the feed Sheet shows. The search
+never found the day's row and step 6 built an empty body. (Steps 6–11 read the row by index,
+`` 5.`1` ``, `` 5.`3` ``, which is correct.) The app refused before writing anything, so no batch
+id was used up.
+
+*Fix.* Made in Make on 13 December: the filter became `B` text-equal to the store id and `D` ends
+with the day. Nothing else changed.
+
+**13 December 2026, after the fix: passed.** Execution `d4805977a21a4c13b70ed45980985492`, limited
+to one day per store for the test (the repeater was set back to every missing day afterwards):
+
+| Batch | App's answer | Rows expected = parsed |
+|---|---|---|
+| `L-2026-11-01` | 201 accepted | 48 = 48 |
+| `B-2026-11-01` | 201 accepted | 10 = 10 |
+| `R-2026-11-01` | 201 accepted | 4 = 4 |
+
+Each accepted batch put a `data.loaded` announcement in the outbox, and automation 3 ran from it.
+The rest of November (30 days per store) is not loaded yet; the next run loads it.
+
+✍️ *Still to add: screenshot of the scenario, the run-log rows, and one refused batch made on
+purpose (for example a control total changed by hand in a copy of the row).*
