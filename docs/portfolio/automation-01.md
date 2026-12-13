@@ -285,7 +285,7 @@ answer only one word from a fixed list; and step 4 turns any other answer into
 `other`, which a person reads. The worst a hijacked label can do is send an
 email to the team or trigger the fixed reply. Tested on 13 December (§7).
 
-**The prompt (version 1, the version automation 1 runs)**, step 3, Make's AI provider,
+**The prompt (version 1, run until 13 December; version 3 below)**, step 3, Make's AI provider,
 small model (gpt-5-nano, minimal reasoning):
 
 ```text
@@ -348,14 +348,33 @@ inquiry gets no automatic reply (the team is still told). Masking alone changed
 no label. The freelancer email is a borderline case between `job_seeker` and
 `supplier`; both send it to the team, so the mistake costs nothing. Limits: 20
 emails written by the same AI that runs the step, few runs, and labels judged
-against definitions written by the same assistant. **Automation 1 still runs
-v1**; whether to switch to v3 is Carlos's decision.
+against definitions written by the same assistant.
+
+**Version 3 is live since 13 December, 01:55 UTC** (Carlos: "Yes, switch to
+v3"). The prompt wording is unchanged; only the email-body line of step 3
+changed, from v1's
+
+```text
+{{replace(substring(ifempty(1.text; stripHTML(1.html)); 0; 2000); "EMAIL>>>"; "")}}
+```
+
+to
+
+```text
+{{replace(substring(replace(replace(ifempty(1.text; stripHTML(1.html)); "/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z][A-Za-z]+/g"; "[email]"); "/\+?\d[\d ().-][\d ().-][\d ().-][\d ().-][\d ().-][\d ().-]+\d/g"; "[phone]"); 0; 2000); "EMAIL>>>"; "")}}
+```
+
+The change was read back from Make: nothing else in the scenario moved, and it
+stayed active. Not yet shown on a real inbound email: the test emails ran in
+the temporary scenario, not through the mailbox.
 
 **Personal data sent to the AI provider (facts, 13 December).**
 
 - *What goes:* the subject (first 100 characters) and the first 2,000
-  characters of the email body. A signature inside that text, with a name,
-  phone number or address, goes too.
+  characters of the email body. Since v3, anything shaped like an email address
+  or phone number in the body is replaced by `[email]` / `[phone]` first; names
+  and anything the patterns miss (a number written in words, an address in the
+  subject) still go.
 - *What does not go:* the sender's address and display name; they are used by
   later steps, never put in the prompt. The log Sheet holds only the date,
   label, planned action and run id.
@@ -368,8 +387,8 @@ v1**; whether to switch to v3 is Carlos's decision.
 - *Not found:* whether the provider keeps the text or trains on it. The page
   above does not say, and Make's subprocessor list was not found.
 
-✍️ *Carlos: why this is acceptable, or what you change (keep v1, adopt v3,
-choose a model Make processes in the EU, or remove the AI step).*
+✍️ *Carlos: why sending the masked text to a model processed in the US is
+acceptable for this process (v3 adopted on 13 December).*
 
 **The original design, without AI** (4 November), is kept below: it explains
 the fixed reply, which has not changed.

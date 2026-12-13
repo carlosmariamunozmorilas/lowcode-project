@@ -212,13 +212,20 @@ The fields marked ✍️ (the decision and why) are Carlos's to write.
   Yes, add minimisation
   ```
 
+  and, after reading the results of v1, v2 and v3:
+
+  ```text
+  Yes, switch to v3
+  ```
+
 - **What it produced:** A5 sends each run's draft under its own id and logs
   "already there" apart from "saved" (item 139); a fix to A5's "already
   drafted?" check, which had never worked; one app test; 20 synthetic test
   emails with expected labels committed before the runs; a temporary Make
   scenario comparing prompt v1 with a minimised v2 (1,000 characters, masked)
   and, after v2 missed a long inquiry, a v3 (2,000 characters, masked); the
-  facts on where the AI provider processes the text. Results in
+  facts on where the AI provider processes the text; automation 1 switched to v3
+  (13 December, 01:55 UTC). Results in
   `automation-01.md` §4 and `evidence/automation-runs-2026-12-13.md`.
 - **Decision:** ✍️
 - **Why:** ✍️
