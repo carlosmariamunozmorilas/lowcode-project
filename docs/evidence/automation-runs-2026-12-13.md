@@ -94,7 +94,36 @@ rejection ("a new draft can be stored for this month") is therefore not true for
 from A5. And A5 treats `200` as "saved". This was already there before tonight's changes; the
 test above is the first time a month was drafted again after a rejection. After the run, A5's
 memory keys for November were cleared again, so it does not wrongly think November is done.
-**Not fixed yet: a decision for Carlos.**
+**Not fixed yet: a decision for Carlos.** *Fixed at 01:41, see "Third session".*
+
+## Third session, 01:40–01:52 UTC: item 139 and the AI step test
+
+**Item 139, fixed in A5.** Each run now sends its draft as
+`report:{client}:{month}:{run id}`, so a run after a rejection is a new draft,
+while the same id sent twice in one run is still a redelivery. The answers are
+logged apart: `201` = `DRAFT SAVED` (email to the team); `200` (redelivery) and
+`409` (a draft already waiting or sent) = `ALREADY THERE`, no email; anything
+else = `REFUSED`. The app needed no change; a new test proves its side
+(`test_a_rejected_month_can_be_drafted_again_under_a_new_id`, 165 tests pass).
+
+**A second bug found on the way: A5's "already drafted?" check never worked.**
+Step 3's data-store module returns `exist`, but step 4's filter read
+`{{3.exists}}`, which is always empty, so every run reached the AI even for a
+month already drafted. Fixed to `{{3.exist}}`.
+
+| Run | Make execution | Result | Verdict |
+|---|---|---|---|
+| A5, November after the rejections | `b77b2d4b90f848348c6b33ca212f948a` | 3 new drafts saved (`201`), report ids 4–6, waiting for review; 3 `DRAFT SAVED` rows, 3 emails | Passed |
+| A5 again, Luna's memory key removed | `d2f8da42dd414c16ab5878efb8466e06` | All three clients reached the AI (the `exists` bug); app answered `409` ×3; 3 `ALREADY THERE` rows, **no email** | Passed for 139; showed the check bug |
+| A5 with the check fixed | `06476e7acaab41b5870722e38f27b66a` | 5 operations, one call to the app, no AI call | Passed |
+
+Cost of the A5 runs: 6 AI calls with the large model, 3 of them only because of
+the check bug. The `ALREADY THERE` text was tidied after the second run (it
+read "sentrejected"); the new wording has not run yet.
+
+**Automation 1's AI step, 20-email test.** Results and limits in
+`docs/portfolio/automation-01.md` §4 ("Testing the prompt on 20 emails").
+Temporary scenario 10335290, deleted after the runs.
 
 ## Caveats and open points
 

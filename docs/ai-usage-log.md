@@ -192,3 +192,41 @@ The fields marked ✍️ (the decision and why) are Carlos's to write.
   Sheet records; the wording of the team email.
 - **Commit:** this entry and the documentation, `fix/automation-decisions-135-137`
   (13 December). The Make scenario itself is not in the repository.
+
+### Entry 6: Fix item 139 and test automation 1's AI step on 20 emails (13 December)
+
+- **Date:** 2026-12-13, 01:35–01:55 UTC
+- **Tool:** Claude Code (Claude Opus 5.5), in Make through Make's API and in this repository
+- **Task (why I used AI here):** ✍️
+- **Prompt (verbatim):** with a screenshot of the assistant's three "Where you're
+  exposed" points (item 139, only one prompt version for automation 1, personal
+  data sent to the AI provider):
+
+  ```text
+  fix that
+  ```
+
+  then, after the assistant's plan and its recommendation to send the AI less text:
+
+  ```text
+  Yes, add minimisation
+  ```
+
+- **What it produced:** A5 sends each run's draft under its own id and logs
+  "already there" apart from "saved" (item 139); a fix to A5's "already
+  drafted?" check, which had never worked; one app test; 20 synthetic test
+  emails with expected labels committed before the runs; a temporary Make
+  scenario comparing prompt v1 with a minimised v2 (1,000 characters, masked)
+  and, after v2 missed a long inquiry, a v3 (2,000 characters, masked); the
+  facts on where the AI provider processes the text. Results in
+  `automation-01.md` §4 and `evidence/automation-runs-2026-12-13.md`.
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Decisions the AI made that I did not specify:** the run id inside A5's
+  draft id; logging `200` and `409` as `ALREADY THERE` with no email; the 20
+  emails, their hard cases and expected labels; the masking patterns and the
+  1,000-character limit for v2; running a v3 after v2 failed; two runs per
+  version; deleting the temporary scenario.
+- **Commit:** `fix/automation-decisions-135-137` (13 December). The Make
+  scenarios themselves are not in the repository.

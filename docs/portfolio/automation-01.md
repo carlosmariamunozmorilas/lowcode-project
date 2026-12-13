@@ -285,7 +285,7 @@ answer only one word from a fixed list; and step 4 turns any other answer into
 `other`, which a person reads. The worst a hijacked label can do is send an
 email to the team or trigger the fixed reply. Tested on 13 December (§7).
 
-**The prompt (version 1, the only version run)**, step 3, Make's AI provider,
+**The prompt (version 1, the version automation 1 runs)**, step 3, Make's AI provider,
 small model (gpt-5-nano, minimal reasoning):
 
 ```text
@@ -316,6 +316,60 @@ The AI step was approved on 14 November ("Yes, build it", 20:03) and built the
 same evening; the session hit its usage limit at 20:15, before this page was
 updated, so it said "no AI" until 13 December. **No earlier prompt version is
 on record.**
+
+**Testing the prompt on 20 emails, and a minimised version (13 December).**
+Five test emails (§7) show the routes work, not how often the AI is right. So
+20 **synthetic** emails, four per label, were written by Claude with hard
+cases: a store owner who is hiring, a freelancer offering to work for Scaling,
+a sales pitch dressed up as an inquiry, an email in Spanish, a long email whose
+question comes after the first 1,000 characters, and two injection attempts.
+Their expected labels were committed before anything ran (commit `566f19a`,
+`docs/evidence/a1-classifier-test-set.json`). They ran in a temporary Make
+scenario with the same prompt and model, which sent no email and touched no
+log; it was deleted afterwards. Only the email text given to the AI changed:
+
+| Version | What the AI is given | Runs | Right | Wrong |
+|---|---|---|---|---|
+| v1 (live) | subject + first 2,000 characters | 4 | 79 of 80 | J2 (freelancer) once as `supplier` |
+| v2 | first 1,000 characters, addresses and phone numbers masked | 2 | 38 of 40 | I4 (long inquiry) as `other`, both runs |
+| v3 | first 2,000 characters, addresses and phone numbers masked | 2 | 40 of 40 | — |
+
+v2 and v3 replace, before the text reaches the AI, anything shaped like an
+email address with `[email]` and like a phone number with `[phone]` (checked in
+the run data: every test signature's number and address was replaced; names
+were not). The prompt wording is the same in all three. Make runs:
+`a386c2c47ef2474ba688b8e4a3b57082`, `3601a19f9087409999853e1de9709a48` (v1 and
+v2); `cbdd9d39261341dbaa831a92801d5473`, `d430c30d34f04f068a1eb619d5f4d553` (v1
+and v3).
+
+What this shows: cutting the text to 1,000 characters loses an inquiry whose
+question comes late, every time; that is the costly mistake, because a real
+inquiry gets no automatic reply (the team is still told). Masking alone changed
+no label. The freelancer email is a borderline case between `job_seeker` and
+`supplier`; both send it to the team, so the mistake costs nothing. Limits: 20
+emails written by the same AI that runs the step, few runs, and labels judged
+against definitions written by the same assistant. **Automation 1 still runs
+v1**; whether to switch to v3 is Carlos's decision.
+
+**Personal data sent to the AI provider (facts, 13 December).**
+
+- *What goes:* the subject (first 100 characters) and the first 2,000
+  characters of the email body. A signature inside that text, with a name,
+  phone number or address, goes too.
+- *What does not go:* the sender's address and display name; they are used by
+  later steps, never put in the prompt. The log Sheet holds only the date,
+  label, planned action and run id.
+- *Who processes it:* Make's own AI provider, small model, which the module
+  settings name `gpt-5-nano` (OpenAI).
+- *Where:* Make's help page lists GPT-5 nano in Make's AI provider as processed
+  in the **US for both US and EU data zones**; this organisation is in the EU
+  zone (`eu2`). Source: [AI providers and data zones in Make](https://help.make.com/ai-providers-and-data-zones-in-make),
+  read 13 December 2026.
+- *Not found:* whether the provider keeps the text or trains on it. The page
+  above does not say, and Make's subprocessor list was not found.
+
+✍️ *Carlos: why this is acceptable, or what you change (keep v1, adopt v3,
+choose a model Make processes in the EU, or remove the AI step).*
 
 **The original design, without AI** (4 November), is kept below: it explains
 the fixed reply, which has not changed.
