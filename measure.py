@@ -278,6 +278,48 @@ def spend_by_channel(conn, client_id, start, end) -> dict[str, float]:
     return {r["channel"]: r["spend"] for r in rows}
 
 
+def _ratio(top, bottom):
+    """top / bottom, or None when either is missing or there is nothing to divide by."""
+    return None if top is None or not bottom else top / bottom
+
+
+def ad_delivery(conn, client_id, start, end) -> dict[str, dict]:
+    """E2 (to-do item 130): per paid channel, spend with CPC, CPM, CTR and the
+    platform's over-count (purchases it claims / the store's own orders from that
+    channel). A figure missing on any day leaves the metrics that need it empty
+    (None), never computed as if it were zero."""
+    orders = dict(
+        conn.execute(
+            """SELECT channel, COUNT(*) FROM orders WHERE client_id = ?
+               AND substr(ordered_at, 1, 10) BETWEEN ? AND ? GROUP BY channel""",
+            (client_id, start, end),
+        ).fetchall()
+    )
+    rows = conn.execute(
+        """SELECT channel, COUNT(*) AS days, SUM(spend_eur) AS spend,
+                  SUM(impressions) AS impressions, COUNT(impressions) AS impressions_days,
+                  SUM(clicks) AS clicks, COUNT(clicks) AS clicks_days,
+                  SUM(platform_purchases) AS purchases, COUNT(platform_purchases) AS purchases_days
+           FROM ad_spend WHERE client_id = ? AND date BETWEEN ? AND ?
+           GROUP BY channel ORDER BY channel""",
+        (client_id, start, end),
+    ).fetchall()
+    out = {}
+    for r in rows:
+        impressions = r["impressions"] if r["impressions_days"] == r["days"] else None
+        clicks = r["clicks"] if r["clicks_days"] == r["days"] else None
+        purchases = r["purchases"] if r["purchases_days"] == r["days"] else None
+        cpm = _ratio(r["spend"], impressions)
+        out[r["channel"]] = {
+            "spend_eur": r["spend"],
+            "cpc": _ratio(r["spend"], clicks),
+            "cpm": None if cpm is None else cpm * 1000,
+            "ctr": _ratio(clicks, impressions),
+            "over_count": _ratio(purchases, orders.get(r["channel"], 0)),
+        }
+    return out
+
+
 @dataclass
 class Line:
     value: float | None

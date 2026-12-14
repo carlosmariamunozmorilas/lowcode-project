@@ -20,6 +20,7 @@ SCHEMA_FILES = (
     ROOT / "schema" / "002_v2.sql",
     ROOT / "schema" / "003_assignments_primary_key.sql",
     ROOT / "schema" / "004_rules_as_triggers.sql",
+    ROOT / "schema" / "005_ad_delivery.sql",
 )
 TEMPLATES = ROOT / "data" / "plan_templates.json"
 

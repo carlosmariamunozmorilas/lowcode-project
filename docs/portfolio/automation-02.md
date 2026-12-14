@@ -77,6 +77,11 @@ which starts automation 3.
 
 Systems: Make, Google Sheets (feed and run log), Gmail, the app's signed API.
 
+**Ad delivery (14 December, to-do item 130).** Each ad-spend row in the export now also carries
+`impressions`, `clicks`, `platform_purchases` and `platform_revenue_eur` (extension E2). Step 6
+copies the row unchanged, so the scenario itself did not change; the feed Sheet has to be exported
+again for the new figures to reach the app. Not yet run with the new fields.
+
 ## 4 · Three failure answers
 
 **What if it fires twice?** The app keeps one accepted batch per `external_id`; a second copy of an

@@ -95,6 +95,7 @@ def _build(source: sqlite3.Connection, start: date, end: date) -> list[dict]:
         for day in gen.days(start, end):
             for s in gen.STORES:
                 gen.daily_traffic(conn, writers[s.id], day)
+        gen.add_ad_delivery(conn, FEED_SEED + gen.DELIVERY_SEED_OFFSET)
         rows = collect(conn, start, end)
         conn.close()
     return rows
@@ -134,7 +135,15 @@ def collect(conn, start: date, end: date) -> list[dict]:
         )
     for a in conn.execute("SELECT * FROM ad_spend ORDER BY id"):
         parts[(a["date"], a["client_id"])]["ad_spend"].append(
-            {"date": a["date"], "channel": a["channel"], "spend_eur": a["spend_eur"]}
+            {
+                "date": a["date"],
+                "channel": a["channel"],
+                "spend_eur": a["spend_eur"],
+                "impressions": a["impressions"],
+                "clicks": a["clicks"],
+                "platform_purchases": a["platform_purchases"],
+                "platform_revenue_eur": a["platform_revenue_eur"],
+            }
         )
 
     codes = {s.id: s.code for s in gen.STORES}

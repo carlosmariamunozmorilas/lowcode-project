@@ -122,6 +122,7 @@ def dashboard(client_id):
         month=month,
         months=available_months(client_id),
         pnl=pnl,
+        delivery=measure.ad_delivery(conn, client_id, *measure.month_range(month)),
         system=system,
         history=history,
         payback=measure.setup_payback_for(conn, client, month),
