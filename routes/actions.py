@@ -311,6 +311,7 @@ def show(action_id):
         allowed=sorted(lifecycle.ALLOWED[action["status"]] - {action["status"]}),
         choices=form_choices(action["client_id"]),
         today=today().isoformat(),
+        may_edit=lifecycle.may_edit(to_action(action), actor()),
     )
 
 
@@ -319,6 +320,8 @@ def show(action_id):
 def edit(action_id):
     action = get_action(action_id, write=True)
     client = get_client(action["client_id"], write=True)
+    if not lifecycle.may_edit(to_action(action), actor()):
+        abort(403, "Only the action's requester, its owner or a lead may edit it.")
     conn = get_db()
     if request.method == "POST":
         try:
