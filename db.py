@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 SCHEMA_FILES = (
     ROOT / "schema" / "002_v2.sql",
     ROOT / "schema" / "003_assignments_primary_key.sql",
+    ROOT / "schema" / "004_rules_as_triggers.sql",
 )
 TEMPLATES = ROOT / "data" / "plan_templates.json"
 
@@ -46,15 +47,18 @@ def create_schema(conn: sqlite3.Connection) -> None:
 
 
 def upgrade(conn: sqlite3.Connection) -> list[str]:
-    """Bring a database made before item 34 up to date; returns the files applied.
+    """Apply the numbered files an older database is missing; returns their names.
 
-    003 sets PRAGMA user_version = 3, so running this again applies nothing.
+    Each file from 003 on ends by setting PRAGMA user_version to its own number
+    (003 -> 3), so a file already applied is skipped and a second run applies
+    nothing.
     """
     applied = []
-    if conn.execute("PRAGMA user_version").fetchone()[0] < 3:
-        path = SCHEMA_FILES[1]
-        conn.executescript(path.read_text(encoding="utf-8"))
-        applied.append(path.name)
+    for path in SCHEMA_FILES[1:]:
+        number = int(path.name[:3])
+        if conn.execute("PRAGMA user_version").fetchone()[0] < number:
+            conn.executescript(path.read_text(encoding="utf-8"))
+            applied.append(path.name)
     return applied
 
 
