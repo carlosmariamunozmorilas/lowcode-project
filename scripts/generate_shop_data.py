@@ -347,9 +347,9 @@ def add_ad_delivery(conn, seed: int) -> None:
 
 
 def seed_people(conn: sqlite3.Connection) -> None:
-    from werkzeug.security import generate_password_hash
+    from auth import hash_password
 
-    hashed = generate_password_hash(DEMO_PASSWORD)  # Werkzeug scrypt
+    hashed = hash_password(DEMO_PASSWORD)  # Werkzeug scrypt at the OWASP minimum (item 132)
     for uid, email, name, roles, clients in PEOPLE:
         conn.execute(
             """INSERT INTO users (id, email, full_name, password_hash, created_at)

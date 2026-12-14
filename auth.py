@@ -22,12 +22,25 @@ from flask import (
     session,
     url_for,
 )
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import lifecycle
-from db import get_db
+from db import get_db, transaction
 
 bp = Blueprint("auth", __name__)
+
+# Password storage at the OWASP Password Storage Cheat Sheet minimum for scrypt:
+# N = 2^17, r = 8, p = 1 (item 132). Werkzeug's default is N = 2^15. A stored hash
+# keeps the setting it was made with, so older hashes still check.
+HASH_METHOD = "scrypt:131072:8:1"
+
+# A limit on failed sign-ins (item 125, STRIDE T9).
+MAX_FAILED_LOGINS = 5
+LOCK_MINUTES = 15
+
+
+def hash_password(password: str) -> str:
+    return generate_password_hash(password, method=HASH_METHOD)
 
 
 def today() -> date:
@@ -178,19 +191,31 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = (
-            get_db()
-            .execute("SELECT * FROM users WHERE lower(email) = ? AND is_active = 1", (email,))
-            .fetchone()
-        )
+        conn = get_db()
+        user = conn.execute(
+            """SELECT *, locked_until > strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AS is_locked
+               FROM users WHERE lower(email) = ? AND is_active = 1""",
+            (email,),
+        ).fetchone()
+        # A locked account is refused even with the right password (item 125).
+        if user is not None and user["is_locked"]:
+            flash(f"Too many failed sign-ins. Try again in {LOCK_MINUTES} minutes.", "error")
+            return render_template("login.html", email=email), 429
         # A service account has no password hash and can never sign in.
         if (
             user is None
             or user["password_hash"] is None
             or not check_password_hash(user["password_hash"], password)
         ):
+            if user is not None and user["password_hash"] is not None:
+                _count_failure(conn, user)
             flash("Email or password is not right.", "error")
             return render_template("login.html", email=email), 401
+        with transaction(conn):
+            conn.execute(
+                "UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ?",
+                (user["id"],),
+            )
         session.clear()
         session["user_id"] = user["id"]
         target = request.args.get("next", "")
@@ -199,6 +224,21 @@ def login():
             target = url_for("clients.portfolio")
         return redirect(target)
     return render_template("login.html", email="")
+
+
+def _count_failure(conn, user) -> None:
+    """One more wrong password; the fifth in a row locks the account and restarts the count."""
+    failures = user["failed_logins"] + 1
+    with transaction(conn):
+        if failures >= MAX_FAILED_LOGINS:
+            conn.execute(
+                """UPDATE users SET failed_logins = 0,
+                       locked_until = strftime('%Y-%m-%dT%H:%M:%SZ', 'now', ?)
+                   WHERE id = ?""",
+                (f"+{LOCK_MINUTES} minutes", user["id"]),
+            )
+        else:
+            conn.execute("UPDATE users SET failed_logins = ? WHERE id = ?", (failures, user["id"]))
 
 
 @bp.route("/logout", methods=["POST"])

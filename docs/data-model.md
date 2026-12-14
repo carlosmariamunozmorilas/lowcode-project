@@ -144,8 +144,16 @@ type: dates and times are TEXT in ISO 8601 (`YYYY-MM-DD`, or
 | automation_name | TEXT | no | `UNIQUE` |
 | is_active | INTEGER | yes | `DEFAULT 1 CHECK (is_active IN (0, 1))` |
 | created_at | TEXT | yes | `DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))` |
+| failed_logins | INTEGER | yes | `DEFAULT 0 CHECK (failed_logins >= 0)` |
+| locked_until | TEXT | no |  |
 
 Table rules: `CHECK ((is_service = 1 AND password_hash IS NULL) OR (is_service = 0 AND password_hash IS NOT NULL))`; `CHECK ((is_service = 1) = (automation_name IS NOT NULL))`
+
+The last two columns come from `schema/006_login_limits.sql` (to-do item 125,
+STRIDE T9, built 14 December 2026): wrong passwords in a row, and when a lock
+ends. Five in a row lock the account for 15 minutes, even for the right password;
+a right password clears both. Password hashes use scrypt at the OWASP minimum,
+`scrypt:131072:8:1` (item 132); hashes made before keep their own setting.
 
 ### user_roles
 
@@ -486,8 +494,8 @@ Run on a freshly generated demo database with `--src .`; the full output is in
     (item 39).*
 - ⚠ No `schema_migrations` table: the schema is applied with
   `flask --app app init-db`, not the kit's `migrate.py` (decision 12A). Since
-  003, `PRAGMA user_version` records the last file applied (5 after
-  `005_ad_delivery.sql`), and `flask --app app upgrade-db` brings an older
+  003, `PRAGMA user_version` records the last file applied (6 after
+  `006_login_limits.sql`), and `flask --app app upgrade-db` brings an older
   database up to date.
 
 **Restart test (14 November):** a client ("Restart Test Store") added through
