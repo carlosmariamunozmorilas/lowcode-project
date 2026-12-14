@@ -36,7 +36,7 @@ should not have (**E**levation of privilege)?
 | T6 | Elevation of privilege | F1 | Anyone assigned to a client edits an action before review, or approves the monthly AI report | None beyond client assignment. Named in the Week 8 forum post as an OWASP A01 risk | **Open**: decisions D16 and D17 (Sheet items 35, 36) |
 | T7 | Repudiation | F1 | A reviewer approves an action and later denies having done it | Every status change writes an `action_history` row with the actor, in the same transaction; triggers make history and monthly records append-only | **Built** · `test_17_status_change_and_history_are_one_transaction`, `test_16_history_and_months_refuse_update_and_delete` |
 | T8 | Information disclosure | F1 | Error pages leak stack traces, configuration or SQL | Debug only when `FLASK_DEBUG=1`, off by default; own 404 and 403 pages; secrets only from the environment | **Built**: Bandit found no B201 (debug) on 9 December. There is no custom 500 page; Flask's default shows no trace when debug is off |
-| T9 | Denial of service | F1 | Password guessing against `/login` | None: no limit on failed sign-ins | **Not built**. Decide: build it or record it as accepted ❓ |
+| T9 | Denial of service | F1 | Password guessing against `/login` | Five wrong passwords in a row lock that account for 15 minutes, even for the right password; a right password clears the count (`schema/006_login_limits.sql`). Password hashes at the OWASP minimum for scrypt, N = 2^17 (item 132) | **Built** (Carlos decided 14 December 2026, Sheet item 125; PR #53, not merged yet) · `tests/test_login_limits.py` |
 
 ## The signed API (F9, F11, F13, F14)
 
