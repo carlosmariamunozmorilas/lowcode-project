@@ -60,7 +60,7 @@ The *After* column is filled when the fixes and justifications are done
 | B6 | B608 | Med | `scripts/generate_shop_data.py:247` | The fictional-data generator's `INSERT INTO actions (…)`: column names from the generator's own dictionaries; values through `?` | False positive | Kept and marked (item 37, PR #48) |
 | B7 | B608 | Med | `scripts/generate_shop_data.py:538` | `SELECT COUNT(*) FROM {t}` for five table names written in the code | False positive | Kept and marked (item 37, PR #48)  |
 | B8 | B608 | Low | `scripts/build_metric_templates.py:796` | The f-string is the Markdown text of the document the script writes. It is not sent to the database | False positive: not SQL | Kept and marked (item 37, PR #48) |
-| B9 | B310 `urllib` URL open | High | `outbox.py:22` | `urllib.request.urlopen()` posts announcements to the Make webhook URLs read from the environment; `timeout=5` is set | | |
+| B9 | B310 `urllib` URL open | High | `outbox.py:22` | `urllib.request.urlopen()` posts announcements to the Make webhook URLs read from the environment; `timeout=5` is set | Real | Fixed: only https addresses are used (PR #55)|
 | B10 | B104 binds all interfaces | Med | `experiments/week02/tool-b/run-1/app.py:22` | `app.run(host='0.0.0.0', …)` in a Week 2 tool-comparison experiment, not part of the app | | |
 | B11 | B104 | Med | `experiments/week02/tool-b/run-2/app.py:21` | The same, in the second run of that experiment | | |
 
@@ -81,7 +81,7 @@ Bandit found no HIGH. The 8 B608 lines are the same ones behind decision D3
 |---|---|---|---|---|---|---|---|
 | S1 | `tainted-sql-string` | ERROR | `routes/actions.py:149` | The same `INSERT INTO actions` as B1. Semgrep follows the data from the request into the SQL string | Bandit B1 | False positive | Kept and marked (item 37, PR #48) |
 | S2 | `tainted-sql-string` | ERROR | `routes/admin.py:35` | The same `INSERT INTO clients` as B4 | Bandit B4 | False positive | Kept and marked (item 37, PR #48) |
-| S3 | `nan-injection` | ERROR | `routes/admin.py:32` | `float(request.form.get(k, ""))` for the admin's new-client numbers. `float()` accepts the text `nan` and `inf`. The action form's `read_form()` refuses both (`routes/actions.py:70–71`); this admin form has no such check | — | | |
+| S3 | `nan-injection` | ERROR | `routes/admin.py:32` | `float(request.form.get(k, ""))` for the admin's new-client numbers. `float()` accepts the text `nan` and `inf`. The action form's `read_form()` refuses both (`routes/actions.py:70–71`); this admin form has no such check | — | Real | Fixed: the form refuses nan and inf (PR #54) |
 | S4 | `avoid_app_run_with_bad_host` | WARNING | `experiments/week02/tool-b/run-1/app.py:22` | The same `host='0.0.0.0'` as B10 | Bandit B10 | | |
 | S5 | `avoid_app_run_with_bad_host` | WARNING | `experiments/week02/tool-b/run-2/app.py:21` | The same as B11 | Bandit B11 | | |
 
