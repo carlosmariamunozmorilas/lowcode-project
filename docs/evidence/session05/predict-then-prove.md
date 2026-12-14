@@ -9,12 +9,12 @@ the stores Luna Home (id 1), Brote Cosmetics and Roble Muebles.
 
 | Test | What is tried | I predict (accept / reject) | What happened | Surprised? Why? |
 |---|---|---|---|---|
-| A · Duplicate | a second store called *Luna Home* | ✍️ | | |
-| B · Breaks a CHECK | a store with a contribution margin of 1.5 (150 %) | ✍️ | | |
-| C · Points at id 999 | an action for store 999, which does not exist | ✍️ | | |
-| C again, with `--fk` | the same action, foreign keys switched on | ✍️ | | |
-| D · Delete rule | delete Luna Home, which has actions and orders (on a copy) | ✍️ | | |
-| D again, with `--fk` | the same delete, foreign keys switched on | ✍️ | | |
+| A · Duplicate | a second store called *Luna Home* | REJECT | | |
+| B · Breaks a CHECK | a store with a contribution margin of 1.5 (150 %) | REJECT | | |
+| C · Points at id 999 | an action for store 999, which does not exist | ACCEPT | | |
+| C again, with `--fk` | the same action, foreign keys switched on | REJECT | | |
+| D · Delete rule | delete Luna Home, which has actions and orders (on a copy) | ACCEPT | | |
+| D again, with `--fk` | the same delete, foreign keys switched on | REJECT | | |
 
 ## The statements
 
