@@ -44,13 +44,14 @@ def demo(tmp_path_factory):
 def test_22_same_seed_same_data(demo):
     one, two = demo
     for table in SHOP_TABLES:
+        # Item 37: table names from SHOP_TABLES, written in the tests; no input.
         rows_one = one.execute(
-            f"SELECT * FROM {table} ORDER BY id"
+            f"SELECT * FROM {table} ORDER BY id"  # noqa: S608  # nosec B608
             if table != "assignments"
             else "SELECT * FROM assignments ORDER BY action_id, customer_ref"
         ).fetchall()
         rows_two = two.execute(
-            f"SELECT * FROM {table} ORDER BY id"
+            f"SELECT * FROM {table} ORDER BY id"  # noqa: S608  # nosec B608
             if table != "assignments"
             else "SELECT * FROM assignments ORDER BY action_id, customer_ref"
         ).fetchall()

@@ -206,7 +206,8 @@ def add_action(conn, **fields) -> int:
     base.update(fields)
     cols = ", ".join(base)
     return conn.execute(
-        f"INSERT INTO actions ({cols}) VALUES ({', '.join('?' for _ in base)})",
+        # Item 37: column names from the test's keyword args; values via ?.
+        f"INSERT INTO actions ({cols}) VALUES ({', '.join('?' for _ in base)})",  # noqa: S608  # nosec B608
         tuple(base.values()),
     ).lastrowid
 

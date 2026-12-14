@@ -46,7 +46,8 @@ def batch(
 
 
 def count(app_conn, table):
-    return app_conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    # Item 37: table names written in the tests; no input.
+    return app_conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]  # noqa: S608  # nosec B608
 
 
 def test_18_refuses_missing_header_unknown_name_or_bad_signature(client, app_conn):
