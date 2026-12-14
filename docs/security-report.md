@@ -111,9 +111,18 @@ denial of service or possibly gain privileges.
   `pip-audit -r requirements-dev.txt` refuses to resolve if Semgrep is added
   there, so `requirements-dev.txt` now pins Bandit and pip-audit and only
   names Semgrep in a comment.
-- **The tests passed with `click` 8.4.2** (158 passed). Whether `.venv` should
-  go back to 8.5.0, with Semgrep installed on its own (for example with
-  `pipx`), is open. ✍️
+- **The tests passed with `click` 8.4.2** (158 passed), but `.venv` no longer
+  matched `requirements.txt`.
+
+**What was done (14 December 2026).** Item 124: Semgrep 1.188.0 was installed
+on its own with `uv tool install`, outside `.venv`, and `click` went back to
+8.5.0. Item 70, finding group 7: `.venv` was rebuilt from
+`requirements-dev.txt`, which removed the libraries Semgrep had left behind
+(P3 `mcp`, P4 `wcmatch`); pip was updated to 26.3.1 (P2); pytest was raised to
+9.0.3 (P1). Afterwards `pip check` found no conflicts, the tests passed (158 on
+this branch, 225 on the code branches), and `pip-audit` found no known
+vulnerabilities in `requirements.txt`, `requirements-dev.txt` or the whole
+`.venv`.
 
 ## Triage and discussion ✍️
 
