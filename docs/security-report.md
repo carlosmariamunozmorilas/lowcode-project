@@ -68,7 +68,7 @@ The *After* column is filled when the fixes and justifications are done
 
 | # | ID | Count | Where | What the flagged code does | Real? ✍️ | Action ✍️ |
 |---|---|---|---|---|---|---|
-| B12 | B101 `assert` used | 23 | `scripts/build_metric_templates.py:524–659` | Self-checks in the script that builds `docs/metric-templates.md`. Python drops `assert` when run with `-O` (decision D4, Sheet item 59) | | |
+| B12 | B101 `assert` used | 23 | `scripts/build_metric_templates.py:524–659` | Self-checks in the script that builds `docs/metric-templates.md`. Python drops `assert` when run with `-O` (decision D4, Sheet item 59) |(decision D4, Sheet item 59) | Real | Fixed: explicit checks instead of assert (PR #56)|
 | B13 | B311 `random` | 1 | `scripts/export_shop_feed.py:76` | `random.Random(FEED_SEED)`: a fixed seed so the fictional shop-data feed is the same every run | | |
 | B14 | B311 `random` | 1 | `scripts/generate_shop_data.py:296` | `random.Random(SEED)`: the same, for the fictional seed data | | |
 
