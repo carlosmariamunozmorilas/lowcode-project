@@ -106,8 +106,14 @@ ask the app again, with its own signed request, for the real flags.
 - ~~The error emails use the same Gmail connection as the alert emails.~~ **Changed 14 December
   (to-do item 41):** the two error emails (E, modules 81 and 91) now send through the second,
   fallback Gmail connection, as automation 1's do; the alert email (step 8) stays on the main
-  mailbox. The run-log row, through Google Sheets, is still written first. Not yet tested with a
-  forced error.
+  mailbox. The run-log row, through Google Sheets, is still written first. **Tested 14 December,
+  17:37 UTC** (Carlos: "Yes, test both"): with the app off, one test `data.loaded` for client 1
+  (execution `18bcde70…`) failed at step 3 as expected — run-log ERROR row, the warning sent from
+  the fallback mailbox to the team inbox.
+- **After an error, Make switches A3 off and holds the announcement in the webhook queue**
+  ("Scenario has encountered an error while being processed"; seen in the same test). Further
+  `data.loaded` announcements wait there until someone fixes the cause and switches A3 back on.
+  The test announcement was deleted from the queue afterwards.
 - ~~**A flag the app already knows leaves no trace in the run log.**~~ The app answers `200` and
   the router had no route for it (seen 30 times on 13 December; see §6). **Changed the same day
   (decision 137):** a third route at step 7 (step 11, `200` → log `KNOWN`, no email). Tested the
