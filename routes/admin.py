@@ -4,6 +4,7 @@ Admin may read every client and set things up, but has no sign-off bypass and
 never closes an action.
 """
 
+import math
 import sqlite3
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
@@ -40,7 +41,11 @@ def clients():
         try:
             values = {k: request.form.get(k, "").strip() for k in CLIENT_TEXT}
             for k in CLIENT_NUMBERS:
-                values[k] = float(request.form.get(k, ""))
+                # float() accepts "nan" and "inf"; the next line refuses them, as the
+                # action form does (item 70, Semgrep S3; tests/test_admin_numbers.py).
+                values[k] = float(request.form.get(k, ""))  # nosemgrep: nan-injection
+                if not math.isfinite(values[k]):
+                    raise ValueError(f"{k.replace('_', ' ')} must be a finite number")
             with transaction(conn):
                 conn.execute(
                     f"INSERT INTO clients ({', '.join(values)}) "
