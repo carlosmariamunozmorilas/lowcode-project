@@ -9,12 +9,12 @@ the stores Luna Home (id 1), Brote Cosmetics and Roble Muebles.
 
 | Test | What is tried | I predict (accept / reject) | What happened | Surprised? Why? |
 |---|---|---|---|---|
-| A · Duplicate | a second store called *Luna Home* | REJECT | Rejected: `UNIQUE constraint failed: clients.name` | |
-| B · Breaks a CHECK | a store with a contribution margin of 1.5 (150 %) | REJECT | Rejected: `CHECK constraint failed: contribution_margin > 0 AND contribution_margin <= 1` | |
-| C · Points at id 999 | an action for store 999, which does not exist | ACCEPT | Accepted: action 9 saved, pointing at store 999 | |
-| C again, with `--fk` | the same action, foreign keys switched on | REJECT | Rejected: `FOREIGN KEY constraint failed` | |
-| D · Delete rule | delete Luna Home, which has actions and orders (on a copy) | ACCEPT | Accepted: Luna Home deleted; its 6 actions and 6,544 orders stayed, pointing at nothing (`foreign_key_check`: 7,881 broken rows in 8 tables) | |
-| D again, with `--fk` | the same delete, foreign keys switched on | REJECT | Rejected: `FOREIGN KEY constraint failed`; Luna Home still there | |
+| A · Duplicate | a second store called *Luna Home* | REJECT | Rejected: `UNIQUE constraint failed: clients.name` | 	No. I expected the duplicate name to be rejected because UNIQUE constraints work independently of foreign key enforcement.|
+| B · Breaks a CHECK | a store with a contribution margin of 1.5 (150 %) | REJECT | Rejected: `CHECK constraint failed: contribution_margin > 0 AND contribution_margin <= 1` | No. A contribution margin of 150% violates the defined constraint and could distort profitability and ROI calculations. |
+| C · Points at id 999 | an action for store 999, which does not exist | ACCEPT | Accepted: action 9 saved, pointing at store 999 |No. I expected SQLite to accept the action because foreign key enforcement was disabled, even though the client did not exist. |
+| C again, with `--fk` | the same action, foreign keys switched on | REJECT | Rejected: `FOREIGN KEY constraint failed` |No. Enabling foreign keys ensures that every action references an existing client, preserving referential integrity. |
+| D · Delete rule | delete Luna Home, which has actions and orders (on a copy) | ACCEPT | Accepted: Luna Home deleted; its 6 actions and 6,544 orders stayed, pointing at nothing (`foreign_key_check`: 7,881 broken rows in 8 tables) |	Yes. Although I expected the deletion to succeed, I was surprised that deleting a single client could leave 7,881 orphaned records. |
+| D again, with `--fk` | the same delete, foreign keys switched on | REJECT | Rejected: `FOREIGN KEY constraint failed`; Luna Home still there |	No. This confirms why clients should be deactivated rather than deleted, preserving their historical data and relationships.|
 
 Run on 14 December 2026, after the predictions were committed (`c7e1c84`). Full
 output: `predict-then-prove-run-2026-12-14.txt`.
