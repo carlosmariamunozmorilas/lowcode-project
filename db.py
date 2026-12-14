@@ -14,7 +14,12 @@ import click
 from flask import current_app, g
 
 ROOT = Path(__file__).resolve().parent
-SCHEMA = ROOT / "schema" / "002_v2.sql"
+# Applied in order to a new database. 002_v2.sql is never edited; a change is a
+# new numbered file (AGENTS.md rule 2).
+SCHEMA_FILES = (
+    ROOT / "schema" / "002_v2.sql",
+    ROOT / "schema" / "003_assignments_primary_key.sql",
+)
 TEMPLATES = ROOT / "data" / "plan_templates.json"
 
 
@@ -36,7 +41,21 @@ def connect(path: str, *, must_exist: bool = True) -> sqlite3.Connection:
 
 
 def create_schema(conn: sqlite3.Connection) -> None:
-    conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+    for path in SCHEMA_FILES:
+        conn.executescript(path.read_text(encoding="utf-8"))
+
+
+def upgrade(conn: sqlite3.Connection) -> list[str]:
+    """Bring a database made before item 34 up to date; returns the files applied.
+
+    003 sets PRAGMA user_version = 3, so running this again applies nothing.
+    """
+    applied = []
+    if conn.execute("PRAGMA user_version").fetchone()[0] < 3:
+        path = SCHEMA_FILES[1]
+        conn.executescript(path.read_text(encoding="utf-8"))
+        applied.append(path.name)
+    return applied
 
 
 def load_plan_templates(conn: sqlite3.Connection) -> int:
@@ -126,3 +145,12 @@ def init_app(app) -> None:
             count = load_plan_templates(conn)
         conn.close()
         click.echo(f"Database ready at {path} with {count} plan templates")
+
+    @app.cli.command("upgrade-db")
+    def upgrade_db_command():
+        """Apply the numbered schema files an existing database is missing."""
+        path = app.config["DATABASE"]
+        conn = connect(path)
+        applied = upgrade(conn)
+        conn.close()
+        click.echo(f"Applied to {path}: {', '.join(applied)}" if applied else "Nothing to apply")

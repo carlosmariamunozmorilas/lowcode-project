@@ -30,7 +30,7 @@ changed to match how this repository already works; each change is marked
 | Decision | What I chose | Why |
 |---|---|---|
 | Deleting a parent row that still has children (every relationship) | RESTRICT; clients and users are deactivated (`is_active = 0`), never deleted | ✍️ *Carlos to write, in business terms* |
-| How the schema is applied | `flask --app app init-db` from `schema/002_v2.sql`, not the kit's `migrate.py` (decision 12A, 14 Nov) | ✍️ |
+| How the schema is applied | `flask --app app init-db` from `schema/002_v2.sql` then `003_assignments_primary_key.sql`; `flask --app app upgrade-db` for an older database; not the kit's `migrate.py` (decision 12A, 14 Nov; 003 added 14 Dec, item 34) | ✍️ |
 | Password storage | Werkzeug scrypt | ✍️ (recorded in the specification, 28 Oct) |
 | Missing costs | stay missing (NULL) and mark a result incomplete; never counted as zero | ✍️ |
 | A rejected shop-data batch | frees its `external_id`; only an accepted batch holds it (4 Nov) | ✍️ |
@@ -43,7 +43,7 @@ changed to match how this repository already works; each change is marked
 
 ## Database rules
 
-1. **(adapted)** **The schema lives in `schema/002_v2.sql`** (`schema/001_initial.sql` is the retired Week 3 slice). It is applied with `flask --app app init-db`. The kit's `tools/migrate.py` is kept for comparison only.
+1. **(adapted)** **The schema lives in `schema/002_v2.sql` plus the numbered files after it** (`003_assignments_primary_key.sql`, listed in `SCHEMA_FILES` in `db.py`; `schema/001_initial.sql` is the retired Week 3 slice). A new database gets them all with `flask --app app init-db`; an older one gets the missing ones with `flask --app app upgrade-db`. The kit's `tools/migrate.py` is kept for comparison only.
 2. **Never edit a migration that has already been applied.** To change the database, add a new numbered file. Never "fix" things by deleting the database.
 3. **(adapted)** **Every database connection must run `PRAGMA foreign_keys = ON`.** In this app that one function is `connect()` in `db.py`; every part of the app, the tests and the generator use it. SQLite ignores foreign keys without it.
 4. **Only parameterised queries.** Values always go in through `?` placeholders, for example `conn.execute("SELECT * FROM loan WHERE id = ?", (loan_id,))`. Never build SQL with f-strings, `.format()`, `%` or `+`.

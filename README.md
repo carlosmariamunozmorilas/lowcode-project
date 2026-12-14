@@ -90,7 +90,8 @@ team's test accounts listed in
 [`scripts/generate_shop_data.py`](scripts/generate_shop_data.py) (`PEOPLE`; the
 password is `DEMO_PASSWORD` in the same file, or set it in the environment
 before generating). `flask --app app init-db` creates an empty database with
-only the plan templates instead. Run the tests with `pytest` and the linter
+only the plan templates instead; `flask --app app upgrade-db` brings a database made
+before 14 December up to date. Run the tests with `pytest` and the linter
 with `ruff check .`.
 
 `SECRET_KEY`, `DATABASE_PATH` and one `API_SECRET_<AUTOMATION>` per
