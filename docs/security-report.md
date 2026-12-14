@@ -93,10 +93,10 @@ Bandit found no HIGH. The 8 B608 lines are the same ones behind decision D3
 
 | # | Package | Installed | Advisory | Aliases | Fixed in | Where it comes from | Ships with the app? | Action ✍️ |
 |---|---|---|---|---|---|---|---|---|
-| P1 | pytest | 8.3.5 | PYSEC-2026-1845 | GHSA-6w46-j5rx-g56g, CVE-2025-71176 | 9.0.3 | `requirements-dev.txt` | No | |
-| P2 | pip | 25.0.1 | PYSEC-2026-1795, -1796, -2875, -2876, -196, -3721 (6) | — | 25.3 to 26.2 (the latest fix is 26.2) | The installer inside `.venv` | No | |
-| P3 | mcp | 1.29.0 | CVE-2026-59951, -115563, -116684, -116685, -116686 (5) | — | 1.30.0 | A dependency of Semgrep | No | |
-| P4 | wcmatch | 8.5.2 | CVE-2026-132276 | — | 11.2 | A dependency of Semgrep | No | |
+| P1 | pytest | 8.3.5 | PYSEC-2026-1845 | GHSA-6w46-j5rx-g56g, CVE-2025-71176 | 9.0.3 | `requirements-dev.txt` | No | Fixed: pytest 9.0.3 (commit 8b06dc7) |
+| P2 | pip | 25.0.1 | PYSEC-2026-1795, -1796, -2875, -2876, -196, -3721 (6) | — | 25.3 to 26.2 (the latest fix is 26.2) | The installer inside `.venv` | No | Fixed: pip 26.3.1 in a rebuilt .venv |
+| P3 | mcp | 1.29.0 | CVE-2026-59951, -115563, -116684, -116685, -116686 (5) | — | 1.30.0 | A dependency of Semgrep | No | Fixed: removed with the rebuilt .venv (Semgrep installed on its own) |
+| P4 | wcmatch | 8.5.2 | CVE-2026-132276 | — | 11.2 | A dependency of Semgrep | No | Fixed: removed with the rebuilt .venv (Semgrep installed on its own) |
 
 What the advisory says, for P1: pytest up to 9.0.2 on Unix uses predictable
 `/tmp/pytest-of-{user}` folders, which can let another local user cause a
