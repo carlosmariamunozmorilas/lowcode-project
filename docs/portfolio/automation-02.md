@@ -101,10 +101,12 @@ encrypt (decision of 16–17 November; the reasoning is in `automation-strategy.
 
 ## 5 · Known weak points (facts)
 
-- The error emails (E, step 11) go through the same Gmail connection as the rest of Make. If that
-  connection loses its permissions, the email fails too; the run-log row, written first through
-  the Google Sheets connection, would still record it. Automation 1 showed this pattern on
-  14 November.
+- ~~The error emails go through the same Gmail connection as the rest of Make.~~ **Changed
+  14 December (to-do item 41):** the two error emails (E, modules 81 and 91) now send through the
+  second, fallback Gmail connection, as automation 1's do since 14 November, so a warning no
+  longer fails together with the mailbox it reports on. The run-log row is still written first,
+  through Google Sheets. The once-per-run refusal email (step 11) stays on the main mailbox. Not
+  yet tested with a forced error.
 - If the Sheet has no row for a day, step 6 builds an incomplete body and the app refuses it with
   "body is not JSON" (400), not "row missing", so the team email does not say what is actually
   wrong.
