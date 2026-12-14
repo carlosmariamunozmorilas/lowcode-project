@@ -52,14 +52,14 @@ The *After* column is filled when the fixes and justifications are done
 
 | # | ID | Conf. | File:line | What the flagged code does | Real? ✍️ | Action ✍️ |
 |---|---|---|---|---|---|---|
-| B1 | B608 SQL built from strings | Med | `routes/actions.py:149` | `INSERT INTO actions (…)`: the column names are the keys of the form values, read through `read_form()` from the fixed `TEXT_FIELDS`, `MONEY_FIELDS` and `INT_FIELDS` lists, plus four set in code; every value goes through `?` | | |
-| B2 | B608 | Med | `routes/actions.py:250` | `UPDATE actions SET {sets}`: column names from the same form fields, only the ones that changed; values through `?` | | |
-| B3 | B608 | Med | `routes/actions.py:277` | `UPDATE actions SET {sets} … AND status = ?` in `move()`, used by the lifecycle routes: column names from the `updates` the route code passes in, plus `status`; values through `?` | | |
-| B4 | B608 | Med | `routes/admin.py:35` | `INSERT INTO clients (…)`: column names from the fixed `CLIENT_TEXT` and `CLIENT_NUMBERS` tuples; values through `?` | | |
-| B5 | B608 | Med | `measure.py:587` | `report_quality()`: joins either `WHERE client_id = ?` or nothing into the query; the client id goes through `?` | | |
-| B6 | B608 | Med | `scripts/generate_shop_data.py:247` | The fictional-data generator's `INSERT INTO actions (…)`: column names from the generator's own dictionaries; values through `?` | | |
-| B7 | B608 | Med | `scripts/generate_shop_data.py:538` | `SELECT COUNT(*) FROM {t}` for five table names written in the code | | |
-| B8 | B608 | Low | `scripts/build_metric_templates.py:796` | The f-string is the Markdown text of the document the script writes. It is not sent to the database | | |
+| B1 | B608 SQL built from strings | Med | `routes/actions.py:149` | `INSERT INTO actions (…)`: the column names are the keys of the form values, read through `read_form()` from the fixed `TEXT_FIELDS`, `MONEY_FIELDS` and `INT_FIELDS` lists, plus four set in code; every value goes through `?` | B1 | routes/actions.py:149 |
+| B2 | B608 | Med | `routes/actions.py:250` | `UPDATE actions SET {sets}`: column names from the same form fields, only the ones that changed; values through `?` | B2 | routes/actions.py:250 |
+| B3 | B608 | Med | `routes/actions.py:277` | `UPDATE actions SET {sets} … AND status = ?` in `move()`, used by the lifecycle routes: column names from the `updates` the route code passes in, plus `status`; values through `?` | B3 | routes/actions.py:277 |
+| B4 | B608 | Med | `routes/admin.py:35` | `INSERT INTO clients (…)`: column names from the fixed `CLIENT_TEXT` and `CLIENT_NUMBERS` tuples; values through `?` | B4 | routes/admin.py:35 |
+| B5 | B608 | Med | `measure.py:587` | `report_quality()`: joins either `WHERE client_id = ?` or nothing into the query; the client id goes through `?` | B5 | measure.py:587 |
+| B6 | B608 | Med | `scripts/generate_shop_data.py:247` | The fictional-data generator's `INSERT INTO actions (…)`: column names from the generator's own dictionaries; values through `?` | B6 | scripts/generate_shop_data.py:247 |
+| B7 | B608 | Med | `scripts/generate_shop_data.py:538` | `SELECT COUNT(*) FROM {t}` for five table names written in the code | B7 | scripts/generate_shop_data.py:538  |
+| B8 | B608 | Low | `scripts/build_metric_templates.py:796` | The f-string is the Markdown text of the document the script writes. It is not sent to the database | B8 | scripts/build_metric_templates.py:796 (el texto Markdown) |
 | B9 | B310 `urllib` URL open | High | `outbox.py:22` | `urllib.request.urlopen()` posts announcements to the Make webhook URLs read from the environment; `timeout=5` is set | | |
 | B10 | B104 binds all interfaces | Med | `experiments/week02/tool-b/run-1/app.py:22` | `app.run(host='0.0.0.0', …)` in a Week 2 tool-comparison experiment, not part of the app | | |
 | B11 | B104 | Med | `experiments/week02/tool-b/run-2/app.py:21` | The same, in the second run of that experiment | | |
@@ -79,8 +79,8 @@ Bandit found no HIGH. The 8 B608 lines are the same ones behind decision D3
 
 | # | Rule | Severity | File:line | What the flagged code does | Also found by | Real? ✍️ | Action ✍️ |
 |---|---|---|---|---|---|---|---|
-| S1 | `tainted-sql-string` | ERROR | `routes/actions.py:149` | The same `INSERT INTO actions` as B1. Semgrep follows the data from the request into the SQL string | Bandit B1 | | |
-| S2 | `tainted-sql-string` | ERROR | `routes/admin.py:35` | The same `INSERT INTO clients` as B4 | Bandit B4 | | |
+| S1 | `tainted-sql-string` | ERROR | `routes/actions.py:149` | The same `INSERT INTO actions` as B1. Semgrep follows the data from the request into the SQL string | Bandit B1 | S1 | routes/actions.py:149 |
+| S2 | `tainted-sql-string` | ERROR | `routes/admin.py:35` | The same `INSERT INTO clients` as B4 | Bandit B4 | S2 | routes/admin.py:35 |
 | S3 | `nan-injection` | ERROR | `routes/admin.py:32` | `float(request.form.get(k, ""))` for the admin's new-client numbers. `float()` accepts the text `nan` and `inf`. The action form's `read_form()` refuses both (`routes/actions.py:70–71`); this admin form has no such check | — | | |
 | S4 | `avoid_app_run_with_bad_host` | WARNING | `experiments/week02/tool-b/run-1/app.py:22` | The same `host='0.0.0.0'` as B10 | Bandit B10 | | |
 | S5 | `avoid_app_run_with_bad_host` | WARNING | `experiments/week02/tool-b/run-2/app.py:21` | The same as B11 | Bandit B11 | | |
