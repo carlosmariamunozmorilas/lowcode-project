@@ -12,8 +12,8 @@
 .venv
 venv
 env
-__pycache__
-*.py[cod]
+**/__pycache__
+**/*.py[cod]
 .pytest_cache
 .ruff_cache
 .coverage
@@ -21,6 +21,8 @@ htmlcov
 
 # Not part of the running app
 docs
+# ...except this one: a test compares the catalogue script's output with it.
+!docs/metric-templates.md
 experiments
 security
 tools
