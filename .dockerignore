@@ -1,0 +1,33 @@
+# What never goes into the image (Session 9).
+# Secrets and local data stay on this laptop; the image gets them at run time.
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+
+# Version control, local environments and caches
+.git
+.gitignore
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Not part of the running app
+docs
+experiments
+security
+tools
+prompts
+.vscode
+.idea
+.claude
+Dockerfile
+docker-compose.yml
+.dockerignore

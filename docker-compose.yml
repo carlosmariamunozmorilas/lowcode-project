@@ -1,0 +1,26 @@
+# MarketingOps v2 on this laptop, in a container (Session 9).
+#
+#   docker compose up --build        # build and start; app at http://localhost:5000
+#   docker compose down              # stop; the data stays in the "appdata" volume
+#
+# The database is SQLite (the project's rule), kept in a named volume so it
+# survives down/up. No Postgres service: the app uses sqlite3 only.
+
+services:
+  web:
+    build:
+      context: .
+      target: runtime
+    image: lowcode-app
+    ports:
+      - "5000:5000"
+    environment:
+      # Read from .env on this laptop when compose starts; never copied into
+      # the image. The Make webhooks and API secrets are left out on purpose,
+      # so this local copy cannot set off the real automations.
+      SECRET_KEY: ${SECRET_KEY}
+    volumes:
+      - appdata:/data
+
+volumes:
+  appdata:
