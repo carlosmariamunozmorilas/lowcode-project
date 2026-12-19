@@ -12,8 +12,9 @@ Two rules run through everything here:
   measured, incremental results count as an action's or a component's benefit.
 """
 
+import json
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
 import roi
@@ -22,9 +23,6 @@ import roi
 # random variation in the data does not count as a breach.
 MARGIN_TOLERANCE_POINTS = 2.0
 REFUND_TOLERANCE_POINTS = 1.0
-# "Where to grow": the other metrics are weak when worse than their own
-# three-month average by more than this share.
-RELATIVE_TOLERANCE = 0.05
 BASELINE_MONTHS = 3
 REPEAT_WINDOW_DAYS = 90
 
@@ -318,6 +316,18 @@ def period_pnl(conn: sqlite3.Connection, client_id: int, start: str, end: str) -
     }
 
 
+def repeat_customers(conn: sqlite3.Connection, client_id: int, month: str,
+                     days: int = REPEAT_WINDOW_DAYS) -> tuple[int, int]:
+    """(customers with two or more orders, all buyers) in the days up to the month's end."""
+    end = month_range(month)[1]
+    counts = conn.execute(
+        """SELECT COUNT(*) AS n FROM orders WHERE client_id = ?
+           AND substr(ordered_at, 1, 10) BETWEEN ? AND ? GROUP BY customer_ref""",
+        (client_id, shift(end, -(days - 1)), end),
+    ).fetchall()
+    return sum(1 for c in counts if c["n"] >= 2), len(counts)
+
+
 def store_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> dict[str, float | None]:
     """Driver, efficiency and guardrail metrics for one month, in the shared vocabulary."""
     start, end = month_range(month)
@@ -328,14 +338,7 @@ def store_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> dict[
            AND substr(ordered_at, 1, 10) BETWEEN ? AND ?""",
         (client_id, start, end),
     ).fetchone()[0]
-    window_start = shift(end, -(REPEAT_WINDOW_DAYS - 1))
-    counts = conn.execute(
-        """SELECT customer_ref, COUNT(*) AS n FROM orders WHERE client_id = ?
-           AND substr(ordered_at, 1, 10) BETWEEN ? AND ? GROUP BY customer_ref""",
-        (client_id, window_start, end),
-    ).fetchall()
-    buyers = len(counts)
-    repeaters = sum(1 for c in counts if c["n"] >= 2)
+    repeaters, buyers = repeat_customers(conn, client_id, month)
     spend = pnl["ad_spend"].value
     return {
         "revenue": pnl["net_revenue"].value,
@@ -385,19 +388,31 @@ HIGHER_IS_BETTER = {
 }
 POINT_TOLERANCE = {"margin_pct": MARGIN_TOLERANCE_POINTS,
                    "refund_rate": REFUND_TOLERANCE_POINTS}
+# The five-level scale (success criterion A9): how far a metric may move from the
+# store's own three-month average and still be normal, and where it becomes "very".
+# In % of that average; in points for the two in POINT_TOLERANCE. These limits are
+# the project's own choice (18 Dec 2026), not an industry standard.
+LIMITS = {
+    "orders": (10, 20), "sessions": (10, 25), "conversion": (10, 20),
+    "average_order_value": (5, 10), "new_customers": (10, 25), "repeat_rate": (10, 20),
+    "cac": (10, 25), "cpa": (10, 25), "refund_rate": (2, 4), "margin_pct": (2, 5),
+}
+# Below this many repeat customers (average of the three earlier months) one customer
+# more or less can change the rating: it is shown with low confidence. Our own choice.
+MIN_REPEAT_CUSTOMERS = 30
+# Median conversion by sector, shown as context and never used to rate. Littledata,
+# 14 Sep - 12 Dec 2026: Home & Furniture (79 stores), Beauty & Skincare (46 stores).
+SECTOR_CONVERSION = {"Homeware": 0.011, "Furniture": 0.011, "Skincare": 0.026}
+# Orders = sessions x conversion: weak orders also list the plans for those two.
+DRIVERS = {"orders": ("sessions", "conversion")}
 
 
 def is_worse(metric: str, current: float | None, baseline: float | None) -> bool:
-    """Worse than baseline by more than the metric's tolerance."""
+    """A guardrail metric worse than baseline by more than its tolerance in points."""
     if current is None or baseline is None:
         return False
-    if metric in POINT_TOLERANCE:
-        gap = POINT_TOLERANCE[metric]
-        return current < baseline - gap if HIGHER_IS_BETTER[metric] else current > baseline + gap
-    if baseline == 0:
-        return False
-    change = (current - baseline) / abs(baseline)
-    return change < -RELATIVE_TOLERANCE if HIGHER_IS_BETTER[metric] else change > RELATIVE_TOLERANCE
+    gap = POINT_TOLERANCE[metric]
+    return current < baseline - gap if HIGHER_IS_BETTER[metric] else current > baseline + gap
 
 
 def baseline_metrics(conn, client_id: int, month: str) -> dict[str, float | None]:
@@ -407,6 +422,138 @@ def baseline_metrics(conn, client_id: int, month: str) -> dict[str, float | None
     for metric in HIGHER_IS_BETTER:
         values = [m[metric] for m in months if m[metric] is not None]
         out[metric] = sum(values) / len(values) if len(values) == BASELINE_MONTHS else None
+    return out
+
+
+@dataclass(frozen=True)
+class Rating:
+    metric: str
+    current: float | None
+    baseline: float | None
+    change: float | None = None     # % of the baseline, or points
+    level: str | None = None        # None: not rated, and `note` says why
+    note: str = ""
+    low_confidence: bool = False    # rated, but on thin data: `note` says which
+
+
+def rate(metric: str, current: float | None, baseline: float | None,
+         order_contribution: float | None = None) -> Rating:
+    """One metric on the five-level scale. A change exactly on a limit stays in the
+    milder level. `order_contribution` is what an order leaves before marketing."""
+    if metric in ("cac", "cpa") and (current == 0 or baseline == 0):
+        return Rating(metric, current, baseline, note="does not apply: a period without ad spend")
+    if current is None or baseline is None or (baseline == 0 and metric not in POINT_TOLERANCE):
+        return Rating(metric, current, baseline, note="not enough data")
+    change = current - baseline
+    if metric not in POINT_TOLERANCE:
+        change = change / abs(baseline) * 100
+    change = round(change, 6)       # 10.000000000000002% is 10%
+    if metric == "cpa" and order_contribution is not None and current > order_contribution:
+        return Rating(metric, current, baseline, change, "very weak",
+                      f"an order costs more to win than the €{order_contribution:,.2f} "
+                      "it contributes before marketing")
+    normal, very = LIMITS[metric]
+    if abs(change) <= normal:
+        level = "normal"
+    else:
+        level = "strong" if (change > 0) == HIGHER_IS_BETTER[metric] else "weak"
+        if abs(change) > very:
+            level = f"very {level}"
+    return Rating(metric, current, baseline, change, level)
+
+
+def rate_repeat(conn: sqlite3.Connection, client_id: int, month: str) -> Rating:
+    """The repeat rate, always over periods of the same length. With less history than
+    90 days before the earliest month, all four months look back less."""
+    earlier = previous_months(month, BASELINE_MONTHS)
+    history = days_between(_data_days(conn, client_id)[0], month_range(earlier[-1])[1])
+    days = min(REPEAT_WINDOW_DAYS, history)
+    (repeaters, buyers), *before = (repeat_customers(conn, client_id, m, days)
+                                    for m in (month, *earlier))
+    if not buyers or not all(b for _, b in before):
+        return Rating("repeat_rate", None, None, note="not enough data")
+    rating = rate("repeat_rate", repeaters / buyers, sum(r / b for r, b in before) / len(before))
+    average = sum(r for r, _ in before) / len(before)
+    thin = []
+    if average < MIN_REPEAT_CUSTOMERS:
+        thin.append(f"only about {average:.0f} repeat customers")
+    if days < REPEAT_WINDOW_DAYS:
+        thin.append(f"looks back {days} days instead of {REPEAT_WINDOW_DAYS}")
+    if rating.level and thin:
+        return replace(rating, note=", ".join(thin), low_confidence=True)
+    return rating
+
+
+def known_cost_figures(conn: sqlite3.Connection, client_id: int, month: str) -> dict:
+    """Margin and contribution per order from the orders whose costs are all known.
+    A missing cost is never counted as zero: that order is left out, and counted."""
+    start, end = month_range(month)
+    # a sum with a NULL in it is NULL: cost is NULL when any of the three is missing
+    o = conn.execute(
+        """SELECT COUNT(*) AS total, COUNT(cost) AS known,
+                  COALESCE(SUM(CASE WHEN cost IS NOT NULL THEN net_revenue_eur END), 0) AS revenue,
+                  COALESCE(SUM(cost), 0) AS costs
+           FROM (SELECT net_revenue_eur,
+                        product_cost_eur + shipping_cost_eur + payment_fee_eur AS cost
+                 FROM orders WHERE client_id = ? AND substr(ordered_at, 1, 10) BETWEEN ? AND ?)""",
+        (client_id, start, end)).fetchone()
+    r = conn.execute(
+        """SELECT COALESCE(SUM(r.amount_eur), 0) AS refunds,
+                  COALESCE(SUM(r.restocked_cost_eur), 0) AS restocked
+           FROM refunds r JOIN orders o ON o.id = r.order_id
+           WHERE o.client_id = ? AND substr(r.refunded_at, 1, 10) BETWEEN ? AND ?
+             AND o.product_cost_eur + o.shipping_cost_eur + o.payment_fee_eur IS NOT NULL""",
+        (client_id, start, end)).fetchone()
+    base = o["revenue"] - r["refunds"]
+    contribution = base - o["costs"] + r["restocked"]
+    return {"missing": o["total"] - o["known"], "base": base,
+            "margin_pct": contribution / base * 100 if base > 0 else None,
+            "per_order": contribution / o["known"] if o["known"] else None}
+
+
+def _data_days(conn: sqlite3.Connection, client_id: int) -> tuple[str | None, str | None]:
+    """First and last day with orders or sessions."""
+    return tuple(conn.execute(
+        """SELECT MIN(day), MAX(day) FROM (
+               SELECT substr(ordered_at, 1, 10) AS day FROM orders WHERE client_id = :id
+               UNION ALL SELECT date FROM sessions WHERE client_id = :id)""",
+        {"id": client_id}).fetchone())
+
+
+def why_not_rated(conn: sqlite3.Connection, client_id: int, month: str) -> str | None:
+    """Only complete months are rated, against three months that are all in the data."""
+    first, last = _data_days(conn, client_id)
+    if last is None or last < month_range(month)[1]:
+        return f"{month} is not complete: the shop data ends on {last}" if last else "no shop data"
+    if first > month_range(previous_months(month, BASELINE_MONTHS)[-1])[0]:
+        return f"the shop data starts on {first}: three full earlier months are needed to compare"
+    return None
+
+
+def ratings(conn: sqlite3.Connection, client_id: int, month: str) -> list[Rating]:
+    """The ten metrics on the scale; empty when the month cannot be rated."""
+    if why_not_rated(conn, client_id, month):
+        return []
+    current = store_metrics(conn, client_id, month)
+    baseline = baseline_metrics(conn, client_id, month)
+    costs = [known_cost_figures(conn, client_id, m)
+             for m in (month, *previous_months(month, BASELINE_MONTHS))]
+    margins = [c["margin_pct"] for c in costs]
+    missing = sum(c["missing"] for c in costs)
+    if missing and None not in margins:
+        current["margin_pct"] = margins[0]
+        baseline["margin_pct"] = sum(margins[1:]) / BASELINE_MONTHS
+    out = []
+    for metric in LIMITS:
+        if metric == "repeat_rate":
+            out.append(rate_repeat(conn, client_id, month))
+            continue
+        rating = rate(metric, current[metric], baseline[metric], costs[0]["per_order"])
+        if metric == "margin_pct" and missing and rating.level:
+            rating = replace(rating, low_confidence=True,
+                             note=f"leaves out {missing} order{'s' if missing > 1 else ''} "
+                                  "with a missing cost")
+        out.append(rating)
     return out
 
 
@@ -437,18 +584,21 @@ def window_guardrail_breach(conn, client_id: int, start: str, end: str) -> list[
 
 
 def where_to_grow(conn: sqlite3.Connection, client: sqlite3.Row, month: str) -> list[dict]:
-    """Each weak metric with the plans that target it — never 'the app recommends'."""
-    current = store_metrics(conn, client["id"], month)
-    baseline = baseline_metrics(conn, client["id"], month)
-    weak = [m for m in HIGHER_IS_BETTER if is_worse(m, current[m], baseline[m])]
+    """Each weak or very weak metric with the plans that target it."""
     out = []
-    for metric in weak:
+    for rating in ratings(conn, client["id"], month):
+        if rating.level not in ("weak", "very weak"):
+            continue
+        metric = rating.metric
         plans = conn.execute(
             """
-            SELECT p.id, p.title, p.discipline, p.data_fit, p.featured
+            SELECT p.id, p.title, p.summary, p.discipline, p.data_fit, p.featured,
+                   p.setup_hours, p.default_window_days, p.default_post_period_days,
+                   p.default_hurdle_eur, MIN(t.value) AS moves
             FROM plan_templates p
             JOIN plan_template_tags t
-              ON t.plan_template_id = p.id AND t.kind = 'moves' AND t.value = :metric
+              ON t.plan_template_id = p.id AND t.kind = 'moves'
+             AND t.value IN (SELECT value FROM json_each(:metrics))
             WHERE p.data_fit <> 'no'
               AND (NOT EXISTS (SELECT 1 FROM plan_template_tags b
                                WHERE b.plan_template_id = p.id AND b.kind = 'business_model')
@@ -460,13 +610,14 @@ def where_to_grow(conn: sqlite3.Connection, client: sqlite3.Row, month: str) -> 
                    OR EXISTS (SELECT 1 FROM plan_template_tags f
                               WHERE f.plan_template_id = p.id AND f.kind = 'purchase_frequency'
                                 AND f.value = :frequency))
+            GROUP BY p.id
             ORDER BY p.featured DESC, p.data_fit = 'yes' DESC, p.id
             """,
-            {"metric": metric, "model": client["business_model"],
-             "frequency": client["purchase_frequency"]},
+            {"metrics": json.dumps([metric, *DRIVERS.get(metric, ())]),
+             "model": client["business_model"], "frequency": client["purchase_frequency"]},
         ).fetchall()
-        out.append({"metric": metric, "current": current[metric],
-                    "baseline": baseline[metric], "plans": [dict(p) for p in plans]})
+        out.append({"metric": metric, "current": rating.current, "baseline": rating.baseline,
+                    "level": rating.level, "plans": [dict(p) for p in plans]})
     return out
 
 

@@ -1,4 +1,4 @@
-# Design pack — MarketingOps against the project brief
+# Design pack — Scaling against the project brief
 
 The *Low-Code/No-Code Project Brief* (Dr Matt Lemon, 24 October 2026) sets six
 minimum requirements for every project. This folder holds the evidence for each
@@ -9,7 +9,7 @@ in [`../specification.md`](../specification.md).
 
 | Project | Users | Core app | Scheduled automation | Triggered automation | Approval step |
 |---|---|---|---|---|---|
-| **MarketingOps v2** — a growth consultancy tool for online stores | A marketing agency's team — consultants, leads and an admin — advising several online stores; the client stores are fictional, with contrasting profiles ([user group](user-group.md)) ⚠️ | Each client's growth system — every running marketing, growth, automation and AI component — with its ROI against the client's target; new initiatives enter as actions with a prediction and a cost, are approved by an independent lead, and are measured from the store's own data ([product definition v2](../product-definition-v2.md)) | Daily intake of each client's new orders, sessions and ad spend | A store owner emails the agency asking for help: they get an instant reply with a booking link for the onboarding call, and the team is told to follow up | A named lead approves each action before the work starts, and separately certifies its result |
+| **Scaling v2** — a growth consultancy tool for online stores | A marketing agency's team — consultants, leads and an admin — advising several online stores; the client stores are fictional, with contrasting profiles ([user group](user-group.md)) ⚠️ | Each client's growth system — every running marketing, growth, automation and AI component — with its ROI against the client's target; new initiatives enter as actions with a prediction and a cost, are approved by an independent lead, and are measured from the store's own data ([product definition v2](../product-definition-v2.md)) | Daily intake of each client's new orders, sessions and ad spend | A store owner emails the agency asking for help: they get an instant reply with a booking link for the onboarding call, and the team is told to follow up | A named lead approves each action before the work starts, and separately certifies its result |
 
 ⚠️ **The users are real roles; the clients are fictional.** The brief asks for
 "a real problem for a named group of users", and the Week 4 sheet warns that

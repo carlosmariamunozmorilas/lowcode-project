@@ -1,4 +1,4 @@
-# MarketingOps v2 — container image (Session 9).
+# Scaling v2 — container image (Session 9).
 #
 #   docker build -t lowcode-app .                     # the production image
 #   docker build --target test -t lowcode-app-test .  # the code plus ruff, pytest, bandit

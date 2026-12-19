@@ -1,7 +1,7 @@
 # Data model — entity relationship diagram
 
 Brief requirement 1: *at least 3 related tables, each with a primary key and the
-foreign keys that link them.* MarketingOps has twelve. The DDL is
+foreign keys that link them.* Scaling has twelve. The DDL is
 [`schema/001_initial.sql`](../../schema/001_initial.sql); field-level detail is in
 [`specification.md` §3](../specification.md#3--entities).
 

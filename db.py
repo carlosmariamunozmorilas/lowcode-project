@@ -42,8 +42,9 @@ def create_schema(conn: sqlite3.Connection) -> None:
 def load_plan_templates(conn: sqlite3.Connection) -> int:
     """Load the 72 plans and their tags from data/plan_templates.json.
 
-    Reference data, never edited in the app. Tags are checked against the
-    metric vocabulary and the client fields' own values when loaded.
+    Reference data, never edited in the app, so loading again updates each plan
+    to the file. Tags are checked against the metric vocabulary and the client
+    fields' own values when loaded.
     """
     from lifecycle import METRICS
 
@@ -58,13 +59,23 @@ def load_plan_templates(conn: sqlite3.Connection) -> int:
             """INSERT INTO plan_templates (id, discipline, title, summary, benefit_type,
                    lifecycle_stage, default_window_days, default_post_period_days,
                    default_hurdle_eur, setup_hours, data_fit, featured, source_file)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT (id) DO UPDATE SET
+                   discipline = excluded.discipline, title = excluded.title,
+                   summary = excluded.summary, benefit_type = excluded.benefit_type,
+                   lifecycle_stage = excluded.lifecycle_stage,
+                   default_window_days = excluded.default_window_days,
+                   default_post_period_days = excluded.default_post_period_days,
+                   default_hurdle_eur = excluded.default_hurdle_eur,
+                   setup_hours = excluded.setup_hours, data_fit = excluded.data_fit,
+                   featured = excluded.featured, source_file = excluded.source_file""",
             (p["id"], p["discipline"], p["title"], p["summary"], p["benefit_type"],
              p["lifecycle_stage"], p["default_window_days"], p["default_post_period_days"],
              p["default_hurdle_eur"], p["setup_hours"], p["data_fit"], int(p["featured"]),
              p["source_file"]),
         )
         tags = [("moves", m) for m in p["moves"]] + [(f["kind"], f["value"]) for f in p["fits"]]
+        conn.execute("DELETE FROM plan_template_tags WHERE plan_template_id = ?", (p["id"],))
         for kind, value in tags:
             if value not in allowed[kind]:
                 raise ValueError(f"plan {p['id']}: '{value}' is not a valid {kind}")
@@ -115,3 +126,12 @@ def init_app(app) -> None:
             count = load_plan_templates(conn)
         conn.close()
         click.echo(f"Database ready at {path} with {count} plan templates")
+
+    @app.cli.command("load-plans")
+    def load_plans_command():
+        """Bring an existing database's plan templates up to data/plan_templates.json."""
+        conn = connect(app.config["DATABASE"])
+        with transaction(conn):
+            count = load_plan_templates(conn)
+        conn.close()
+        click.echo(f"{count} plan templates up to date in {app.config['DATABASE']}")

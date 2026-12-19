@@ -1,6 +1,6 @@
 # Project definition
 
-Working name: **MarketingOps**, with the ROI layer
+Name: **Scaling** — the project, the app and the fictional agency that uses it (decided 18 December 2026; the working name until then was MarketingOps)
 Repository: `lowcode-project` · Docker image: `lowcode-app`
 Drafted 2026-10-21, reshaped 2026-10-22 for the ROI layer, aligned 2026-10-27 with the project brief's six minimum requirements (evidence in `docs/design/`). This is the Week 3 Block A draft, to be refined in the live session on 28 October; the technical detail is in `docs/specification.md`.
 
@@ -138,8 +138,8 @@ The brief requires one scheduled automation, one triggered by an event and one w
 | 8 | 2 Dec | `security/` scan evidence · `docs/security-report.md` with before/after table · dependencies upgraded · automation 4 built |
 | 9 | 9 Dec | `Dockerfile` multi-stage, non-root, under 250 MB · `.dockerignore` · `docker-compose.yml` with Postgres |
 | 10 | 16 Dec | `docs/deployment.md` including teardown · live HTTPS URL in `README.md` |
-| 11 | 6 Jan | `docs/governance.md` · `automation-04.md` · **project submitted** |
-| 12 | 13 Jan | Presentation · 500-word reflection · two peer reviews · **portfolio submitted** |
+| 11 | 6 Jan | `docs/governance.md` · `automation-04.md` · deployment (Session 10) |
+| 12 | 20 Jan | Presentation · two peer reviews · **project and portfolio submitted** (dates confirmed by Matt Lemon, Dec 2026; the 500-word reflection was dropped as a separate submission) |
 
 ---
 

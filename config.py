@@ -54,6 +54,7 @@ def load(overrides: dict | None = None) -> dict:
         "AUTOMATION_SECRETS": automation_secrets(),
         "MAKE_WEBHOOKS": make_webhooks(),
         "OUTBOX_SECRET": os.environ.get("OUTBOX_SECRET", ""),
+        "MAX_CONTENT_LENGTH": 10_000_000,       # an upload; the API has its own, lower limit
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
     }

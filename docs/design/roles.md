@@ -1,7 +1,7 @@
 # Roles and where they are enforced
 
 Brief requirement 3: *at least 2 roles, enforced on the data itself, not only by
-hiding buttons or screens.* MarketingOps has five. Hiding a button is never the
+hiding buttons or screens.* Scaling has five. Hiding a button is never the
 control here: the interface hides what a viewer may not do as a courtesy, and
 every route re-checks on the server — there are tests that call the routes
 directly as the wrong person and expect a refusal.

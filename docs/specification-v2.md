@@ -1,4 +1,4 @@
-# Specification v2 — MarketingOps, a growth consultancy tool for online stores
+# Specification v2 — Scaling, a growth consultancy tool for online stores
 
 **Status:** written on 31 October 2026, documentation only — nothing below is
 built yet. This is the technical specification the Week 5 schema and later code
@@ -382,22 +382,96 @@ plan templates' `moves` tags and the dashboard: `contribution`, `revenue`,
 `orders`, `sessions`, `conversion`, `average_order_value`, `new_customers`,
 `repeat_rate`, `cac`, `cpa`, `refund_rate`, `margin_pct`, `avoided_cost`.
 
-**Where to grow** — the rule behind the dashboard panel (§7). For the month, a
-driver or efficiency metric counts as *weak* when it is worse than the client's
-own average over the previous three months by more than the guardrail
-tolerance for margin and refund rate (2 and 1 points), or by more than 5% for
-every other metric, conversion and repeat rate included — two points of
-conversion would be a huge change for a store converting at 1.8%
-(illustrative, in `measure.py`). The panel lists, for each weak metric, the plans whose
+**The rating scale** (18 December 2026, success criterion A9; it replaces the
+single 5% rule for *weak*). Each of the ten metrics below is compared with the
+client's own average over the previous three months:
+
+| Metric | Normal up to | Weak / strong | Very weak / very strong |
+|---|---|---|---|
+| Sessions, new customers, CAC, CPA | 10% | 10–25% | more than 25% |
+| Orders, conversion, repeat rate | 10% | 10–20% | more than 20% |
+| Average order value | 5% | 5–10% | more than 10% |
+| Margin % | 2 points | 2–5 points | more than 5 points |
+| Refund rate | 2 points | 2–4 points | more than 4 points |
+
+*Strong* means good for the store, so a fall in CAC, CPA or refund rate. A change
+exactly on a limit stays in the milder level. CPA is also *very weak* whenever it is
+higher than what an order contributes before marketing. CAC has no such rule: a
+first order may cost more than it leaves if the customer returns.
+
+- **Only complete months are rated**: the shop data must reach the last day of the
+  month, and cover the three earlier months in full. Otherwise the screen says why.
+- **Thin data is rated with a "low confidence" label and the reason**, not left out
+  (changed 18 December 2026). Two cases. *Repeat rate*, when there are fewer than 90
+  days of orders behind the earliest month (all four months then look back the same,
+  shorter time) or fewer than 30 repeat customers on average (the project's own
+  choice; Roble Muebles has about 5). *Margin*, when orders have a missing cost: those
+  orders are left out and counted on screen; a missing cost is still never zero, and
+  the Growth P&L and the guardrails still show the month as incomplete.
+- **CAC and CPA do not apply** to a store without ad spend, and the screen says so.
+- **The limits are this project's own choice** (`LIMITS` in `measure.py`), not an
+  industry standard. The guardrails keep their own, stricter limits (2 and 1 points).
+- **The sector's median conversion is shown as context and never rates a store**
+  (Littledata, Shopify stores, 14 September – 12 December 2026: Home & Furniture
+  1.1%, Beauty & Skincare 2.6%).
+
+**Where to grow** — the rule behind the dashboard panel (§7). The panel lists, for
+each metric rated *weak* or *very weak*, the plans whose
 `moves` tags include it, that suit the client's business model and purchase
-frequency, and whose `data_fit` is not `no`. It never compares a store with an
-invented benchmark, and it says *"plans that target this metric"* — never
-"the app recommends". A consultant decides whether to start one.
+frequency, and whose `data_fit` is not `no`. Orders are sessions × conversion,
+so weak orders also list the plans for those two, each marked with the metric it
+works through (added 18 December 2026). It never rates a store against a
+benchmark. A consultant decides whether to start one.
+
+**The action plan and its estimate** (18 December 2026, `action_plan.py`). Written
+rules, not an AI: the same data always gives the same plan.
+
+- **Order:** metrics rated with low confidence go last; then causes (conversion,
+  sessions, orders, order value, repeat rate, new customers) before consequences
+  (margin, CAC, CPA, refunds); then *very weak* before *weak*. Weak orders are
+  covered by their weak cause, so a store with normal visits is never sent to SEO.
+- **One plan per problem:** of the plans that suit the store, one the app can start,
+  the quickest to prepare. A plan that covers two problems appears once.
+- **The estimate** values the loss against the store's own previous three months:
+  lost orders × what an order leaves before marketing; lost order value × orders ×
+  margin; extra cost per customer × customers; extra refunds × what a refund costs.
+  Three scenarios, 25, 50 and 100% of the loss recovered; the plan uses 25%. The
+  percentages are this project's own assumptions, not a standard.
+- **Each loss is counted once:** orders, conversion, sessions, new customers, repeat
+  rate, CAC and CPA are views of the same lost sales, so the total takes the largest
+  of them, plus order value, plus the larger of margin and refunds.
+- **When to start:** *start now* if the 25% scenario leaves the plan's hurdle (€500)
+  within the test itself; *worth testing* if it does so within six months, or if the
+  data is thin; *wait* if not even then. Plans the app cannot start yet are *not sized*.
+  Impact, evidence and effort are labels with fixed limits, shown apart and never
+  combined into one score.
+- **An action the client already adopted** is not proposed again. The plan says it is
+  running and asks to check first that it still works.
+- **Not included:** running costs, the time an action takes to work, and any effect
+  beyond the loss. A metric that is normal or strong gets no estimate.
+- Starting an action from the plan fills in its expected benefit (the 25% scenario
+  over the plan's own window). The person may change it until review fixes it, and
+  the measured result is shown next to it at closing.
+
+**The client report** (18 December 2026, `templates/client_report.html`). The same plan
+as a document with the agency's name, to save as PDF from the browser: summary, KPI
+review, diagnosis, actions, financial impact, roadmap and method. It separates what the
+data shows from possible causes, which are marked as hypotheses with the data that would
+confirm them. The fixed texts are in `data/report_texts.json`, summarised from the
+original plans; no AI writes them when the report is opened. Every page says that the
+store is fictional.
+
+**Loading a store's data** (18 December 2026, `shop_import.py`). Two CSV files per
+store, orders and daily sessions with ad spend, from the templates on the page. All
+or nothing; every error gives its line. "Check only" shows how many metrics would be
+rated and writes nothing. Days must follow on from the data already loaded, with no
+gaps. Fictional data only: an email address as a customer code is refused. Order ids
+are stored with the client's id in front, because two stores may use the same number.
 
 **What the app never does:** count saved hours as money; treat ROAS or
 platform-attributed revenue as a result; add ROI percentages together; add up
-the example ROIs of the action plans; show a result as more certain than its
-evidence; let an AI agent calculate ROI or forecast results — agents may explain
+the example ROIs of the action plans; promise a result, or show one as more certain
+than its evidence; let an AI agent calculate ROI or forecast results — agents may explain
 figures the code has calculated.
 
 ## 5 · Workflow, roles and access
@@ -468,6 +542,9 @@ reviewer the action stays blocked. `lifecycle.User` becomes multi-role
 | GET | `/` | signed in | the client portfolio: assigned clients with profile and system ROI against target |
 | GET | `/clients/<id>` | assigned | **the growth-system dashboard** (§7) |
 | GET | `/clients/<id>/details` | assigned | the dashboard's Details tab (§7) |
+| GET | `/clients/<id>/action-plan` | assigned | the diagnosis, the ten ratings, the ordered actions and the estimate; prints as a report (§4) |
+| GET | `/clients/<id>/action-plan/report` | assigned | the same plan as a client document, to save as PDF (§4) |
+| GET/POST | `/clients/<id>/import` | assigned | check or load a store's two CSV files (§4) |
 | GET | `/clients/<id>/plans` | assigned | all 72 plans, those that suit this client first; only featured plans offer "start an action" |
 | GET/POST | `/clients/<id>/actions/new` | assigned consultant | new action, optionally from a template |
 | GET | `/actions/<id>` | assigned | the action, its history and its measured result |
@@ -494,7 +571,8 @@ reviewer the action stays blocked. `lifecycle.User` becomes multi-role
     average order, net revenue, contribution before and after marketing, and
     margin %, with *incomplete* lines marked; labelled as the store's figures,
     not the agency's result;
-  - **Where to grow:** each weak metric with the plans that target it (§4);
+  - **Where to grow:** the ten metrics on the rating scale, with its limits, then
+    each weak metric with the plans that target it (§4);
   - **Outcome (the scoreboard):** monthly operating cost, benefit, net, system
     ROI against target, ROI by month, and setup payback;
   - **Guardrail flags:** margin % and refund rate, flagged when beyond the
@@ -511,7 +589,7 @@ reviewer the action stays blocked. `lifecycle.User` becomes multi-role
     *"Operations (no customer stage)"* as its own row, so the consultant sees
     where the system is strong or weak.
 - **Plans** — all 72, those that suit this client first, each with what it
-  moves and its data fit; the six featured plans carry a "start an action"
+  moves and its data fit; the ten featured plans carry a "start an action"
   button.
 - **Action** — the plan, primary metric and guardrails, costs, comparison,
   history, measured result, guardrails against baseline, net benefit against
@@ -625,6 +703,12 @@ written in where the demo needs them, not everywhere:
 The matching actions, components and monthly records are written with them, so
 the dashboards have a history on day one.
 
+**Returning customers** (corrected 18 December). Each returning order goes to someone
+who first bought in the previous 90 days, including customers from before May. The
+first version chose from everyone who had ever bought, so every store's repeat rate
+fell each month with nothing wrong in the store. The correction changes only who
+placed each returning order: amounts, dates, channels and test results are the same.
+
 **Honesty rule:** the demo proves the app measures correctly, not that any
 tactic works. Every fictional client carries `is_fictional = 1`, and the screen
 says so.
@@ -637,8 +721,8 @@ calculations.
 
 All 72 plans are loaded as read-only reference, with their `moves` tags and
 data fit from [`plan-lever-map.md`](plan-lever-map.md), so "where to grow" can
-point at any of them. Six are **featured**, one per discipline, and only those
-can start an action in the MVP.
+point at any of them. Ten are **featured**, and only those can start an action
+in the MVP: one per discipline, plus 12, 17, 28 and 39 (added 18 December 2026).
 
 | Plan | Discipline | Typical benefit type | Why it is in the MVP |
 |---|---|---|---|
@@ -648,6 +732,10 @@ can start an action in the MVP.
 | 43 Purchase frequency | Digital growth | contribution | A reorder shortcut that moves the repeat rate; fully measurable from the fictional orders, and it fills the thin "repeat" stage |
 | 50 Analytics agents | Agentic AI | avoided_cost | Also the design of the read-only client report |
 | 65 Cart recovery | Automations | contribution | The classic running component; per-customer holdout |
+| 12 Returns | Ecommerce | contribution | The refund rate had no plan that could start |
+| 17 Commercial SEO | Digital marketing | contribution | Sessions had no plan that could start; the result is observational (before/after on the organic channel) |
+| 28 Budget allocation | Performance marketing | contribution | CAC had no plan that could start; also moves CPA |
+| 39 Activation | Digital growth | contribution | New customers had no plan that could start |
 
 Plan 38 (experiment prioritisation) is not a featured template: it is a method
 for comparing ideas rather than an action, and it shapes the planning screen
@@ -703,12 +791,23 @@ time; the spec keeps them so the design stays complete.
 38. A component month for a `holdout_kept` or `pilot_estimate` component ignores a typed benefit and stores the app's figure; an `invoice` month recorded by the origin action's requester or owner is refused
 39. A `pilot_estimate` component becomes `review_due` six months after it started
 40. Once an action is in review, a change to its window, post-period, expected benefit, primary metric, comparison, channel scope or hurdle is refused
-41. "Where to grow" lists a plan only when its `moves` include a weak metric, it suits the client's business model and purchase frequency, and its `data_fit` is not `no`; a metric within tolerance lists nothing
+41. "Where to grow" lists a plan only when its `moves` include a weak metric (for weak orders, also sessions or conversion), it suits the client's business model and purchase frequency, and its `data_fit` is not `no`; a metric rated normal or better lists nothing
 42. An action's result subtracts refunds recorded by the end of its measurement period and ignores later ones; a refund recorded after the action closed leaves its result unchanged but appears in that month's Growth P&L
 43. A form POST without the session's CSRF token is refused and changes nothing
 44. A component month whose `client_id` differs from its component's client is refused by the schema
 45. A rejected shop-data batch does not hold its `external_id`: the corrected batch resent under the same id is accepted, the rejection stays on record, and a further copy is a duplicate
 46. With a channel scope, a before/after result counts only that channel's orders and subtracts the change in its ad spend; without one, the whole store is compared as before; a scope with a holdout, or a channel the client does not have, is refused
+47. Each limit of the rating scale, in both directions: on the limit a metric keeps the milder level, just past it the next one; a CPA above what an order contributes before marketing is very weak even if it improved
+48. A month whose shop data does not reach its last day, or without three full earlier months, is not rated and lists no weak metric
+49. Repeat rate with less than 90 days of orders behind each earlier month, or fewer than 30 repeat customers on average, is rated with low confidence and says why; a collapse from enough customers to none is still rated
+50. In the fictional data nobody returns more than 90 days after their first order, October's repeat rate is close to July's, and the past actions keep their results
+51. Margin with a missing cost leaves that order out, is rated with low confidence and says how many; the Growth P&L stays incomplete
+52. The action plan starts with the cause, does not repeat a plan, and is empty when nothing is weak
+53. The estimate is the lost orders at what an order leaves, counts the same loss once, and fills in the action's expected benefit with the conservative scenario
+54. The plan page works without data and is closed to other teams
+55. Loading files: the templates load as they are, "check only" writes nothing, each kind of bad line is explained and nothing is loaded, an empty cost stays missing, Spanish Excel files work, and only the assigned team can load
+56. Four very different example stores, loaded from their files, each give the plan for the problem put into them
+57. The client report: the parts of the loss add up to the total, when to start follows the net benefit, the roadmap runs one test at a time, an adopted action is not proposed again, every plan that can start has its text, a store with nothing weak gets no actions, and only the assigned team opens it
 
 ## 12 · Security surface — what Week 8 should find
 
@@ -729,7 +828,8 @@ The full STRIDE analysis is revised for v2 in Week 8 ([`design/stride.md`](desig
 Client logins or a client portal · live connections to Shopify, GA4 or ad
 platforms inside the app · loading all 72 plans as active templates in the MVP ·
 the 179 influence-model layers · autonomous AI actions · marketing-mix models,
-LTV, NPV or forecasting · real customer data · payments · editing plan templates
+LTV, NPV or long-range forecasting (the action plan's simple estimate is in, §4) ·
+real customer data · payments · editing plan templates
 in the app.
 
 From the growth research, excluded on purpose:

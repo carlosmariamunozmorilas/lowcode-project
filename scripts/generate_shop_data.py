@@ -19,6 +19,7 @@ import os
 import random
 import sqlite3
 import sys
+from collections import defaultdict, deque
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -200,6 +201,66 @@ def daily_traffic(conn, w: ShopWriter, day: date, order_factor: float = 1.0,
                       round(daily_budget * share * rng.uniform(0.9, 1.1), 2)))
     for _ in range(poisson(rng, base * s.conversion * order_factor)):
         w.order(day, extra_discount=extra_discount)
+
+
+# --- who places the returning orders ---------------------------------------------
+
+def spread_returning_orders(conn: sqlite3.Connection, store: Store,
+                            earlier: list[tuple[str, str]], rng: random.Random) -> None:
+    """Give each returning order to someone who first bought in the last 90 days.
+
+    ShopWriter picks from everyone who ever bought, a list that only grows, so the
+    repeat rate would fall every month. Only customer_ref changes. `earlier` holds
+    (day, customer) for the first orders placed before the data starts. An order that
+    counts in a holdout test goes to someone who counts in it the same way, so the
+    results of the past tests stay as they were.
+    """
+    groups = defaultdict(list)
+    for a in conn.execute("""SELECT s.action_id, s.customer_ref, s."group",
+                                    substr(s.assigned_at, 1, 10) AS day,
+                                    a.window_start, a.window_end, a.post_period_days
+                             FROM assignments s JOIN actions a ON a.id = s.action_id
+                             WHERE a.client_id = ?""", (store.id,)):
+        start, end = measure.measurement_period(a)
+        groups[a["customer_ref"]].append((a["action_id"], a["group"], a["day"], start, end))
+
+    def counts_in(ref: str, day: str) -> set:
+        found = set()
+        for action, group, assigned, start, end in groups.get(ref, ()):
+            if start <= day <= end and assigned <= end:
+                found.add((action, group, "test"))
+            if assigned[:7] == day[:7]:
+                found.add((action, group, "month"))      # a running component's month
+        return found
+
+    recent = deque(sorted(earlier))
+    for order in conn.execute("""SELECT id, substr(ordered_at, 1, 10) AS day, customer_ref,
+                                        is_new_customer
+                                 FROM orders WHERE client_id = ? ORDER BY day, id""",
+                              (store.id,)).fetchall():
+        if order["is_new_customer"]:
+            recent.append((order["day"], order["customer_ref"]))
+            continue
+        while recent and recent[0][0] < measure.shift(order["day"], -measure.REPEAT_WINDOW_DAYS):
+            recent.popleft()
+        wanted = counts_in(order["customer_ref"], order["day"])
+        for _ in range(400 if recent else 0):     # no match: the order keeps its customer
+            ref = rng.choice(recent)[1]
+            if counts_in(ref, order["day"]) == wanted:
+                conn.execute("UPDATE orders SET customer_ref = ? WHERE id = ?", (ref, order["id"]))
+                break
+
+
+def customers_before_start(conn: sqlite3.Connection, store: Store) -> list[tuple[str, str]]:
+    """The 90 days before the data starts, with as many first orders as the 90 after."""
+    back = -measure.REPEAT_WINDOW_DAYS
+    end = measure.shift(START.isoformat(), -back - 1)
+    firsts = conn.execute("""SELECT substr(ordered_at, 1, 10) AS day FROM orders
+                             WHERE client_id = ? AND is_new_customer = 1
+                               AND substr(ordered_at, 1, 10) <= ? ORDER BY day, id""",
+                          (store.id, end)).fetchall()
+    return [(measure.shift(r["day"], back), f"C-{store.code}P{n:04d}")
+            for n, r in enumerate(firsts, 1)]
 
 
 # --- people, clients, catalogue -------------------------------------------------
@@ -403,6 +464,9 @@ def generate(conn: sqlite3.Connection) -> None:
             for ref, g in email_groups.items():
                 if g == "test" and rng.random() < 0.11 / 14:
                     brote.order(day, customer=ref, channel="email")
+
+    for s in STORES:
+        spread_returning_orders(conn, s, customers_before_start(conn, s), random.Random(SEED + s.id))
 
     # Close the past actions with the app's own measurement.
     close_with_measurement(

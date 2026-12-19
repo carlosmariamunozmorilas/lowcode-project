@@ -1,0 +1,228 @@
+{% from "_figures.html" import figure, change with context %}
+{% macro name(metric) %}{{ texts.metrics[metric].name }}{% endmacro %}
+{% macro action(s) %}{{ texts.plans[s.plan.id|string].name if s.plan and s.plan.featured else (s.plan.title if s.plan else 'No action in the catalogue') }}{% endmacro %}
+{% macro about(v) %}about {{ (v|round(-2) if v >= 1000 else v|round(-1))|eur }}{% endmacro %}
+{% macro cls(r) %}{{ 'vw' if r.level == 'very weak' else 'w' if r.level == 'weak' }}{% endmacro %}
+{% macro names(list) %}{% for s in list %}{{ ', ' if not loop.first and not loop.last }}{{ ' and ' if loop.last and not loop.first }}<strong>{{ action(s) }}</strong>{% endfor %}{% endmacro %}
+{% set sized = steps|selectattr('net_in_test', 'ne', none)|list %}
+{% set start = steps|selectattr('priority', 'equalto', 'Start now')|list %}
+{% set testing = steps|selectattr('priority', 'equalto', 'Worth testing')|list %}
+{% set wait = steps|selectattr('priority', 'equalto', 'Wait')|list %}
+{% set rest = steps|rejectattr('priority', 'in', ('Start now', 'Worth testing', 'Wait'))|list %}
+{% set last_section = 7 if roadmap else 6 if steps else 4 %}
+{% set weak = ratings|selectattr('level', 'in', ('weak', 'very weak'))|list %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Action Plan - {{ client.name }} - {{ month }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='client-report.css') }}">
+<style>
+@page {
+    @top-left { content: "SCALING"; font: 700 8pt "Segoe UI", Arial; letter-spacing: .16em; color: #16324f }
+    @top-right { content: "{{ client.name|css_text }} · Growth Action Plan"; font: 8pt "Segoe UI", Arial; color: #4b5863 }
+    @bottom-left { content: "{{ reference }} · {{ date_text }}{{ ' · Fictional store and data' if client.is_fictional }}"; font: 8pt "Segoe UI", Arial; color: #4b5863 }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt "Segoe UI", Arial; color: #4b5863 }
+}
+@page :first { @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none } }
+</style>
+</head>
+<body>
+<div class="bar-top"><button type="button" onclick="window.print()">Print or save as PDF</button>
+<a href="{{ url_for('clients.plan', client_id=client.id, month=month) }}">Back to the action plan</a></div>
+
+<div class="cover">
+    <div class="brand">SCALING<small>Growth consulting for online stores</small></div>
+    <h1>Growth<br>Action Plan</h1>
+    <p class="for">{{ client.name }}</p>
+    <p class="period">Based on {{ month_text }} results</p>
+    <dl><dt>Prepared by</dt><dd>{{ g.user.full_name }}</dd>
+        <dt>Date</dt><dd>{{ date_text }}</dd>
+        <dt>Reference</dt><dd>{{ reference }}</dd>
+        <dt>Status</dt><dd>Proposal. Each action needs approval before it starts.</dd>
+        {% if client.is_fictional %}<dt>Notice</dt><dd>Fictional store and data.</dd>{% endif %}</dl>
+</div>
+
+<section>
+<h2>1. Executive summary</h2>
+<p class="lead">{% set o = ratings|selectattr('metric', 'equalto', 'orders')|first %}In {{ month_text }}, {{ client.name }} received {{ o.current|num }} orders, {% if o.change is none %}with no earlier months to compare{% elif o.change|abs < 0.5 %}in line with{% else %}{{ o.change|abs|num }}% {{ 'fewer' if o.change < 0 else 'more' }} than{% endif %}{% if o.change is not none %} its average of the previous three months{% endif %}.{% if steps %} {{ diagnosis[0] }}{% endif %}</p>
+{% if steps %}
+<p>{{ weak|length }} of the 10 metrics {{ 'is' if weak|length == 1 else 'are' }} below the store's normal range.{% if total %} At its own average of the previous three months in those metrics, the store would have made {{ about(total) }} more contribution in {{ month_text }}{% if losses|length > 1 %}: {% for n, v in losses.items() %}{{ about(v) }} from {{ n|lower }}{{ ' and ' if not loop.last }}{% endfor %}{% endif %}.{% endif %}</p>
+<p>{% if start %}We recommend starting now with {{ names(start) }}: even if it wins back only {{ conservative }}% of the loss, the test itself should leave more than {{ start[0].plan.default_hurdle_eur|eur }} after its preparation cost.{% elif sized %}No action pays back clearly within its own test, so none is marked to start now. The plan is to test first and decide on the result.{% endif %}
+{% if testing %} {{ names(testing) }} {{ 'is' if testing|length == 1 else 'are' }} worth testing{{ ' next' if start }}.{% endif %}{% if wait %} {{ names(wait) }} should wait: the expected gain does not justify the cost yet.{% endif %}{% if rest %} {{ names(rest) }} {{ 'is the next candidate' if rest|length == 1 else 'are the next candidates' }} in our catalogue, but must be studied before giving a date or a cost.{% endif %}</p>
+{% for s in steps if s.running %}<p><strong>{{ s.running|join(', ') }}</strong> is already running and works on the same problem. Check first that it still works.</p>{% endfor %}
+{% if total %}<div class="keys">
+    <div><b>{{ about(total * conservative / 100)|capitalize }}</b><span>extra contribution a month if {{ conservative }}% of the loss is won back</span></div>
+    <div><b>{{ steps|length }} action{{ 's' if steps|length > 1 }}</b><span>{{ [start|length ~ ' to start now' if start, testing|length ~ ' worth testing' if testing, wait|length ~ ' to wait' if wait, rest|length ~ ' to study' if rest]|select|join(', ') }}</span></div>
+    <div><b>{{ about(cost)|capitalize if cost else 'To be costed' }}</b><span>to prepare {{ 'them' if steps|length > 1 else 'it' }}{% if sized and rest %}, without those still to study{% endif %}; each action is decided separately</span></div>
+</div>
+<p class="note">A conservative estimate, not a promise. Section 5 shows how it is built and what it leaves out.</p>{% endif %}
+{% else %}
+<p>No metric is below the store's normal range, so this report proposes no corrective actions. We recommend keeping the current plan and reviewing the figures again next month.</p>
+{% endif %}
+</section>
+
+<section class="keep">
+<h2>2. KPI review</h2>
+<table>
+<tr><th>Metric</th><th class="n">{{ month_text }}</th><th class="n">Previous 3 months</th><th class="n">Change</th><th>Rating</th></tr>
+{% for r in ratings %}
+{% set na = r.note.startswith('does not apply') %}
+<tr><td>{{ name(r.metric) }}{% if r.note and not na %}<small>{{ 'Low confidence: ' if r.low_confidence }}{{ r.note }}</small>{% endif %}</td>
+<td class="n">{{ '–' if na else figure(r.metric, r.current) }}</td><td class="n">{{ '–' if na else figure(r.metric, r.baseline) }}</td>
+<td class="n">{{ change(r) }}</td><td class="{{ cls(r) }}">{% if r.level %}{{ r.level|capitalize }}{% elif na %}Not applicable: no ad spend{% else %}Not rated{% endif %}</td></tr>
+{% endfor %}
+</table>
+<p class="note">Each rating compares the store with itself, not with other stores. The five levels are very weak, weak, normal, strong and very strong.</p>
+</section>
+
+<section class="page">
+<h2>3. Growth diagnosis</h2>
+<h3 style="margin-top:0">What we see</h3>
+<ul>{% for line in diagnosis %}<li>{{ line }}</li>{% endfor %}
+{% if reading %}<li>{{ reading }}</li>{% endif %}</ul>
+{% if trend|length > 1 %}
+<h3>Month by month</h3>
+<table class="tight">
+<tr><th>Metric</th>{% for t in trend %}<th class="n">{{ t.month }}</th>{% endfor %}</tr>
+{% for m in ('orders', 'sessions', 'conversion', 'average_order_value', 'new_customers', 'cpa', 'refund_rate', 'margin_pct') if m != 'cpa' or trend|map(attribute='cpa')|select|list %}
+<tr><td>{{ name(m) }}</td>{% for t in trend %}<td class="n">{{ figure(m, t[m]) }}</td>{% endfor %}</tr>
+{% endfor %}
+</table>
+{% endif %}
+{% if channels %}
+<div class="keep"><h3>By channel</h3>
+<table class="tight">
+<tr><th>Channel</th><th class="n">Visits</th><th class="n">Before</th><th class="n">Change</th><th class="n">Conversion</th><th class="n">Before</th><th class="n">Change</th></tr>
+{% for c in channels %}
+<tr><td>{{ c.channel|label|capitalize }}</td><td class="n">{{ c.sessions|num }}</td><td class="n">{{ c.sessions_before|num }}</td><td class="n">{{ '%+.1f%%'|format(c.sessions_change) }}</td>
+<td class="n">{{ c.conversion|pct(2) }}</td><td class="n">{{ c.conversion_before|pct(2) }}</td><td class="n">{% if c.conversion_change is not none %}{{ '%+.1f%%'|format(c.conversion_change) }}{% else %}–{% endif %}</td></tr>
+{% endfor %}
+</table>
+<p class="note">Before: average of the previous three months.</p></div>
+{% endif %}
+{% if season %}<p><strong>Season.</strong> {{ season }}</p>{% endif %}
+{% if steps %}
+<h3>Possible causes, still to be confirmed</h3>
+<p>The sales data shows what changed, not why. These are hypotheses; the last column is what we need from the store to check them.</p>
+<table class="tight">
+<tr><th>Metric</th><th>What may be contributing</th><th>Data that would confirm it</th></tr>
+{% for s in steps %}{% for r in s.ratings %}
+<tr><td>{{ name(r.metric) }}</td><td>{{ texts.metrics[r.metric].causes }}</td><td>{{ texts.metrics[r.metric].ask }}</td></tr>
+{% endfor %}{% endfor %}
+</table>
+{% endif %}
+</section>
+
+{% if steps %}
+<section>
+<h2>4. Prioritised action plan</h2>
+<p>Causes come before consequences: winning back sales also lowers the cost of each one. After its test, an action is kept only if it leaves at least {{ (steps|selectattr('plan')|first).plan.default_hurdle_eur|eur if steps|selectattr('plan')|list else '€500' }} after its costs.</p>
+<table class="tight">
+<tr><th></th><th>Action</th><th>When</th><th>Impact</th><th>Evidence</th><th>Effort</th><th>Status</th></tr>
+{% for s in steps %}
+<tr><td>A{{ loop.index }}</td><td>{{ action(s) }}</td><td>{{ s.priority }}</td><td>{{ s.impact(total) }}</td><td>{{ s.evidence }}</td>
+<td>{{ s.effort if s.plan and s.plan.featured else '–' }}</td><td>{{ statuses.get(s.plan.id, 'Not started') if s.plan else '–' }}</td></tr>
+{% endfor %}
+</table>
+<p class="note">Impact: the part of the loss the action works on. Evidence: how clear the problem is in the data, not how likely the action is to work. Effort: preparation hours. Section {{ last_section }} gives the limits of each label.</p>
+{% for s in steps %}
+{% set t = texts.plans[s.plan.id|string] if s.plan and s.plan.featured else none %}
+<div class="act"><div class="no">A{{ loop.index }}</div><div>
+<h3>{{ action(s) }}</h3>
+<div class="area">{% if s.plan %}{{ s.plan.discipline|label|capitalize|replace('ai', 'AI') if s.plan.discipline == 'agentic_ai' else s.plan.discipline|label|capitalize }} · {% endif %}{{ s.priority }}</div>
+<dl>
+<dt>Why</dt><dd>{% for r in s.ratings %}{{ name(r.metric) }} at {{ figure(r.metric, r.current) }}, against {{ figure(r.metric, r.baseline) }} before{{ '; ' if not loop.last }}{% endfor %}.{% if s.low_confidence %} <strong>Low confidence:</strong> check the data before spending on this.{% endif %}</dd>
+{% if t %}
+<dt>What we do</dt><dd>{{ t.goal }}</dd>
+{% if s.priority != 'Wait' %}
+<dt>Hypothesis</dt><dd>{{ t.hypothesis }}</dd>
+<dt>Main KPI</dt><dd>{{ t.kpi }}. {{ t.measure }}</dd>
+<dt>Target</dt><dd>{{ t.target }}</dd>
+<dt>We also watch</dt><dd>{{ t.guardrails }}</dd>
+{% endif %}
+<dt>Time and cost</dt><dd>{{ t.prep_days }} days to prepare, {{ s.plan.default_window_days }} days of test{% if s.plan.default_post_period_days %} and {{ s.plan.default_post_period_days }} of follow-up{% endif %}. {{ s.plan.setup_hours|num }} hours, {{ s.cost|eur }}{% if t.other_costs_eur %}; the original plan also sets aside {{ t.other_costs_eur|eur }} for tools and running costs{% endif %}.</dd>
+<dt>Owner</dt><dd>{{ t.owner }}</dd>
+<dt>Needs first</dt><dd>{{ t.needs }}</dd>
+{% if s.priority == 'Wait' %}<dt>Why wait</dt><dd>After {{ horizon }} months it would leave {{ s.net_later|eur }} in the conservative scenario, below the {{ s.plan.default_hurdle_eur|eur }} we ask for. We look at it again if the metric gets worse.</dd>{% endif %}
+{% elif s.plan %}
+<dt>What we do</dt><dd>{{ s.plan.summary }} This plan still has to be studied for this store, so it has no date or cost here.</dd>
+{% else %}
+<dt>What we do</dt><dd>The catalogue has no action for this metric in a store like this one. It needs its own analysis.</dd>
+{% endif %}
+</dl></div></div>
+{% endfor %}
+</section>
+
+<section>
+<h2>5. Financial impact</h2>
+{% if total %}
+<h3>What the weak metrics cost the store in the month</h3>
+<table>
+{% for n, v in losses.items() %}<tr><td>{{ n }}</td><td class="n">{{ v|eur }}</td></tr>{% endfor %}
+<tr class="hl"><td>Contribution missed</td><td class="n">{{ total|eur }}</td></tr>
+</table>
+<p class="note">Compared with what the same month would have left with those metrics at their earlier average.{% if per_order %} Each order leaves {{ per_order|eur(2) }} after product, shipping, payment fees and refunds, before advertising. Amounts are rounded to the euro.{% endif %}</p>
+<h3>How much of it could come back</h3>
+<table>
+<tr><th>Scenario</th><th>If the store wins back</th><th class="n">Extra contribution a month</th></tr>
+{% for p, label in scenarios|zip(('Conservative, used in this plan', 'Middle', 'Full recovery')) %}
+<tr {% if p == conservative %}class="hl"{% endif %}><td>{{ label }}</td><td>{{ p }}% of the loss</td><td class="n">{{ (total * p / 100)|eur }}</td></tr>
+{% endfor %}
+</table>
+{% if sized %}
+<div class="keep"><h3>Each action, in the conservative scenario</h3>
+<table class="tight">
+<tr><th></th><th>Action</th><th class="n">Preparation<br>cost</th><th class="n">Extra<br>a month</th><th class="n">Net in<br>the test</th><th class="n">Net after<br>{{ horizon }} months</th><th class="n">ROI at<br>{{ horizon }} months</th><th class="n">Pays back in</th></tr>
+{% for s in steps if s.net_in_test is not none %}
+<tr><td>A{{ steps.index(s) + 1 }}</td><td>{{ action(s) }}</td><td class="n">{{ s.cost|eur }}</td><td class="n">{{ (s.monthly * conservative / 100)|eur }}</td>
+<td class="n">{{ s.net_in_test|eur }}</td><td class="n">{{ s.net_later|eur }}</td><td class="n">{{ (s.net_later / s.cost)|pct(0) if s.cost else '–' }}</td><td class="n">{{ s.months_to_pay|num(1) }} months</td></tr>
+{% endfor %}
+</table></div>
+{% if sized|length > 1 %}<p><strong>These rows must not be added up.</strong> More than one action can win back the same loss; the first two tables count each loss once.</p>{% endif %}
+{% endif %}
+<p class="note">{% if sized %}Net is the extra contribution minus preparation. It leaves out tools, running costs and the time an action takes to work, and the {{ horizon }}-month figures assume that both the loss and the improvement last.{% endif %} The {{ scenarios|join('%, ') }}% scenarios are Scaling's own assumptions, not a market standard. When a test closes, its measured result replaces the estimate.</p>
+{% else %}<p>The weak metrics did not cost the store orders or margin this month, so there is no loss to value in euros.</p>{% endif %}
+</section>
+
+{% if roadmap %}
+<section class="keep">
+<h2>6. Roadmap</h2>
+{% set last = roadmap|map(attribute='result')|max %}
+<div class="tl">
+{% for r in roadmap %}
+<div>A{{ r.number }} {{ action(steps[r.number - 1]) }}</div>
+<div class="bar"><i class="prep" style="left:{{ r.prepare / last * 100 }}%;width:{{ (r.start - r.prepare) / last * 100 }}%"></i><i class="test" style="left:{{ r.start / last * 100 }}%;width:{{ (r.end - r.start) / last * 100 }}%"></i><i class="after" style="left:{{ r.end / last * 100 }}%;width:{{ (r.result - r.end) / last * 100 }}%"></i></div>
+{% endfor %}
+<div></div><div class="scale"><span>Approval</span><span>Day {{ (last / 2)|round|int }}</span><span>Day {{ last }}</span></div>
+</div>
+<p class="note"><i class="key prep"></i> Preparation &nbsp; <i class="key test"></i> Test &nbsp; <i class="key after"></i> Follow-up of later orders and refunds</p>
+<table class="tight">
+<tr><th></th><th>Action</th><th>Owner</th><th class="n">Test starts</th><th class="n">Test ends</th><th class="n">Result</th></tr>
+{% for r in roadmap %}{% set s = steps[r.number - 1] %}
+<tr><td>A{{ r.number }}</td><td>{{ action(s) }}</td><td>{{ texts.plans[s.plan.id|string].owner }}</td><td class="n">Day {{ r.start }}</td><td class="n">Day {{ r.end }}</td><td class="n">Day {{ r.result }}</td></tr>
+{% endfor %}
+</table>
+<p class="note">Days count from the approval of the first action. Tests run one after another, so that each result has one explanation. The next test may start during a follow-up only if its customers are split again or are different people; otherwise it waits.{% if steps|length > roadmap|length %} Actions that should wait or still need study are left out.{% endif %}</p>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="keep">
+<h2>{{ last_section }}. Method and assumptions</h2>
+<ul class="method">
+<li><strong>Comparison.</strong> {{ month_text }} against the store's own average of the previous three months. It does not remove seasonal effects; a comparison with last year needs more than 12 months of data.</li>
+{% if steps %}
+<li><strong>Selection.</strong> Actions come from Scaling's catalogue of 72 ROI action plans, filtered by the weak metric and the type of store. Written rules choose them, so the same data always gives the same plan.</li>
+<li><strong>When.</strong> Start now: the conservative estimate leaves the required amount within the test itself. Worth testing: only within {{ horizon }} months, or the data is thin. Wait: not even then.</li>
+<li><strong>Labels.</strong> Impact is high from 50% of the total loss and medium from 20%. Evidence is high for a very weak metric, medium for a weak one and low for thin data. Effort is low up to 16 hours, medium up to 40. These limits are Scaling's own.</li>
+<li><strong>Test length.</strong> It comes from each original plan. The number of customers needed for a reliable result is calculated before a test starts and may lengthen it.</li>
+<li><strong>Decision.</strong> Each action needs approval, and is then adopted, revised, rejected or left as inconclusive on its measured result.</li>
+{% endif %}
+<li><strong>Not in the data.</strong> Device, checkout steps, stock, geography and email unsubscribes. With them, the diagnosis could be more precise.</li>
+{% if client.is_fictional %}<li><strong>Fictional data.</strong> The store, its customers and its sales were generated for this project.</li>{% endif %}
+</ul>
+</section>
+</body>
+</html>

@@ -143,7 +143,8 @@ def test_17_status_change_and_history_are_one_transaction(client, app_conn, monk
 
 def test_only_featured_plans_start_an_action(client):
     login(client, CONSULTANT)
-    assert client.get("/clients/1/actions/new?plan=65").status_code == 200
+    for plan in (3, 12, 17, 20, 28, 30, 39, 43, 50, 65):
+        assert client.get(f"/clients/1/actions/new?plan={plan}").status_code == 200
     assert client.get("/clients/1/actions/new?plan=8").status_code == 302
 
 
@@ -260,6 +261,23 @@ def test_dashboard_and_pages_render(client, app_conn):
     login(client, CONSULTANT)
     assert client.get("/admin/users").status_code == 403
     assert client.get("/review").status_code == 403
+
+
+def test_dashboard_rates_a_complete_month_and_says_why_it_skips_an_unfinished_one(client, app_conn):
+    from conftest import add_order
+    for month, n in (("2026-07", 20), ("2026-08", 20), ("2026-09", 20), ("2026-10", 12)):
+        for day in range(1, n + 1):
+            add_order(app_conn, f"{month}-{day:02d}", f"{month}-{day}")
+    add_order(app_conn, "2026-11-01", "B")
+    app_conn.commit()
+    login(client, LEAD_A)
+    page = client.get("/clients/1?month=2026-10").data.decode()
+    assert '<span class="flag">very weak</span>' in page            # 12 orders against 20
+    assert "±10%" in page and "±25%" in page and "±2 points" in page    # the rule is on screen
+    assert "sector median 1.1%" in page
+    page = client.get("/clients/1?month=2026-11").data.decode()
+    assert "2026-11 is not complete: the shop data ends on 2026-11-01" in page
+    assert "very weak" not in page and "Plans for the weak metrics" not in page
 
 
 def test_no_result_is_shown_before_the_window_starts(client, app_conn):

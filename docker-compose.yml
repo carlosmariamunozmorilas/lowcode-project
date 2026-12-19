@@ -1,4 +1,4 @@
-# MarketingOps v2 on this laptop, in a container (Session 9).
+# Scaling v2 on this laptop, in a container (Session 9).
 #
 #   docker compose up --build        # build and start; app at http://localhost:5000
 #   docker compose down              # stop; the data stays in the "appdata" volume

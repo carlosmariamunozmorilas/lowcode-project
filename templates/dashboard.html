@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ client.name }}{% endblock %}
+{% macro figure(metric, value) %}{% if metric in ('conversion', 'repeat_rate') %}{{ value|pct(2) }}{% elif metric in point_metrics %}{{ value|pct(1, false) }}{% elif metric in ('cac', 'cpa', 'average_order_value') %}{{ value|eur(2) }}{% else %}{{ value|num }}{% endif %}{% endmacro %}
 {% block content %}
 {% set tab = 'overview' %}
 {% include "_client_header.html" %}
@@ -29,14 +30,32 @@
 
 <section>
     <h2>2 · Where to grow</h2>
-    <p class="muted">Metrics worse than this store's own average over the previous three months, with the action plans that target them. Plans that target a metric — not a recommendation; a consultant decides.</p>
-    {% if not grow %}<p>No metric is weaker than the store's own recent average.</p>{% endif %}
+    {% if not_rated %}
+    <p><strong>Not rated.</strong> {{ not_rated[0]|upper }}{{ not_rated[1:] }}. Only complete months are rated; choose another month above.</p>
+    {% else %}
+    <table class="compact">
+        <tr><th>Metric</th><th class="num">{{ month }}</th><th class="num">Previous 3 months</th><th class="num">Change</th><th>Rating</th><th class="num">Normal up to</th><th class="num">“Very” above</th></tr>
+        {% for r in ratings %}
+        {% set unit = ' points' if r.metric in point_metrics else '%' %}
+        <tr><td>{{ r.metric|label }}</td>
+            <td class="num">{{ figure(r.metric, r.current) }}</td><td class="num">{{ figure(r.metric, r.baseline) }}</td>
+            <td class="num">{% if r.change is not none %}{{ '%+.1f'|format(r.change) }}{{ unit }}{% else %}–{% endif %}</td>
+            <td>{% if r.level %}<span class="{{ 'flag' if 'weak' in r.level else 'ok' if 'strong' in r.level else 'badge' }}">{{ r.level }}</span>{% endif %}{% if r.note %} <span class="muted">{% if r.low_confidence %}low confidence: {% endif %}{{ r.note }}</span>{% endif %}
+                {% if r.metric == 'conversion' and sector_conversion %}<span class="muted">sector median {{ sector_conversion|pct(1) }}</span>{% endif %}</td>
+            <td class="num">±{{ limits[r.metric][0] }}{{ unit }}</td><td class="num">±{{ limits[r.metric][1] }}{{ unit }}</td></tr>
+        {% endfor %}
+    </table>
+    <p class="muted">How to read it: each metric is compared with this store's own average over the previous three months. Strong means the change is good for the store: for CAC, CPA and refund rate, that is a fall. CPA is also very weak whenever it is higher than what an order contributes before marketing. The limits are this project's own choice, not an industry standard.{% if sector_conversion %} The sector median is context and does not change the rating (<a href="https://www.littledata.io/average-website-performance">Littledata</a>, Shopify stores, September–December 2026).{% endif %}</p>
+    <h3>Plans for the weak metrics</h3>
+    <p class="muted">Every plan in the catalogue that targets a weak metric. The <a href="{{ url_for('clients.plan', client_id=client.id, month=month) }}">action plan</a> proposes where to start; a consultant decides.</p>
+    {% if not grow %}<p>No rated metric is weak this month.</p>{% endif %}
+    {% endif %}
     {% for w in grow %}
-        <h3>{{ w.metric|label }}: {% if w.metric in ('conversion', 'repeat_rate') %}{{ w.current|pct(2) }} against {{ w.baseline|pct(2) }}{% elif w.metric in ('refund_rate', 'margin_pct') %}{{ w.current|pct(1, false) }} against {{ w.baseline|pct(1, false) }}{% elif w.metric in ('cac', 'cpa', 'average_order_value') %}{{ w.current|eur(2) }} against {{ w.baseline|eur(2) }}{% else %}{{ w.current|num }} against {{ w.baseline|num }}{% endif %} <span class="flag">weak</span></h3>
+        <h3>{{ w.metric|label }}: {{ figure(w.metric, w.current) }} against {{ figure(w.metric, w.baseline) }} <span class="flag">{{ w.level }}</span></h3>
         {% if w.plans %}
         <ul class="plans">
             {% for p in w.plans %}
-            <li>{{ '%02d'|format(p.id) }} {{ p.title }} <span class="muted">· {{ p.discipline|label }} · data fit {{ p.data_fit }}</span>
+            <li>{{ '%02d'|format(p.id) }} {{ p.title }} <span class="muted">· {{ p.discipline|label }} · data fit {{ p.data_fit }}{% if p.moves != w.metric %} · through {{ p.moves|label|lower }}{% endif %}</span>
                 {% if p.featured %}<a href="{{ url_for('actions.new', client_id=client.id, plan=p.id) }}">start an action</a>{% else %}<span class="muted">· reference only</span>{% endif %}</li>
             {% endfor %}
         </ul>
@@ -74,7 +93,7 @@
             <td>{% if gr.breached %}<span class="flag">breached</span>{% elif gr.current is none or gr.baseline is none %}<span class="muted">not enough data</span>{% else %}<span class="ok">within tolerance</span>{% endif %}</td></tr>
         {% endfor %}
     </table>
-    <p class="muted">Breached means margin more than 2 points lower, or refund rate more than 1 point higher, than the previous three months — flagged even when ROI looks good.</p>
+    <p class="muted">Breached means margin more than 2 points lower, or refund rate more than 1 point higher, than the previous three months — flagged even when ROI looks good. These limits are stricter than the rating scale above on purpose: they warn early.</p>
 </section>
 
 <section>

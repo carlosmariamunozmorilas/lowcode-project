@@ -1,7 +1,12 @@
 """The client portfolio, each client's growth-system dashboard, and the plans."""
 
-from flask import Blueprint, g, render_template, request
+import json
+from datetime import date
+from pathlib import Path
 
+from flask import Blueprint, g, redirect, render_template, request, url_for
+
+import action_plan
 import lifecycle
 import measure
 import roi
@@ -9,6 +14,17 @@ from auth import assigned_client_ids, get_client, login_required, today
 from db import get_db
 
 bp = Blueprint("clients", __name__)
+
+REPORT_TEXTS = Path(__file__).resolve().parent.parent / "data" / "report_texts.json"
+SEASON_NOTE = {
+    "11": "November includes Black Friday. Offers, visits and advertising prices are not typical, "
+          "so check the month's promotions before deciding.",
+    **dict.fromkeys(("12", "01", "02"), "The comparison months include November and Black Friday, "
+                    "so part of the change may be seasonal.")}
+STATUS_TEXT = {"submitted": "Proposed", "assigned": "Assigned", "in_review": "In review",
+               "approved": "Approved"}
+DECISION_TEXT = {"adopt": "Adopted", "revise": "Tested: to revise", "reject": "Tested: rejected",
+                 "inconclusive": "Tested: inconclusive"}
 
 
 def latest_month(client_id: int) -> str | None:
@@ -95,8 +111,66 @@ def dashboard(client_id):
         pnl=pnl, system=system, history=history,
         payback=measure.setup_payback_for(conn, client, month),
         guardrails=measure.guardrails(current, baseline),
+        ratings=measure.ratings(conn, client_id, month),
+        not_rated=measure.why_not_rated(conn, client_id, month),
+        limits=measure.LIMITS, point_metrics=measure.POINT_TOLERANCE,
+        sector_conversion=measure.SECTOR_CONVERSION.get(client["sector"]),
         grow=measure.where_to_grow(conn, client, month),
         components=components, pilots=pilots)
+
+
+@bp.route("/clients/<int:client_id>/action-plan")
+@login_required
+def plan(client_id):
+    """The diagnosis, the ten ratings, what to do first and what it could be worth."""
+    client = get_client(client_id)
+    conn = get_db()
+    months = available_months(client_id)
+    month = request.args.get("month")
+    if month not in months:         # the latest month that can be rated, or just the latest
+        rated = [m for m in months if not measure.why_not_rated(conn, client_id, m)]
+        month = (rated or months or [None])[-1]
+    if month is None:
+        return render_template("action_plan.html", client=client, month=None)
+    return render_template(
+        "action_plan.html", client=client, month=month, months=months,
+        not_rated=measure.why_not_rated(conn, client_id, month),
+        scenarios=action_plan.SCENARIOS, conservative=action_plan.CONSERVATIVE,
+        point_metrics=measure.POINT_TOLERANCE, can_write=client_id in assigned_client_ids(),
+        **action_plan.build(conn, client, month))
+
+
+@bp.route("/clients/<int:client_id>/action-plan/report")
+@login_required
+def client_report(client_id):
+    """The same plan as a document for the client, saved as PDF from the browser."""
+    client = get_client(client_id, write=True)
+    conn = get_db()
+    month = request.args.get("month")
+    if (month not in available_months(client_id)
+            or measure.why_not_rated(conn, client_id, month)):
+        return redirect(url_for("clients.plan", client_id=client_id, month=month))
+    texts = json.loads(REPORT_TEXTS.read_text(encoding="utf-8"))
+    plan = action_plan.build(conn, client, month)
+    rows = action_plan.channels(conn, client_id, month)
+    statuses = {r["plan_template_id"]: STATUS_TEXT.get(r["status"]) or DECISION_TEXT[r["decision"]]
+                for r in conn.execute(
+        """SELECT plan_template_id, status, decision FROM actions
+           WHERE client_id = ? AND plan_template_id IS NOT NULL
+             AND status NOT IN ('rejected', 'cancelled') ORDER BY id""", (client_id,))}
+    return render_template(
+        "client_report.html", client=client, month=month, texts=texts, statuses=statuses,
+        month_text=f"{date.fromisoformat(month + '-01'):%B %Y}",
+        date_text=f"{today().day} {today():%B %Y}",
+        reference=f"GAP-{client_id:03d}-{month}-{today():%Y%m%d}",
+        season=SEASON_NOTE.get(month[5:]), horizon=action_plan.HORIZON_MONTHS,
+        scenarios=action_plan.SCENARIOS, conservative=action_plan.CONSERVATIVE,
+        point_metrics=measure.POINT_TOLERANCE,
+        channels=rows, reading=action_plan.channel_reading(rows, plan["ratings"]),
+        trend=action_plan.trend(conn, client_id, month),
+        roadmap=action_plan.roadmap(
+            plan["steps"], {int(i): p["prep_days"] for i, p in texts["plans"].items()}),
+        **plan)
 
 
 @bp.route("/clients/<int:client_id>/details")

@@ -1,0 +1,2 @@
+{% macro figure(metric, value) %}{% if metric in ('conversion', 'repeat_rate') %}{{ value|pct(2) }}{% elif metric in point_metrics %}{{ value|pct(1, false) }}{% elif metric in ('cac', 'cpa', 'average_order_value') %}{{ value|eur(2) }}{% else %}{{ value|num }}{% endif %}{% endmacro %}
+{% macro change(r) %}{% if r.change is not none %}{{ '%+.1f'|format(r.change|round(1) + 0) }}{{ ' points' if r.metric in point_metrics else '%' }}{% else %}–{% endif %}{% endmacro %}

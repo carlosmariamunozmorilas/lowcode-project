@@ -30,17 +30,24 @@ def clients():
             values = {k: request.form.get(k, "").strip() for k in CLIENT_TEXT}
             for k in CLIENT_NUMBERS:
                 values[k] = float(request.form.get(k, ""))
+            team = [int(u) for u in request.form.getlist("team") if u.isdigit()]
             with transaction(conn):
-                conn.execute(
+                cur = conn.execute(
                     f"INSERT INTO clients ({', '.join(values)}) "
                     f"VALUES ({', '.join('?' for _ in values)})", tuple(values.values()))
+                # Only people assigned to a client can load its data and work on it.
+                conn.executemany(
+                    "INSERT INTO client_assignments (user_id, client_id) VALUES (?, ?)",
+                    [(user_id, cur.lastrowid) for user_id in team])
         except (ValueError, sqlite3.IntegrityError) as error:
             flash(f"Not saved: {error}", "error")
         else:
             flash("Client created.", "success")
         return redirect(url_for("admin.clients"))
     rows = conn.execute("SELECT * FROM clients ORDER BY is_active DESC, name").fetchall()
-    return render_template("admin_clients.html", clients=rows)
+    people = conn.execute("""SELECT id, full_name FROM users
+                             WHERE is_active = 1 AND is_service = 0 ORDER BY full_name""").fetchall()
+    return render_template("admin_clients.html", clients=rows, people=people)
 
 
 @bp.route("/clients/<int:client_id>/active", methods=["POST"])

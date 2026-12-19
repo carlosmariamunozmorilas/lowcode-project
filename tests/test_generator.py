@@ -77,3 +77,26 @@ def test_seeded_history_obeys_the_closing_rules(demo):
             net_benefit_eur=row["measured_benefit_eur"] - invested,
             guardrail_breached=breached)
         lifecycle.check_close(action, ctx)
+
+
+def test_50_returning_orders_go_to_recent_customers_and_the_repeat_rate_holds(demo):
+    """Spec v2 §9: nobody returns more than 90 days after their first order,
+    and October's repeat rate is close to July's."""
+    conn = demo[0]
+    late = conn.execute(
+        """SELECT COUNT(*) FROM orders o JOIN orders f ON f.client_id = o.client_id
+               AND f.customer_ref = o.customer_ref AND f.is_new_customer = 1
+           WHERE o.is_new_customer = 0
+             AND julianday(substr(o.ordered_at, 1, 10)) - julianday(substr(f.ordered_at, 1, 10))
+                 NOT BETWEEN 0 AND 90""").fetchone()[0]
+    assert late == 0
+    rates = {(c, m): measure.store_metrics(conn, c, m)["repeat_rate"]
+             for c in (1, 2) for m in ("2026-07", "2026-10")}
+    for client in (1, 2):
+        assert rates[client, "2026-10"] == pytest.approx(rates[client, "2026-07"], rel=0.2)
+
+
+def test_50b_the_past_tests_keep_the_results_they_had_before_the_spread(demo):
+    benefits = {r["id"]: round(r["measured_benefit_eur"], 2) for r in demo[0].execute(
+        "SELECT id, measured_benefit_eur FROM actions WHERE status = 'closed'")}
+    assert benefits == {1: 2702.33, 2: -2478.86, 3: 1950.0, 4: 416.21, 5: 1212.39}

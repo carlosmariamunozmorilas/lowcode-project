@@ -86,8 +86,9 @@ the measured, incremental benefit of its work. A missing cost is shown as
 *incomplete*, never as zero.
 
 The main view follows the story *diagnose → levers → proof → growth*: the
-Growth P&L, then **where to grow** (each metric that is weaker than the store's
-own previous three months, with the action plans that target it), the
+Growth P&L, then **where to grow** (each metric rated from very weak to very
+strong against the store's own previous three months, with the action plans that
+target the weak ones), the
 outcome scoreboard, guardrail flags and the running components. The other
 metric classes sit in a **Details** tab. Six classes of metric in all, each
 with one job — only the outcome decides:
@@ -151,8 +152,10 @@ they are **templates, requirements and a read-only reference**:
 - all 72 are loaded as reference, each tagged with the metric it moves
   ([`plan-lever-map.md`](plan-lever-map.md)), so "where to grow" can point at
   any of them;
-- **six plans, one per discipline** (03, 20, 30, 43, 50, 65), are featured and
-  are the only ones that can start an action in the MVP;
+- **ten plans** are featured and are the only ones that can start an action in
+  the MVP: one per discipline (03, 20, 30, 43, 50, 65), plus 12, 17, 28 and 39,
+  added on 18 December so that refund rate, sessions, CAC and new customers
+  have a plan that can start;
 - plan 38 (experiment prioritisation) shapes the prioritisation step, and plan
   50 (analytics agents) the read-only AI client report.
 
@@ -214,7 +217,8 @@ the append-only history with database triggers, and Werkzeug scrypt passwords.
 
 Client logins or a client portal · live connections to Shopify, GA4 or ad
 platforms inside the app · loading all 72 plans or the 179 influence-model
-layers · autonomous AI actions · marketing-mix models, LTV or NPV forecasting ·
+layers · autonomous AI actions · marketing-mix models, LTV or NPV forecasting
+(a simple conservative estimate is in, 18 December 2026) ·
 real customer data · payments · incremental ROAS, a customer data platform or
 data warehouse, headless commerce, and agents that move budgets or prices.
 

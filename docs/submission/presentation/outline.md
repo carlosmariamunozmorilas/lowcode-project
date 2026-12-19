@@ -1,5 +1,15 @@
 # Presentation outline — 10 minutes, then 5 for questions
 
+> **⚠️ Out of date (16 Dec 2026).** Matt Lemon has since confirmed the format:
+> **Wednesday 20 January**, online, a fixed **5-minute slot**: about 4 minutes
+> presenting, then **one question**, usually about the recommendation. What is
+> marked is the **live demo at the public URL** and the **recommendation**
+> (invest, iterate, hand to a development team, or shelve). Pitch it at a
+> manager, not a developer. Slides are optional, **2–3 at most** (the problem,
+> the evidence, the recommendation), and are not submitted. Keep a short screen
+> recording of the app working as a backup. Everything below was planned for
+> 10 minutes. **The cut-down version is [`script-4min.md`](script-4min.md).**
+
 The timing is strict: there is a visible timer, a one-minute warning, and then
 the lecturer stops you. The structure below is the lecturer's own, from the
 Session 12 deck and the Week 12 sheet. Rehearse it against a clock at least
