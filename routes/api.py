@@ -32,6 +32,7 @@ MAX_BODY_BYTES = 2_000_000
 MAX_ID_CHARS = 100  # external ids and customer references
 MAX_TEXT_CHARS = 200  # short text such as a channel name
 MAX_DRAFT_CHARS = 20_000
+MAX_COUNT = 1_000_000_000_000  # impressions, clicks, purchases per channel and day
 
 
 class Refused(Exception):
@@ -88,6 +89,20 @@ def finite(value, name: str, *, minimum: float = 0.0) -> float:
     ):
         raise ValueError(f"{name} must be a number of {minimum} or more")
     return float(value)
+
+
+def optional_count(value, name: str) -> int | None:
+    """A count the sender may leave out; when given, a whole number from 0 to MAX_COUNT."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_COUNT:
+        raise ValueError(f"{name} must be a whole number from 0 to {MAX_COUNT}")
+    return value
+
+
+def optional_amount(value, name: str) -> float | None:
+    """An amount the sender may leave out; when given, a number of 0 or more."""
+    return None if value is None else finite(value, name)
 
 
 def text(value, name: str, max_chars: int = MAX_TEXT_CHARS) -> str:
@@ -305,12 +320,18 @@ def _shop_data(conn, source, client_id, external_id, event):
                 )
             for a in spend:
                 conn.execute(
-                    "INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, ?, ?, ?)",
+                    """INSERT INTO ad_spend (client_id, date, channel, spend_eur, impressions,
+                           clicks, platform_purchases, platform_revenue_eur)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         client_id,
                         iso_date(a.get("date"), "date"),
                         text(a.get("channel"), "channel"),
                         finite(a.get("spend_eur"), "spend_eur"),
+                        optional_count(a.get("impressions"), "impressions"),
+                        optional_count(a.get("clicks"), "clicks"),
+                        optional_count(a.get("platform_purchases"), "platform_purchases"),
+                        optional_amount(a.get("platform_revenue_eur"), "platform_revenue_eur"),
                     ),
                 )
             conn.execute(

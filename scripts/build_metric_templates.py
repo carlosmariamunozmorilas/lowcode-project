@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+BUILT_EXTENSIONS = {"E2"}  # built 14 Dec 2026 (to-do item 130); the others are parked
 CHECK_ONLY = "--check" in sys.argv[1:]
 sys.path.insert(0, str(REPO))
 import lifecycle  # noqa: E402
@@ -689,7 +690,7 @@ M(
     "lower",
     "client·month·channel",
     ["ad_spend.clicks (E2)"],
-    "needs_data",
+    "built",
     "E2",
     plans=[27, 29, 30],
     pdf="04 Delivery to value — CPC",
@@ -705,7 +706,7 @@ M(
     "lower",
     "client·month·channel",
     ["ad_spend.impressions (E2)"],
-    "needs_data",
+    "built",
     "E2",
     plans=[27, 32],
     pdf="04 Delivery to value — CPM",
@@ -721,7 +722,7 @@ M(
     "higher",
     "client·month·channel",
     ["ad_spend.clicks", "ad_spend.impressions (E2)"],
-    "needs_data",
+    "built",
     "E2",
     plans=[27, 32, 33],
     pdf="04 Delivery to value — CTR",
@@ -802,7 +803,7 @@ M(
     "lower",
     "client·month·channel",
     ["ad_spend.platform_purchases (E2)", "orders.channel"],
-    "needs_data",
+    "built",
     "E2",
     plans=[25, 26, 36],
     pdf="04 Measurement — attribution model / window, cross-channel overlap",
@@ -1523,7 +1524,12 @@ for m in METRICS:
     assert m["class"] in CLASSES, m["key"]
     assert m["discipline"] in DISCIPLINES, m["key"]
     assert m["status"] in ("built", "data_ready", "needs_data"), m["key"]
-    assert (m["status"] == "needs_data") == (m["extension"] is not None), m["key"]
+    # A metric that needs an extension names it; once the extension is built
+    # (E2, 14 Dec 2026), the metric is "built" and keeps naming where its data came from.
+    if m["status"] == "needs_data":
+        assert m["extension"] is not None, m["key"]
+    elif m["extension"] is not None:
+        assert m["status"] == "built" and m["extension"] in BUILT_EXTENSIONS, m["key"]
     assert m["primary"] in ("yes", "proposed", "no"), m["key"]
     assert m["better"] in ("higher", "lower", "neither"), m["key"]
     if m["primary"] == "proposed":
@@ -1564,8 +1570,9 @@ out = {
     "Carlos M. Muñoz Morillas, 4 November 2026; docs/sources/"
     "Unified_ROI_Variables_A4_EN.pdf), selected for ecommerce in "
     "docs/metric-templates.md",
-    "status": "proposal, 4 November 2026 — not loaded by the app; D1 decided (yes), D2 and "
-    "D3 open — see docs/metric-templates.md",
+    "status": "proposal, 4 November 2026 — not loaded by the app; D1 decided (yes), D2 "
+    "decided 13 Dec 2026 (E2 only, built 14 Dec), D3 decided 13 Dec 2026 (no) — see "
+    "docs/metric-templates.md",
     "generated_by": "scripts/build_metric_templates.py — edit the script, not this file",
     "classes": CLASSES,
     "status_values": {
@@ -1722,9 +1729,11 @@ n = len(METRICS)
 # Item 37: not SQL; TEXT is the Markdown page this script writes (it says SELECT).
 TEXT = f"""# Metric templates — what the app evaluates, and the fictional data behind it
 
-**Status:** proposal, 4 November 2026 — branch `docs/metric-templates`. Nothing
-here is loaded by the app or produced by the generator yet; the three decisions
-at the end say what would change (D1 decided: yes). **Source:** Carlos's
+**Status:** proposal, 4 November 2026 — branch `docs/metric-templates`. The
+catalogue itself is not loaded by the app (D3: no). Of the data extensions, only
+E2 is built (14 December 2026, to-do item 130): the generator produces it, the
+intake accepts it, and the app computes its four metrics. The three decisions
+at the end are all taken (D1: yes; D2: E2 only; D3: no). **Source:** Carlos's
 *Unified ROI System — variables, KPIs, levers and objects* (A4 summary, 3 pages,
 4 November 2026), read in full and kept in the repository:
 [`sources/Unified_ROI_Variables_A4_EN.pdf`](sources/Unified_ROI_Variables_A4_EN.pdf).
@@ -1969,7 +1978,12 @@ the before/after result uses that channel's orders and subtracts the change in
 that channel's ad spend. Whole-store actions (scope empty) are unchanged. One
 spec paragraph, one formula, one test.
 
-**D2 — Which data extensions to build.** ❓ The six extensions, in plain words,
+**D2 — Which data extensions to build.** ✅ *Decided 13 December 2026 (Carlos):
+build **E2 only**; E1, E3, E4, E5 and E6 are parked, because the intake
+automation (A2) was already built and tested. E2 was built on 14 December
+(to-do item 130: migration `005_ad_delivery.sql`, the intake, the generator,
+the feed, and an "Ad delivery by channel" table on the client page).* The
+original recommendation follows. The six extensions, in plain words,
 are in the [Fictional data](#fictional-data) table. *Recommendation (revised 4
 November, after the course's "judgement over volume" rule):* build **E2, E4 and
 E5** — a few columns each — before the Week 5 intake; add **E1** only if time
@@ -1982,7 +1996,9 @@ change the rows the shop-data intake accepts, and the intake automation
 of them before it is built: build it into the intake from the start, or leave
 it out, rather than change the intake afterwards. E3 adds a new kind of row.
 
-**D3 — Load the catalogue into the app.** ❓ *Recommendation:* after D2, load
+**D3 — Load the catalogue into the app.** ❌ *Decided 13 December 2026
+(Carlos): not loaded, for scope (the course's "judgement over volume" rule).*
+The original recommendation follows. *Recommendation:* after D2, load
 `data/metric_templates.json` as read-only reference (like the plan templates),
 let an action's primary metric be any metric marked ⁺, and let *where to grow*
 check every driver and efficiency metric whose data exists — so a weak

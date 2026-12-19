@@ -96,3 +96,17 @@ def test_seeded_history_obeys_the_closing_rules(demo):
             guardrail_breached=breached,
         )
         lifecycle.check_close(action, ctx)
+
+
+def test_130_demo_ad_spend_carries_delivery_figures_by_the_catalogue_rule(demo):
+    """E2 in docs/metric-templates.md: clicks = the channel's paid sessions x 1.15."""
+    conn = demo[0]
+    rows = conn.execute(
+        """SELECT a.*, s.sessions FROM ad_spend a JOIN sessions s
+           ON s.client_id = a.client_id AND s.date = a.date AND s.channel = a.channel"""
+    ).fetchall()
+    assert len(rows) == conn.execute("SELECT COUNT(*) FROM ad_spend").fetchone()[0]
+    for r in rows:
+        assert r["clicks"] == round(r["sessions"] * 1.15)
+        assert r["impressions"] >= r["clicks"]
+        assert r["platform_purchases"] is not None and r["platform_revenue_eur"] is not None

@@ -38,6 +38,20 @@ DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "fictional-demo-only")
 
 SEASON = {5: 0.95, 6: 1.0, 7: 0.9, 8: 0.85, 9: 1.0, 10: 1.05}
 
+# E2 — ad delivery (docs/metric-templates.md, to-do item 130). Per paid channel:
+# click-through rate, and purchases the platform claims per store order. Fictional
+# settings like the rest of this file. Clicks = paid sessions x 1.15 (some clicks
+# never land).
+CLICKS_PER_PAID_SESSION = 1.15
+AD_DELIVERY = {
+    "meta": (0.011, 1.35),
+    "google_shopping": (0.009, 1.15),
+    "instagram": (0.008, 1.40),
+    "google_search": (0.050, 1.10),
+    "pinterest": (0.005, 1.50),
+}
+DELIVERY_SEED_OFFSET = 2  # its own random stream, so the orders and spend stay as they were
+
 
 @dataclass(frozen=True)
 class Store:
@@ -288,6 +302,45 @@ def daily_traffic(
         )
     for _ in range(poisson(rng, base * s.conversion * order_factor)):
         w.order(day, extra_discount=extra_discount)
+
+
+def add_ad_delivery(conn, seed: int) -> None:
+    """Fill in impressions, clicks and the platform's claims for every ad-spend row,
+    once all orders exist. Runs on its own random stream (seed), so adding it does
+    not change any order, session or spend figure."""
+    rng = random.Random(seed)
+    aov = {s.id: s.aov for s in STORES}
+    orders = {
+        (r[0], r[1], r[2]): r[3]
+        for r in conn.execute(
+            """SELECT client_id, substr(ordered_at, 1, 10), channel, COUNT(*) FROM orders
+               GROUP BY client_id, substr(ordered_at, 1, 10), channel"""
+        )
+    }
+    rows = conn.execute(
+        """SELECT a.id, a.client_id, a.date, a.channel, COALESCE(s.sessions, 0) AS sessions
+           FROM ad_spend a LEFT JOIN sessions s
+             ON s.client_id = a.client_id AND s.date = a.date AND s.channel = a.channel
+           ORDER BY a.id"""
+    ).fetchall()
+    for r in rows:
+        ctr, over_count = AD_DELIVERY[r["channel"]]
+        clicks = round(r["sessions"] * CLICKS_PER_PAID_SESSION)
+        # A store has only a few orders a day per channel, so plain rounding would
+        # drift from the over-count; rounding up by chance keeps the month on it.
+        claimed = orders.get((r["client_id"], r["date"], r["channel"]), 0) * over_count
+        purchases = int(claimed) + (rng.random() < claimed - int(claimed))
+        conn.execute(
+            """UPDATE ad_spend SET impressions = ?, clicks = ?, platform_purchases = ?,
+                   platform_revenue_eur = ? WHERE id = ?""",
+            (
+                round(clicks / ctr),
+                clicks,
+                purchases,
+                round(purchases * aov[r["client_id"]] * rng.uniform(0.9, 1.1), 2),
+                r["id"],
+            ),
+        )
 
 
 # --- people, clients, catalogue -------------------------------------------------
@@ -829,6 +882,8 @@ def generate(conn: sqlite3.Connection) -> None:
             conn.execute(
                 intake, (s.id, external_id, "accepted", None, f"{next_day.isoformat()}T06:00:00Z")
             )
+
+    add_ad_delivery(conn, SEED + DELIVERY_SEED_OFFSET)
 
 
 def main() -> None:

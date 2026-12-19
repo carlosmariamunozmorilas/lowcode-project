@@ -77,6 +77,22 @@ which starts automation 3.
 
 Systems: Make, Google Sheets (feed and run log), Gmail, the app's signed API.
 
+**Ad delivery (14 December, to-do item 130).** Each ad-spend row in the export now also carries
+`impressions`, `clicks`, `platform_purchases` and `platform_revenue_eur` (extension E2). Step 6
+copies the row unchanged, so the scenario itself did not change; the feed Sheet has to be exported
+again for the new figures to reach the app.
+
+Run with the new fields on 14 December 2026, against a copy of the local database upgraded to
+version 5 (the real `marketingops_v2.db` was not touched), through a temporary tunnel; the Make
+webhook addresses were left out so the app announced nothing to A3. The feed Sheet's `ad_spend_json`
+column was rewritten from a fresh export and read back: all 276 rows match the export. Make
+execution `31e68a7f8207440fb2fae3c8e2097f5f`, success, 21 operations. The copy already held data to
+12 December, so A2 sent one day per store: `L-2026-12-13` (37 rows), `B-2026-12-13` (26) and
+`R-2026-12-13` (6), all `201 accepted`, parsed rows and revenue equal to the control totals. The five
+ad-spend rows of 13 December carry all four figures, equal to the feed Sheet. On the client page the
+December table shows dashes, as designed: a figure appears only when every day of the month has it,
+and 1–12 December were loaded before the new fields existed.
+
 ## 4 · Three failure answers
 
 **What if it fires twice?** The app keeps one accepted batch per `external_id`; a second copy of an

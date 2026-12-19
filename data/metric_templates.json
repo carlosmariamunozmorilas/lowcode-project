@@ -1,6 +1,6 @@
 {
   "source": "Unified ROI System — variables, KPIs, levers and objects (A4 summary, 3 pages, Carlos M. Muñoz Morillas, 4 November 2026; docs/sources/Unified_ROI_Variables_A4_EN.pdf), selected for ecommerce in docs/metric-templates.md",
-  "status": "proposal, 4 November 2026 — not loaded by the app; D1 decided (yes), D2 and D3 open — see docs/metric-templates.md",
+  "status": "proposal, 4 November 2026 — not loaded by the app; D1 decided (yes), D2 decided 13 Dec 2026 (E2 only, built 14 Dec), D3 decided 13 Dec 2026 (no) — see docs/metric-templates.md",
   "generated_by": "scripts/build_metric_templates.py — edit the script, not this file",
   "classes": {
     "outcome": "The verdict — the only class that decides anything",
@@ -1133,7 +1133,7 @@
       "source": [
         "ad_spend.clicks (E2)"
       ],
-      "status": "needs_data",
+      "status": "built",
       "extension": "E2",
       "decision": null,
       "primary": "no",
@@ -1160,7 +1160,7 @@
       "source": [
         "ad_spend.impressions (E2)"
       ],
-      "status": "needs_data",
+      "status": "built",
       "extension": "E2",
       "decision": null,
       "primary": "no",
@@ -1187,7 +1187,7 @@
         "ad_spend.clicks",
         "ad_spend.impressions (E2)"
       ],
-      "status": "needs_data",
+      "status": "built",
       "extension": "E2",
       "decision": null,
       "primary": "no",
@@ -1320,7 +1320,7 @@
         "ad_spend.platform_purchases (E2)",
         "orders.channel"
       ],
-      "status": "needs_data",
+      "status": "built",
       "extension": "E2",
       "decision": null,
       "primary": "no",

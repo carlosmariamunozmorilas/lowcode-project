@@ -209,11 +209,11 @@ def test_004_upgrades_an_older_database_once(tmp_path, password_hash, monkeypatc
     monkeypatch.setattr(db, "SCHEMA_FILES", db.SCHEMA_FILES[:1])  # 002 only
     build(old, password_hash)
     monkeypatch.undo()
-    assert db.upgrade(old) == [
+    assert db.upgrade(old)[:2] == [
         "003_assignments_primary_key.sql",
         "004_rules_as_triggers.sql",
     ]
-    assert old.execute("PRAGMA user_version").fetchone()[0] == 4
+    assert old.execute("PRAGMA user_version").fetchone()[0] >= 4
     with pytest.raises(sqlite3.IntegrityError, match="roi_target"):
         old.execute("UPDATE clients SET roi_target = -1")
     assert db.upgrade(old) == []

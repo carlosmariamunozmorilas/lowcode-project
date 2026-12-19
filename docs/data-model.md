@@ -385,8 +385,19 @@ Table rules: `UNIQUE (client_id, date, channel)`
 | date | TEXT | yes |  |
 | channel | TEXT | yes |  |
 | spend_eur | REAL | yes | `CHECK (spend_eur >= 0)` |
+| impressions | INTEGER | no | `CHECK (impressions >= 0)` |
+| clicks | INTEGER | no | `CHECK (clicks >= 0)` |
+| platform_purchases | INTEGER | no | `CHECK (platform_purchases >= 0)` — what the ad platform claims |
+| platform_revenue_eur | REAL | no | `CHECK (platform_revenue_eur >= 0)` — what the ad platform claims |
 
 Table rules: `UNIQUE (client_id, date, channel)`
+
+The last four columns come from `schema/005_ad_delivery.sql` (to-do item 130,
+extension E2 of `docs/metric-templates.md`, built 14 December 2026). They may be
+missing: rows loaded before 005 have none, and a missing figure leaves CPC, CPM,
+CTR or the platform over-count empty on the client page, never computed as zero.
+The platform's claimed purchases and revenue are only compared with the store's
+own orders; they are never counted as a result.
 
 ### automation_events
 
@@ -475,8 +486,9 @@ Run on a freshly generated demo database with `--src .`; the full output is in
     (item 39).*
 - ⚠ No `schema_migrations` table: the schema is applied with
   `flask --app app init-db`, not the kit's `migrate.py` (decision 12A). Since
-  003, `PRAGMA user_version` records the last file applied, and
-  `flask --app app upgrade-db` brings an older database up to date.
+  003, `PRAGMA user_version` records the last file applied (5 after
+  `005_ad_delivery.sql`), and `flask --app app upgrade-db` brings an older
+  database up to date.
 
 **Restart test (14 November):** a client ("Restart Test Store") added through
 the app on a scratch copy of the demo database was still there after the app
