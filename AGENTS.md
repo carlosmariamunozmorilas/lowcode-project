@@ -71,4 +71,10 @@ changed to match how this repository already works; each change is marked
 
 - Change only what I asked for. Do not rewrite files I did not mention.
 - Explain what you did in plain English. I am not a professional developer.
+- **An item is not done until it is completely done** (rule added 19 December). Before marking a to-do item "Done", check:
+  1. every requirement in the item's own text, one by one, against the real file, page or record, not from memory;
+  2. every place that mentions it (documents, README files, to-do notes, captions, links, numbers): they all agree, and no "pending", "still to do" or outdated note about it is left;
+  3. small details: wording, dates, names, numbering, broken links, layout.
+
+  If anything is left, finish it or keep the item "In progress" and say exactly what is missing. Work that belongs to another item must be written in that item before this one is closed. If finishing needs my approval or my own writing, ask me; never close the item around it.
 - **At the end of every reply, list any decision you made that I did not specify** (names, types, limits, delete behaviour, libraries, anything). Use the heading "Decisions I made that you did not specify". If there were none, say so.
