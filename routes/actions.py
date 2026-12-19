@@ -197,7 +197,8 @@ def new(client_id):
             }
             with transaction(conn):
                 cur = conn.execute(
-                    f"INSERT INTO actions ({', '.join(columns)}) "
+                    # Item 37: column names only from read_form()'s fixed lists; values via ?.
+                    f"INSERT INTO actions ({', '.join(columns)}) "  # noqa: S608  # nosec B608
                     f"VALUES ({', '.join('?' for _ in columns)})",
                     tuple(columns.values()),
                 )
@@ -345,7 +346,8 @@ def edit(action_id):
                 sets = ", ".join(f"{k} = ?" for k in changed)
                 with transaction(conn):
                     conn.execute(
-                        f"UPDATE actions SET {sets} WHERE id = ?",
+                        # Item 37: column names only from read_form()'s fixed lists; values via ?.
+                        f"UPDATE actions SET {sets} WHERE id = ?",  # noqa: S608  # nosec B608
                         (*(values[k] for k in changed), action_id),
                     )
         except (FormError, lifecycle.TransitionError, sqlite3.IntegrityError) as error:
@@ -394,7 +396,8 @@ def move(
         # The WHERE on status makes a stale form fail instead of reviving a
         # cancelled action (the Week 3 bug).
         cur = conn.execute(
-            f"UPDATE actions SET {sets} WHERE id = ? AND status = ?",
+            # Item 37: column names are keys set in this module; values via ?.
+            f"UPDATE actions SET {sets} WHERE id = ? AND status = ?",  # noqa: S608  # nosec B608
             (*columns.values(), action_row["id"], action_row["status"]),
         )
         if cur.rowcount != 1:

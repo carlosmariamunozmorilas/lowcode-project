@@ -351,7 +351,9 @@ def insert_action(conn, **fields) -> int:
     cols = ", ".join(fields)
     marks = ", ".join("?" for _ in fields)
     return conn.execute(
-        f"INSERT INTO actions ({cols}) VALUES ({marks})", tuple(fields.values())
+        # Item 37: column names are this function's keyword args; values via ?.
+        f"INSERT INTO actions ({cols}) VALUES ({marks})",  # noqa: S608  # nosec B608
+        tuple(fields.values()),
     ).lastrowid
 
 
@@ -843,7 +845,8 @@ def main() -> None:
     with db.transaction(conn):
         generate(conn)
     counts = {
-        t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+        # Item 37: table names from the fixed tuple below; no input.
+        t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]  # noqa: S608  # nosec B608
         for t in ("orders", "refunds", "assignments", "actions", "component_months")
     }
     conn.close()

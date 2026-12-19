@@ -1719,6 +1719,7 @@ for name, _, margin in STORES:
     )
 
 n = len(METRICS)
+# Item 37: not SQL; TEXT is the Markdown page this script writes (it says SELECT).
 TEXT = f"""# Metric templates — what the app evaluates, and the fictional data behind it
 
 **Status:** proposal, 4 November 2026 — branch `docs/metric-templates`. Nothing
@@ -1987,7 +1988,7 @@ let an action's primary metric be any metric marked ⁺, and let *where to grow*
 check every driver and efficiency metric whose data exists — so a weak
 add-to-cart rate points at plans such as 04, 05 and 23. This is the "suggest levers to
 grow" behaviour already asked for, with more metrics to read.
-"""
+"""  # noqa: S608  # nosec B608
 
 # --- write, or check --------------------------------------------------------------
 OUTPUTS = {REPO / "data/metric_templates.json": JSON_TEXT, REPO / "docs/metric-templates.md": TEXT}

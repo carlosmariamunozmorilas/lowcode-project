@@ -682,13 +682,14 @@ def quality_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> dic
 def report_quality(conn: sqlite3.Connection, client_id: int | None = None) -> dict:
     """Correction rate, rejection rate and cost per draft, from stored reports."""
     where, params = ("WHERE client_id = ?", (client_id,)) if client_id else ("", ())
+    # Item 37: {where} is one of two fixed strings above; the client id goes via ?.
     row = conn.execute(
         f"""SELECT COUNT(*) AS drafts,
                    SUM(status <> 'draft') AS reviewed,
                    SUM(status = 'sent' AND was_corrected = 1) AS corrected,
                    SUM(status = 'rejected') AS rejected,
                    COALESCE(SUM(generation_cost_eur), 0) AS cost
-            FROM client_reports {where}""",
+            FROM client_reports {where}""",  # noqa: S608  # nosec B608
         params,
     ).fetchone()
     reviewed = row["reviewed"] or 0

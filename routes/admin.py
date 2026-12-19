@@ -44,7 +44,8 @@ def clients():
                 values[k] = float(request.form.get(k, ""))
             with transaction(conn):
                 conn.execute(
-                    f"INSERT INTO clients ({', '.join(values)}) "
+                    # Item 37: column names only from CLIENT_TEXT/CLIENT_NUMBERS; values via ?.
+                    f"INSERT INTO clients ({', '.join(values)}) "  # noqa: S608  # nosec B608
                     f"VALUES ({', '.join('?' for _ in values)})",
                     tuple(values.values()),
                 )
