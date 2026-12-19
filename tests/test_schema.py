@@ -99,3 +99,51 @@ def test_72_plan_templates_loaded_with_valid_tags(conn):
     assert conn.execute("SELECT COUNT(*) FROM plan_templates WHERE featured = 1").fetchone()[0] == 6
     featured = {r[0] for r in conn.execute("SELECT id FROM plan_templates WHERE featured = 1")}
     assert featured == {3, 20, 30, 43, 50, 65}
+
+
+def _primary_key(conn, table):
+    rows = conn.execute(
+        "SELECT name FROM pragma_table_info(?) WHERE pk > 0 ORDER BY pk", (table,)
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
+def _assign(conn, action_id, customer_ref):
+    conn.execute(
+        """INSERT INTO assignments (action_id, customer_ref, "group", assigned_at)
+           VALUES (?, ?, 'test', '2026-11-01T00:00:00Z')""",
+        (action_id, customer_ref),
+    )
+
+
+def test_34_assignments_has_a_declared_primary_key(conn):
+    assert _primary_key(conn, "assignments") == ["action_id", "customer_ref"]
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+    action_id = add_action(conn)
+    _assign(conn, action_id, "C-1")
+    with pytest.raises(sqlite3.IntegrityError):
+        _assign(conn, action_id, "C-1")
+
+
+def test_34_migration_003_keeps_the_rows_of_an_older_database(tmp_path, password_hash, monkeypatch):
+    from conftest import build
+
+    import db
+
+    old = db.connect(str(tmp_path / "old.db"), must_exist=False)
+    monkeypatch.setattr(db, "SCHEMA_FILES", db.SCHEMA_FILES[:1])  # 002 only, as before item 34
+    build(old, password_hash)
+    monkeypatch.undo()
+    action_id = add_action(old)
+    _assign(old, action_id, "C-1")
+    _assign(old, action_id, "C-2")
+    old.commit()
+    assert _primary_key(old, "assignments") == []
+
+    assert db.upgrade(old) == ["003_assignments_primary_key.sql"]
+    assert _primary_key(old, "assignments") == ["action_id", "customer_ref"]
+    rows = old.execute("SELECT customer_ref FROM assignments ORDER BY customer_ref").fetchall()
+    assert [r[0] for r in rows] == ["C-1", "C-2"]
+    assert old.execute("PRAGMA foreign_key_check").fetchall() == []
+    assert db.upgrade(old) == []  # running it again changes nothing
+    old.close()

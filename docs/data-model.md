@@ -274,7 +274,7 @@ Table rules: `CHECK (reviewer_id IS NULL OR (reviewer_id <> requester_id AND (ow
 | group | TEXT | yes | `CHECK ("group" IN ('test', 'control'))` |
 | assigned_at | TEXT | yes |  |
 
-Table rules: `UNIQUE (action_id, customer_ref)`
+Table rules: `PRIMARY KEY (action_id, customer_ref)` (from `schema/003_assignments_primary_key.sql`, item 34; in 002 it was `UNIQUE (action_id, customer_ref)`)
 
 ### components
 
@@ -450,12 +450,15 @@ Run on a freshly generated demo database with `--src .`; the full output is in
   `CLIENT_TEXT`, a test's table list); the values always go in through `?`
   placeholders. ✍️ *Carlos to decide and explain: keep them, with that reason,
   or rewrite them as fixed SQL so the tool reports none.*
-- ⚠ `assignments` has **no primary key**; its rows are kept unique by
-  `UNIQUE (action_id, customer_ref)` instead.
+- ✅ `assignments` had **no primary key** in 002 (its rows were kept unique by
+  `UNIQUE (action_id, customer_ref)`). Fixed 14 December (item 34) by
+  `schema/003_assignments_primary_key.sql`: `PRIMARY KEY (action_id, customer_ref)`.
 - ⚠ 14 tables get "no UNIQUE / no CHECK / no NOT NULL" warnings; most are link,
   log or measurement tables. ✍️ *Each warning is a question to answer here.*
 - ⚠ No `schema_migrations` table: the schema is applied with
-  `flask --app app init-db`, not the kit's `migrate.py` (decision 12A).
+  `flask --app app init-db`, not the kit's `migrate.py` (decision 12A). Since
+  003, `PRAGMA user_version` records the last file applied, and
+  `flask --app app upgrade-db` brings an older database up to date.
 
 **Restart test (14 November):** a client ("Restart Test Store") added through
 the app on a scratch copy of the demo database was still there after the app
