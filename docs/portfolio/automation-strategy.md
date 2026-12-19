@@ -121,7 +121,7 @@ flowchart LR
 | **A3** | Below-target / window-ended alert | App event `data.loaded` | app, Gmail | CA2: **event-triggered** | Built, **tested since 13 Dec**, active. Error route on the alert email since 19 Dec |
 | **A4** | Approval routing: ask the reviewer, tell the requester | App events `action.review_requested`, `action.approved`, `action.rejected` | app, Gmail | CA2: **human approval** | Built, **tested since 13 Dec**, active. Error routes on both emails since 19 Dec |
 | **A4c** | Approval reminders | Schedule weekdays 09:00 | app, Gmail | part of A4 | Built, **tested since 13 Dec**, inactive. Error route on the reminder since 19 Dec |
-| **A5** | Monthly AI client report draft | Schedule day 1, 07:00 | app, AI, Make data store, Gmail | CA1: second AI step | Built, **tested since 13 Dec**, inactive |
+| **A5** | Monthly AI client report draft | Schedule day 1, 07:00 | app, AI, Make data store, Gmail | CA1: second AI step | Built, **tested since 13 Dec**, inactive. Check that the figures arrived whole, and warnings for a failed save or email, since 19 Dec |
 
 ### One paragraph each
 
@@ -129,7 +129,7 @@ flowchart LR
 - **A2 · Shop-data intake.** The app says which day each store needs next; Make loads the missing days in order (at most 31 per run) from the feed Sheet and sends each one unchanged, with the export's own control totals. The app accepts or rejects the batch whole; a refusal is logged and emailed with the app's reason.
 - **A3 · Below-target alert.** On `data.loaded`, Make asks the app which flags exist (system or component below the ROI target, or a test that finished measuring with no result), records each one (`external_id` = one per item per month) and emails the client's consultants only for new ones.
 - **A4 · Approval routing.** On an action event, Make reads the action's true state and asks the named reviewer, or tells the requester the outcome. The decision is made **in the app**; the email has no approve button. **A4c** reminds reviewers of actions waiting two business days or more.
-- **A5 · AI client report.** For each client, if last month is not drafted yet, Make reads the month's aggregates (no rows, no emails); if the month is not complete (every day loaded and the month over), it logs `SKIPPED` and calls no AI (decision 135, 13 Dec); otherwise the AI drafts the report under fixed rules (prompt `prompts/a5-report-v1.txt`), and the draft is saved in the app as `draft`, under an id that includes the run, so a rejected month can be drafted again (item 139, 13 Dec). A consultant approves, corrects or rejects it; nothing reaches the client automatically.
+- **A5 · AI client report.** For each client, if last month is not drafted yet, Make reads the month's aggregates (no rows, no emails); if the month is not complete (every day loaded and the month over), it logs `SKIPPED` and calls no AI (decision 135, 13 Dec); otherwise the AI drafts the report under fixed rules (prompt `prompts/a5-report-v1.txt`), and the draft is saved in the app as `draft`, under an id that includes the run, so the app accepts a new draft for a rejected month (item 139, 13 Dec); A5 makes it only after the month's record is deleted in the Make data store. A consultant approves, corrects or rejects it; nothing reaches the client automatically.
 
 ### Optional, not built
 

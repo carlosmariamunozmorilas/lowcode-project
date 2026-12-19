@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1655" width="1500" height="1655" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
+<!-- Figure 4 of the CA1 document: A5 as configured in Make on 19 December 2026. Edit this file to change it. -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
+<rect width="1500" height="1655" fill="#fff"/>
+<text font-size="28" x="750" y="46">P4 · Monthly report drafts | A5</text>
+<text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<rect x="120" y="110" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="148">Day 1 of each month, 07:00: ask the</text>
+<text font-size="23" x="400" y="178">app for its active stores</text>
+<path d="M680 155H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="145" text-anchor="start">app error</text>
+<rect x="900" y="110" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="148">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180" y="178">→ rollback, run marked as failed</text>
+<path d="M400 200V246" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="230" text-anchor="start">one store at a time</text>
+<path d="M400 250L600 295L400 340L200 295Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/><text font-size="23" x="400" y="303">Drafted already?</text>
+<path d="M600 295H896" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="618" y="285" text-anchor="start">yes (Make data store)</text>
+<rect x="900" y="250" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="1180" y="288">Skip the store</text>
+<text font-size="23" x="1180" y="318">No AI call, no log row</text>
+<path d="M400 340V386" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="370" text-anchor="start">no</text>
+<rect x="120" y="390" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="428">Read last month&#x27;s figures</text>
+<text font-size="23" x="400" y="458">totals only, from the app (signed)</text>
+<path d="M680 435H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="425" text-anchor="start">app error</text>
+<rect x="900" y="390" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="428">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180" y="458">→ next store</text>
+<path d="M400 480V526" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="120" y="530" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="568">Check that the figures</text>
+<text font-size="23" x="400" y="598">arrived whole</text>
+<path d="M680 575H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="565" text-anchor="start">cut or not data</text>
+<rect x="900" y="530" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="568">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180" y="598">→ no AI call, next store</text>
+<path d="M400 620V666" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M400 670L600 715L400 760L200 715Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/><text font-size="23" x="400" y="723">Month complete?</text>
+<path d="M600 715H896" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="618" y="705" text-anchor="start">no</text>
+<rect x="900" y="670" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="1180" y="708">Log SKIPPED with the days loaded</text>
+<text font-size="23" x="1180" y="738">No AI call</text>
+<path d="M400 760V806" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="790" text-anchor="start">yes</text>
+<rect x="120" y="810" width="560" height="90" rx="26" fill="#efe8fa" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="848">AI drafts the report</text>
+<text font-size="23" x="400" y="878">fixed rules, supplied figures only</text>
+<path d="M680 855H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="845" text-anchor="start">AI error</text>
+<rect x="900" y="810" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="848">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180" y="878">→ next store</text>
+<path d="M400 900V946" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="120" y="950" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="988">Save the draft for review</text>
+<text font-size="23" x="400" y="1018">in the app (signed)</text>
+<path d="M680 995H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="985" text-anchor="start">no answer</text>
+<rect x="900" y="950" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="988">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180" y="1018">→ next store</text>
+<path d="M400 1040V1086" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M400 1090L600 1135L400 1180L200 1135Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/><text font-size="23" x="400" y="1143">App&#x27;s answer?</text>
+<path d="M600 1135H896" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="618" y="1125" text-anchor="start">already there</text>
+<rect x="900" y="1090" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="1180" y="1128">Mark the month, log ALREADY THERE</text>
+<text font-size="23" x="1180" y="1158">No email</text>
+<path d="M400 1180V1226" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="1210" text-anchor="start">saved</text>
+<path d="M520 1153V1195H800V1275H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="540" y="1188" text-anchor="start">any other answer</text>
+<rect x="120" y="1230" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="1268">Mark the month, email the team,</text>
+<text font-size="23" x="400" y="1298">then log DRAFT SAVED</text>
+<rect x="900" y="1230" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="1268">Log REFUSED + fallback Gmail</text>
+<text font-size="23" x="1180" y="1298">to the team, with the app&#x27;s reason</text>
+<path d="M680 1305H760V1415H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="775" y="1405" text-anchor="start">email error</text>
+<path d="M400 1320V1366" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="120" y="1370" width="560" height="90" rx="26" fill="#e6f4e6" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="1408">PERSON: corrects or rejects the draft;</text>
+<text font-size="23" x="400" y="1438">only a lead approves it for sending</text>
+<rect x="900" y="1370" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="1408">Log + fallback Gmail: the draft is</text>
+<text font-size="23" x="1180" y="1438">saved and waiting; go on</text>
+<path d="M60 1495H1420L1440 1515V1625H60Z" fill="#fff" stroke="#a3adb5" stroke-width="2"/>
+<text font-size="21" x="750" y="1535">Red dashed = error or refusal path. Purple = the AI step. Nothing is sent to the store&#x27;s owner by Make.</text>
+<text font-size="21" x="750" y="1566">Fallback Gmail = a second mailbox, used for every warning to the team.</text>
+<text font-size="21" x="750" y="1597">Known limit: a rejected month is drafted again only after its mark is removed by hand.</text>
+</svg>
