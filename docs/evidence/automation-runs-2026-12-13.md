@@ -59,8 +59,76 @@ writing anything, so no batch id was used up and the next run can load them.
   without a hypothesis". The fields were filled with values marked
   `TEST 13 Dec (Make A4 run, placeholder values)` so that A4 could be run.
 
+## Second session, 01:15–01:30 UTC: decisions 135, 136, 137 and item 22
+
+Changes made first: the app (decision 135, branch `fix/automation-decisions-135-137`) and three
+Make scenarios. The app ran from that branch on port 5000 behind a new temporary tunnel, and
+`scaling_app_url` was set to it by hand.
+
+- **App (135):** `/api/metrics` now also returns `days_in_month`, `days_loaded` and
+  `month_complete` (the month is over and every day has shop data). The app refuses a
+  `report_draft` for an incomplete month with `422 month not complete: N of M days loaded`.
+  Three new tests, written first and seen failing; 164 tests pass.
+- **A5 (135):** a router after step 5. Month complete → the AI step and the rest, as before.
+  Not complete → a `SKIPPED` row with the day count, no AI call.
+- **A2 (136):** one summary email per run instead of one per refused batch (see
+  `automation-02.md` §5).
+- **A3 (137):** a third route, `200` → `KNOWN` row, no email.
+- **The three November drafts** were rejected through the app's own review route (reviewer: Marta
+  Gil, a lead on all three stores), with the reason "drafted before the rest of November's shop
+  data was loaded". A5's memory (data store 210442, keys `1/2/3-2026-11`) was cleared.
+
+| Scenario | Make execution | What happened | Result |
+|---|---|---|---|
+| A5 on a **test copy** of the database with 30 November removed | `a0b144d7c369450e8e35d413c3f7ef19` | Three `SKIPPED` rows: "Luna Home 2026-11: month not complete (29 of 30 days loaded), no AI call", and the same for Brote Cosmetics and Roble Muebles. No draft in the copy. | Passed |
+| A5 on the real database (November complete) | `8947119658fa45e88617f5661d372ff9` | Three AI drafts made, but the app answered `200 duplicate` to each: **no new draft was saved**. A5 still logged `DRAFT SAVED`, marked the months done in its memory and sent "draft waiting" emails. | **Failed: a bug, see below** |
+| A2, two refusals | `a3ce5a2d5da64403b7b478503b7b744f` | 29 accepted, 2 refused (`L-` and `B-2026-12-12`, control totals raised by one on purpose); two `REFUSED` rows, **one** summary email | Passed |
+| A3, from A2's batches | e.g. `80fbe612f3c34fb3bd64dfc2dc4a125c` | 11 `KNOWN` rows for Roble Muebles's flag, no email | Passed |
+| A2, totals put back | `e4f31a0c5f1346638915c550cb8d6438` | `L-` and `B-2026-12-12` accepted | Passed |
+| A1, five test emails (item 22) | five runs, listed in `automation-01.md` §7 | `inquiry`, `job_seeker`, `supplier`, `spam`, and `other` for the prompt-injection email | Passed |
+
+**The A5 bug.** A5 always sends a draft with the id `report:{client}:{month}`. The app keeps the
+first accepted event with that id, so after a draft is rejected, a new draft for the same month
+is a "redelivery" (`200`, nothing changed), not a new draft. The app's own message after a
+rejection ("a new draft can be stored for this month") is therefore not true for drafts coming
+from A5. And A5 treats `200` as "saved". This was already there before tonight's changes; the
+test above is the first time a month was drafted again after a rejection. After the run, A5's
+memory keys for November were cleared again, so it does not wrongly think November is done.
+**Not fixed yet: a decision for Carlos.** *Fixed at 01:41, see "Third session".*
+
+## Third session, 01:40–01:52 UTC: item 139 and the AI step test
+
+**Item 139, fixed in A5.** Each run now sends its draft as
+`report:{client}:{month}:{run id}`, so a run after a rejection is a new draft,
+while the same id sent twice in one run is still a redelivery. The answers are
+logged apart: `201` = `DRAFT SAVED` (email to the team); `200` (redelivery) and
+`409` (a draft already waiting or sent) = `ALREADY THERE`, no email; anything
+else = `REFUSED`. The app needed no change; a new test proves its side
+(`test_a_rejected_month_can_be_drafted_again_under_a_new_id`, 165 tests pass).
+
+**A second bug found on the way: A5's "already drafted?" check never worked.**
+Step 3's data-store module returns `exist`, but step 4's filter read
+`{{3.exists}}`, which is always empty, so every run reached the AI even for a
+month already drafted. Fixed to `{{3.exist}}`.
+
+| Run | Make execution | Result | Verdict |
+|---|---|---|---|
+| A5, November after the rejections | `b77b2d4b90f848348c6b33ca212f948a` | 3 new drafts saved (`201`), report ids 4–6, waiting for review; 3 `DRAFT SAVED` rows, 3 emails | Passed |
+| A5 again, Luna's memory key removed | `d2f8da42dd414c16ab5878efb8466e06` | All three clients reached the AI (the `exists` bug); app answered `409` ×3; 3 `ALREADY THERE` rows, **no email** | Passed for 139; showed the check bug |
+| A5 with the check fixed | `06476e7acaab41b5870722e38f27b66a` | 5 operations, one call to the app, no AI call | Passed |
+
+Cost of the A5 runs: 6 AI calls with the large model, 3 of them only because of
+the check bug. The `ALREADY THERE` text was tidied after the second run (it
+read "sentrejected"); the new wording has not run yet.
+
+**Automation 1's AI step, 20-email test.** Results and limits in
+`docs/portfolio/automation-01.md` §4 ("Testing the prompt on 20 emails").
+Temporary scenario 10335290, deleted after the runs.
+
 ## Caveats and open points
 
+- *Update, 01:22:* the three drafts below were rejected, and the app and A5 now both check that a
+  month is complete before a draft (see "Second session").
 - **A5 drafted November reports from one day of data.** Only 1 November had
   been loaded, yet the drafts say "in November 2026" (for example "Luna Home
   recorded net revenue of 2812.41 and 48 orders"). Neither the app nor A5

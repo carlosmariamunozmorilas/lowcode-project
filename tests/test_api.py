@@ -196,6 +196,11 @@ def test_36_report_automation_scope(client, app_conn):
         "prompt_version": "v1",
         "generation_cost_eur": 0.02,
     }
+    app_conn.executemany(  # a draft needs the whole month loaded (decision 135)
+        "INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, ?, 'direct', 1)",
+        [(LUNA, f"2026-10-{d:02d}") for d in range(1, 32)],
+    )
+    app_conn.commit()
     assert signed(client, "/api/events", draft, automation="report_draft").status_code == 201
     assert app_conn.execute("SELECT reviewed_by FROM client_reports").fetchone()[0] is None
     assert signed(client, "/api/events", batch(), automation="report_draft").status_code == 403

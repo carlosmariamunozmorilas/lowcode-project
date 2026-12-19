@@ -108,8 +108,11 @@ encrypt (decision of 16–17 November; the reasoning is in `automation-strategy.
 - If the Sheet has no row for a day, step 6 builds an incomplete body and the app refuses it with
   "body is not JSON" (400), not "row missing", so the team email does not say what is actually
   wrong.
-- **One email per refused batch, with no cap.** On 13 December a wrong filter made every batch fail
-  and the run sent 93 emails to the team inbox, one per batch.
+- ~~**One email per refused batch, with no cap.**~~ On 13 December a wrong filter made every batch
+  fail and the run sent 93 emails to the team inbox, one per batch. **Changed the same day
+  (decision 136):** each refusal still gets its own run-log row, but the email is now one summary
+  per run. A text aggregator (step 12) collects the refused batch ids and reasons, and step 11
+  sends one email only if there is at least one. Tested with two refusals in one run (§6).
 - Confirmed on 13 December: Make's `sha256(…; "hex"; key)` produces the same signature as the app
   (no 401), and after the fix the Sheet search finds each day. Still unchecked: whether the key
   shows in Make's execution log.
@@ -171,6 +174,23 @@ execution_id`), shortened: 93 identical rows are shown once.
 | 2026-12-13 00:26 | 7 · send the batch | accepted | `R-2026-11-01: 201` | `d4805977…` |
 | 2026-12-13 00:49–00:51 | 7 · send the batch | accepted | `L-2026-11-02: 201` … `R-2026-12-01: 201` (×92) | `33ea7af3…` |
 | 2026-12-13 00:51 | 7 · send the batch | REFUSED | `R-2026-12-02: 422 11 order rows against a control total of 12` | `33ea7af3…` |
+
+**13 December 2026, third run, two refusals, one summary email (decision 136): passed.**
+Execution `a3ce5a2d5da64403b7b478503b7b744f` (34 seconds, 162 operations), after the change
+described in §5. The stores were 10–11 days behind (3 or 2 December to 12 December). Two control
+totals were raised by one by hand before the run, on the last day each store would load:
+`L-2026-12-12` (40 → 41) and `B-2026-12-12` (20 → 21).
+
+| What | Result |
+|---|---|
+| Batches accepted | 29, all `201` (L and B 3–11 Dec, R 2–12 Dec) |
+| Batches refused | `L-2026-12-12: 422 40 order rows against a control total of 41`; `B-2026-12-12: 422 20 order rows against a control total of 21` |
+| Run-log rows for the refusals | two `REFUSED` rows, one per batch |
+| Team email | **one**, at the end of the run: "[Scaling] Shop-data batches refused in this run" (Make's record: step 11 ran once, at 01:26:21) |
+
+The two totals were put back (41 → 40, 21 → 20) and A2 was run once more (execution
+`e4f31a0c5f1346638915c550cb8d6438`): `L-2026-12-12` and `B-2026-12-12` were accepted, `201`. All
+three stores now hold every day from 1 to 12 December.
 
 **Screenshots** (Make, 13 December):
 

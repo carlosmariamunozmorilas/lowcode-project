@@ -199,6 +199,75 @@ def test_metrics_carry_closed_actions_and_alerts_but_no_emails(client, app_conn)
     assert "@" not in json.dumps(body)  # it goes into an AI prompt
 
 
+# --- a report only for a complete month (decision 135, 13 Dec) ---------------------------
+
+
+def load_days(conn, client_id, month, days):
+    """One sessions row per day, the way the intake marks a day as loaded."""
+    conn.executemany(
+        "INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, ?, 'direct', 10)",
+        [(client_id, f"{month}-{d:02d}") for d in days],
+    )
+    conn.commit()
+
+
+def report(month):
+    return {
+        "event_type": "report_draft",
+        "external_id": f"report:{LUNA}:{month}",
+        "client_id": LUNA,
+        "month": month,
+        "draft_text": "A draft.",
+    }
+
+
+def test_metrics_say_how_much_of_the_month_is_loaded(client, app_conn):
+    load_days(app_conn, LUNA, "2026-10", range(1, 11))
+    body = read(client, f"/api/metrics?client_id={LUNA}&month=2026-10", "report_draft").get_json()
+    assert (body["days_in_month"], body["days_loaded"], body["month_complete"]) == (31, 10, False)
+    load_days(app_conn, LUNA, "2026-10", range(11, 32))
+    body = read(client, f"/api/metrics?client_id={LUNA}&month=2026-10", "report_draft").get_json()
+    assert (body["days_loaded"], body["month_complete"]) == (31, True)
+
+
+def test_a_month_that_is_not_over_is_never_complete(client, app_conn):
+    load_days(app_conn, LUNA, "2026-11", [1])  # TODAY is 2026-11-02 in the fixture
+    body = read(client, f"/api/metrics?client_id={LUNA}&month=2026-11", "report_draft").get_json()
+    assert body["month_complete"] is False
+
+
+def test_a_draft_for_an_incomplete_month_is_refused_and_not_saved(client, app_conn):
+    load_days(app_conn, LUNA, "2026-10", [1])
+    response = signed(client, "/api/events", report("2026-10"), automation="report_draft")
+    assert response.status_code == 422
+    assert "1 of 31 days" in response.get_json()["reason"]
+    assert app_conn.execute("SELECT COUNT(*) FROM client_reports").fetchone()[0] == 0
+    load_days(app_conn, LUNA, "2026-10", range(2, 32))
+    response = signed(client, "/api/events", report("2026-10"), automation="report_draft")
+    assert response.status_code == 201  # the refusal did not use up the batch id
+
+
+def test_a_rejected_month_can_be_drafted_again_under_a_new_id(client, app_conn):
+    """Item 139: an accepted id is held for good, so automation 5 must send each run's
+    draft under its own id; the same id again is only a redelivery."""
+    load_days(app_conn, LUNA, "2026-10", range(1, 32))
+    first = {**report("2026-10"), "external_id": f"report:{LUNA}:2026-10:run-a"}
+    assert signed(client, "/api/events", first, automation="report_draft").status_code == 201
+    app_conn.execute(
+        "UPDATE client_reports SET status = 'rejected', rejection_reason = 'test', reviewed_by = ?",
+        (LEAD_A,),
+    )
+    app_conn.commit()
+    again = signed(client, "/api/events", first, automation="report_draft")
+    assert again.status_code == 200  # a redelivery: nothing saved
+    second = {**report("2026-10"), "external_id": f"report:{LUNA}:2026-10:run-b"}
+    assert signed(client, "/api/events", second, automation="report_draft").status_code == 201
+    third = {**report("2026-10"), "external_id": f"report:{LUNA}:2026-10:run-c"}
+    assert signed(client, "/api/events", third, automation="report_draft").status_code == 409
+    rows = app_conn.execute("SELECT status FROM client_reports ORDER BY id").fetchall()
+    assert [r[0] for r in rows] == ["rejected", "draft"]
+
+
 # --- the outbox -------------------------------------------------------------------------
 
 

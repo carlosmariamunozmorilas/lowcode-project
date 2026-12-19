@@ -358,6 +358,12 @@ def _report_draft(conn, source, client_id, external_id, event):
         draft = text(event.get("draft_text"), "draft_text", MAX_DRAFT_CHARS)
         if not isinstance(month, str) or len(month) != 7 or month[4] != "-":
             raise ValueError("month must look like 2026-10")
+        coverage = measure.month_coverage(conn, client_id, month, today())
+        if not coverage["month_complete"]:
+            raise ValueError(
+                f"month not complete: {coverage['days_loaded']} of "
+                f"{coverage['days_in_month']} days loaded"
+            )
         cost = event.get("generation_cost_eur")
         cost = None if cost is None else finite(cost, "generation_cost_eur")
         with transaction(conn):
@@ -414,6 +420,7 @@ def metrics():
                 "roi_target": client["roi_target"],
             },
             "month": month,
+            **measure.month_coverage(conn, client_id, month, today()),
             "growth_pnl": {
                 k: {"value": v.value, "incomplete": v.incomplete}
                 for k, v in pnl.items()
