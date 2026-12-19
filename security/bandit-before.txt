@@ -1,0 +1,654 @@
+Run started:2026-12-09 21:03:38.993881+00:00
+
+Test results:
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: .\experiments\week02\tool-b\run-1\app.py:22:17
+21	    # Runs on port 5000 with debug disabled, as requested
+22	    app.run(host='0.0.0.0', port=5000, debug=False)
+
+--------------------------------------------------
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: .\experiments\week02\tool-b\run-2\app.py:21:17
+20	if __name__ == '__main__':
+21	    app.run(host='0.0.0.0', port=5000, debug=False)
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\measure.py:587:12
+586	    row = conn.execute(
+587	        f"""SELECT COUNT(*) AS drafts,
+588	                   SUM(status <> 'draft') AS reviewed,
+589	                   SUM(status = 'sent' AND was_corrected = 1) AS corrected,
+590	                   SUM(status = 'rejected') AS rejected,
+591	                   COALESCE(SUM(generation_cost_eur), 0) AS cost
+592	            FROM client_reports {where}""",
+593	        params,
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: .\outbox.py:22:9
+21	        headers={"Content-Type": "application/json", "X-Signature": signature})
+22	    with urllib.request.urlopen(request, timeout=5) as response:
+23	        return 200 <= response.status < 300
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\routes\actions.py:149:22
+148	                cur = conn.execute(
+149	                    f"INSERT INTO actions ({', '.join(columns)}) "
+150	                    f"VALUES ({', '.join('?' for _ in columns)})", tuple(columns.values()))
+151	                record(conn, cur.lastrowid, None, "submitted")
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\routes\actions.py:250:35
+249	                with transaction(conn):
+250	                    conn.execute(f"UPDATE actions SET {sets} WHERE id = ?",
+251	                                 (*(values[k] for k in changed), action_id))
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\routes\actions.py:277:29
+276	        # cancelled action (the Week 3 bug).
+277	        cur = conn.execute(f"UPDATE actions SET {sets} WHERE id = ? AND status = ?",
+278	                           (*columns.values(), action_row["id"], action_row["status"]))
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\routes\admin.py:35:22
+34	                conn.execute(
+35	                    f"INSERT INTO clients ({', '.join(values)}) "
+36	                    f"VALUES ({', '.join('?' for _ in values)})", tuple(values.values()))
+37	        except (ValueError, sqlite3.IntegrityError) as error:
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:524:4
+523	    p["mobile_conversion"] = round(desktop * p["rel"], 4)
+524	    assert p["completion"] < 1
+525	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:540:4
+539	for v in E5.values():
+540	    assert abs(sum(v) - 1) < 1e-9
+541	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:625:0
+624	keys = [m["key"] for m in METRICS]
+625	assert len(keys) == len(set(keys)), "duplicate key"
+626	by_key = {m["key"]: m for m in METRICS}
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:628:4
+627	for m in METRICS:
+628	    assert m["class"] in CLASSES, m["key"]
+629	    assert m["discipline"] in DISCIPLINES, m["key"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:629:4
+628	    assert m["class"] in CLASSES, m["key"]
+629	    assert m["discipline"] in DISCIPLINES, m["key"]
+630	    assert m["status"] in ("built", "data_ready", "needs_data"), m["key"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:630:4
+629	    assert m["discipline"] in DISCIPLINES, m["key"]
+630	    assert m["status"] in ("built", "data_ready", "needs_data"), m["key"]
+631	    assert (m["status"] == "needs_data") == (m["extension"] is not None), m["key"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:631:4
+630	    assert m["status"] in ("built", "data_ready", "needs_data"), m["key"]
+631	    assert (m["status"] == "needs_data") == (m["extension"] is not None), m["key"]
+632	    assert m["primary"] in ("yes", "proposed", "no"), m["key"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:632:4
+631	    assert (m["status"] == "needs_data") == (m["extension"] is not None), m["key"]
+632	    assert m["primary"] in ("yes", "proposed", "no"), m["key"]
+633	    assert m["better"] in ("higher", "lower", "neither"), m["key"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:633:4
+632	    assert m["primary"] in ("yes", "proposed", "no"), m["key"]
+633	    assert m["better"] in ("higher", "lower", "neither"), m["key"]
+634	    if m["primary"] == "proposed":
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:635:8
+634	    if m["primary"] == "proposed":
+635	        assert m["better"] != "neither", m["key"]
+636	    assert all(1 <= p <= 72 for p in m["plans"]), m["key"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:636:4
+635	        assert m["better"] != "neither", m["key"]
+636	    assert all(1 <= p <= 72 for p in m["plans"]), m["key"]
+637	    assert m["pdf"], m["key"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:637:4
+636	    assert all(1 <= p <= 72 for p in m["plans"]), m["key"]
+637	    assert m["pdf"], m["key"]
+638	vocab = {m["key"] for m in METRICS if m["primary"] == "yes"}
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:639:0
+638	vocab = {m["key"] for m in METRICS if m["primary"] == "yes"}
+639	assert vocab == set(lifecycle.METRICS), (vocab ^ set(lifecycle.METRICS))
+640	moves = {v for t in PLANS.values() for v in t["moves"]}
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:641:0
+640	moves = {v for t in PLANS.values() for v in t["moves"]}
+641	assert moves <= set(keys), moves - set(keys)
+642	for sc in SCORECARDS:
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:645:12
+644	        for k in sc[field]:
+645	            assert k in by_key, (sc["discipline"], k)
+646	    for k in sc["primary"]:
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:647:8
+646	    for k in sc["primary"]:
+647	        assert by_key[k]["primary"] in ("yes", "proposed"), k
+648	    assert PLANS[sc["featured_plan"]]["featured"], sc["featured_plan"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:648:4
+647	        assert by_key[k]["primary"] in ("yes", "proposed"), k
+648	    assert PLANS[sc["featured_plan"]]["featured"], sc["featured_plan"]
+649	    assert PLANS[sc["featured_plan"]]["discipline"] == sc["discipline"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:649:4
+648	    assert PLANS[sc["featured_plan"]]["featured"], sc["featured_plan"]
+649	    assert PLANS[sc["featured_plan"]]["discipline"] == sc["discipline"]
+650	for e in EXTENSIONS:
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:652:4
+651	    e["unlocks"] = [m["key"] for m in METRICS if m["extension"] == e["id"]]
+652	    assert e["unlocks"] or e["id"] == "E6", e["id"]
+653	ext_ids = {e["id"] for e in EXTENSIONS}
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:654:0
+653	ext_ids = {e["id"] for e in EXTENSIONS}
+654	assert {m["extension"] for m in METRICS if m["extension"]} <= ext_ids
+655	assert set(CORE) == set(DISCIPLINES), set(CORE) ^ set(DISCIPLINES)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:655:0
+654	assert {m["extension"] for m in METRICS if m["extension"]} <= ext_ids
+655	assert set(CORE) == set(DISCIPLINES), set(CORE) ^ set(DISCIPLINES)
+656	core_keys = [k for ks, _ in CORE.values() for k in ks]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:657:0
+656	core_keys = [k for ks, _ in CORE.values() for k in ks]
+657	assert len(core_keys) == len(set(core_keys)), "a metric is in the core set twice"
+658	for k in core_keys:
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\scripts\build_metric_templates.py:659:4
+658	for k in core_keys:
+659	    assert k in by_key, k
+660	for m in METRICS:
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\scripts\build_metric_templates.py:796:11
+795	n = len(METRICS)
+796	TEXT = f"""# Metric templates — what the app evaluates, and the fictional data behind it
+797	
+798	**Status:** proposal, 4 November 2026 — branch `docs/metric-templates`. Nothing
+799	here is loaded by the app or produced by the generator yet; the three decisions
+800	at the end say what would change (D1 decided: yes). **Source:** Carlos's
+801	*Unified ROI System — variables, KPIs, levers and objects* (A4 summary, 3 pages,
+802	4 November 2026), read in full and kept in the repository:
+803	[`sources/Unified_ROI_Variables_A4_EN.pdf`](sources/Unified_ROI_Variables_A4_EN.pdf).
+804	The machine-readable twin is
+805	[`data/metric_templates.json`](../data/metric_templates.json). **Both files are
+806	generated** by [`scripts/build_metric_templates.py`](../scripts/build_metric_templates.py),
+807	which also checks the catalogue against the app — edit the script, not the
+808	files; `--check` reports a file that is out of date.
+809	
+810	## Why this page exists
+811	
+812	The app already measures ROI with 13 metrics (spec v2 §4). The Unified ROI
+813	summary lists several hundred variables across six disciplines and three shared
+814	layers, for B2B and B2C. This page selects from it — as its own page 2 says,
+815	*"Select variables for the business model"* — the metrics an agency advising
+816	three fictional online stores needs to evaluate a project, groups them into one
+817	evaluation template per discipline, and states what fictional data each one
+818	needs.
+819	
+820	**The selection rule is the ecommerce test.** A variable becomes a metric
+821	template only if (1) it moves or explains a store KPI or an order's economics,
+822	(2) a small ecommerce team can act on it, and (3) the store's own data — orders,
+823	refunds, sessions, ad spend, messages, the app's own records — can show it.
+824	Everything else is listed under [Left out](#left-out-from-the-pdf), with the
+825	reason.
+826	
+827	**Result:** {n} metric templates — {counts['built']} the app computes today,
+828	{counts['data_ready']} whose data already exists (a formula in `measure.py` is
+829	all they need — contribution after media also needs decision D1), and
+830	{counts['needs_data']} that need one of six small fictional data extensions
+831	(E1–E6). **Only a core set of {len(core_keys)} is meant for the screens and the
+832	presentation** — [the core set](#the-core-set); the rest is reference.
+833	
+834	## How the PDF maps onto the app
+835	
+836	| PDF block | Where it lives in the app |
+837	|---|---|
+838	| 01 Ecommerce | Store drivers, the Growth P&L and funnel diagnostics — the ecommerce template |
+839	| 02 Digital marketing and CRM | Channel sessions, new customers, message metrics — the digital marketing template |
+840	| 03 Digital growth | The growth loop itself (every action) and cohort metrics — the digital growth template |
+841	| 04 Performance marketing | Spend, CPA, CAC; ROAS and MER as diagnostics — the performance template |
+842	| 05 Agentic AI | Agent components and the client report; *Control* is the Week 11 agent checklist |
+843	| 06 Automations | Automation components and intake events; *Reliability* is built as API controls |
+844	| T1 Economics and business | [`roi.py`](../roi.py) and [`measure.py`](../measure.py): contribution, net benefit, ROI |
+845	| T2 Context, data and stack | The client profile, the shop-data tables, this template format (the PDF's *KPI contract*), the quality metrics |
+846	| T3 People, delivery and governance | Users and roles, the approval workflow, `action_history`, the Week 11 policy |
+847	
+848	The PDF's **Experiments** record (03) is already the `actions` table: ID → `id`;
+849	objective and hypothesis → `hypothesis`; owner → `owner_id`; funnel stage →
+850	`lifecycle_stage`; audience, control, variants and split → `assignments`;
+851	primary / secondary / guardrail KPI → `primary_metric` plus the two fixed
+852	guardrails; start and end → `window_start`, `window_end`, `post_period_days`;
+853	lift and incremental value → `measured_benefit_eur`; uncertainty →
+854	`confidence`; cost → setup and operating cost and hours; decision → `decision`;
+855	learning → `decision_note`.
+856	
+857	## The ROI formula is already the same
+858	
+859	The PDF (page 1): *ROI = (incremental contribution before programme costs +
+860	verified savings − programme costs) / programme costs.* Term by term:
+861	
+862	| PDF | App (spec v2 §4) |
+863	|---|---|
+864	| Incremental contribution | `measured_benefit_eur` of a `contribution` action — holdout or before/after |
+865	| Verified savings | `measured_benefit_eur` of an `avoided_cost` action — invoice, `documented`, with an evidence note |
+866	| Programme costs | setup cost + operating cost + (setup hours + operating hours) × the client's hourly rate |
+867	| Same period and currency | Euros; the measurement period is the window plus the post-period |
+868	| Count each saving and cost once | `benefit_key`, enforced by a partial unique index |
+869	| ROAS and MER are not ROI | ROAS and MER are diagnostics |
+870	| Released capacity is value only when used or saved | `hours_freed` is capacity, never money — see [differences](#where-the-pdf-and-the-app-differ) |
+871	
+872	One difference in practice: an action carries one benefit type, so a project
+873	that both wins contribution and saves a paid cost is recorded as two actions or
+874	components, each evidenced its own way; system ROI then adds them. **One gap:**
+875	for an action that changes media spend, the incremental contribution must be
+876	measured *after media*, and today it is not — see **D1**.
+877	
+878	## The template format
+879	
+880	From the PDF's *KPI contract* (T2), trimmed to what the app uses. Each metric in
+881	the JSON has: `key` · `name` · `discipline` (its home in the PDF) · `class` (the
+882	spec's six) · `definition` · `formula` · `unit` · `better` (higher, lower or
+883	neither) · `grain` · `source` (tables and fields) · `status` · `extension` ·
+884	`primary` · `plans` (the action plans that move it or decide on it) · `pdf`
+885	(where it comes from) · `note` · `fits` (purchase frequencies it suits, when not
+886	all).
+887	
+888	Dropped from the KPI contract: **owner** (an action's owner is enough),
+889	**target** (the only target is the client's ROI target — the app never compares
+890	a store with an invented benchmark), **attribution model and window** (results
+891	come from holdout or before/after, never from attribution), **frequency** and
+892	**currency** (always monthly or the action's period; always euros).
+893	
+894	**Status:** built · *ready* — data exists, formula to add · *E1–E6* — needs that
+895	data extension. **⁺** marks a metric *proposed* as a primary metric under D3;
+896	the 13 metrics of today's vocabulary (`lifecycle.METRICS`) keep their place.
+897	
+898	## The six evaluation templates
+899	
+900	Every template is judged the same way: the **outcome** decides (net benefit
+901	against the hurdle and ROI for a pilot; system ROI and setup payback once
+902	adopted), the store's **Growth P&L** is context and never the result, and every
+903	action is checked on the same **two guardrails**, margin % and refund rate.
+904	What changes by discipline is the primary metric, the drivers that explain the
+905	result, and the diagnostics that help find causes.
+906	
+907	{chr(10).join(scorecard_md)}
+908	## The core set
+909	
+910	Sixty-five metrics are a reference, not a screen. The dashboards and the Week
+911	12 presentation show only the **core set** below — the most representative
+912	three per discipline, plus the verdict and the two guardrails that every
+913	discipline shares ({len(core_keys)} in all). Proposed on 4 November after Carlos
+914	asked for *"only the most representative"*; it is defined once in the build
+915	script and marked `core` in the JSON, so changing it is a one-line edit.
+916	
+917	{chr(10).join(core_md)}
+918	
+919	## Metric catalogue
+920	
+921	Grouped by home discipline; the templates above borrow across groups. Plans are
+922	the action-plan numbers ([`plan-lever-map.md`](plan-lever-map.md)); for the 13
+923	vocabulary metrics they come from the plans' own `moves` tags.
+924	
+925	{chr(10).join(catalogue_md)}
+926	## Fictional data
+927	
+928	Today's tables — `orders`, `refunds`, `sessions`, `ad_spend`, `assignments`,
+929	`component_months`, `client_reports`, `automation_events` — already carry
+930	{counts['built'] + counts['data_ready']} of the {n} metrics. Six extensions
+931	carry the other {counts['needs_data']}. All six add columns to existing tables,
+932	except E3, which is one new table.
+933	
+934	{chr(10).join(ext_md)}
+935	
+936	### Generation settings
+937	
+938	These are **settings for the fictional generator, not benchmarks**: the app
+939	never shows them as targets or compares a store with them. Each is chosen so
+940	that the store's existing figures (spec v2 §9) still hold.
+941	
+942	**E1 — funnel and device.** Checkout completion and the two device conversions
+943	are derived, so the funnel multiplies back to each store's conversion today.
+944	
+945	{chr(10).join(e1_md)}
+946	
+947	**E2 — ad delivery.** Clicks = the channel's paid sessions × 1.15 (some clicks
+948	never land); impressions = clicks ÷ CTR; platform purchases = the store's orders
+949	from the channel × the over-count below; platform revenue = platform purchases ×
+950	the store's average order, with noise.
+951	
+952	{chr(10).join(e2_md)}
+953	
+954	**E3 — messages.** Delivery 98.5–99.2% of sent; flow click rates two to three
+955	times the campaign rate; flow unsubscribes 0.10% of delivered; the contactable
+956	list grows about 1.5% a month.
+957	
+958	{chr(10).join(e3_md)}
+959	
+960	**E4 and E5 — units and refund reasons** (break-even ROAS shown for reference:
+961	1 ÷ the profile margin).
+962	
+963	{chr(10).join(e45_md)}
+964	
+965	**E6 — output counts.** Luna's analytics agent (plan 50): 4 outputs a month (the
+966	weekly report), 3–4 accepted, no exceptions, AI cost = the generation cost of
+967	that month's report drafts. Luna's cart-recovery flow (plan 65): 30–31 daily
+968	runs, outputs = messages sent (E3), 0–3 exceptions, no AI cost.
+969	
+970	### Rules that keep the data honest
+971	
+972	1. **Funnel steps nest on every row:** orders ≤ checkout starts ≤ add-to-carts ≤
+973	   product views ≤ sessions.
+974	2. **Device conversions average back** to the store's conversion, weighted by
+975	   the mobile share.
+976	3. **Platforms over-count:** platform-reported purchases exceed the store's own
+977	   orders from that channel, so the screen can show why platform revenue is
+978	   never a result.
+979	4. **An action's message stream goes to its test group only:** the stream's
+980	   sends equal its test assignments; the control group receives nothing. When E3
+981	   is built, cart recovery (Luna) and plan 20 (Brote) follow this rule.
+982	5. **One source for each figure:** an agent component's AI cost is the sum of
+983	   its report drafts' generation cost, never a second number.
+984	6. **Fixed seed, Luna first** (spec v2 §9 build order), and every client keeps
+985	   `is_fictional = 1`.
+986	
+987	## Left out from the PDF
+988	
+989	| PDF variables | Why they are not templates |
+990	|---|---|
+991	| 01 Catalogue and PIM (SKU, variant, taxonomy, GTIN); order and stock (stockout rate, safety stock, inventory turnover, sell-through, forecast error, supplier lead time); feed rejection rate | Needs a SKU and stock model the fictional data does not have; plans 10 and 67 are rated *no* |
+992	| 01 Site search (zero-result rate, autocomplete, filters) | Needs site-search logs |
+993	| 01 Fulfilment SLA and on-time rate; support contacts, resolution time, CSAT/NPS; UGC | No fulfilment or support events; refund reasons (E5) carry the part that touches contribution |
+994	| 01 Payments (authorisation and decline rates, chargebacks, fraud, recovered payments) | No payment events |
+995	| 01 Operations (languages, currencies, tax, duties, marketplace fees, price parity) | One country and one currency per store; plan 47 is rated *no* |
+996	| 02 B2B and lead generation (MQL, SQL, pipeline, win rate, sales cycle) | None of the three stores sells B2B; plans 57, 62 and 63 are rated *no* |
+997	| 02 Channels outside the stores' mix (influencers, affiliates, retail media, CTV, app stores, local and offline) | Not in any store's channel mix; plan 22 stays *partial* |
+998	| 02 Channel quality (share of search, brand vs non-brand demand, AI-referral conversions, sender reputation) | Needs search-console or query data |
+999	| 03 Recurring models (MRR, ARR, net revenue retention, trial-to-paid, dunning) and service or booking models | Brote's subscription is generated as repeat orders, which repeat rate and cohorts already measure; the rest is not ecommerce |
+1000	| 03 Test design (minimum detectable effect, power, sample-ratio mismatch, stopping rules) | The app labels evidence (`confidence`) but does not compute significance — worth one honest sentence in the Week 12 presentation, especially for Roble's small samples |
+1001	| 04 Reach, frequency, impression share, creative fatigue, conversion lag, offline conversion import | Needs user-level or platform-side data |
+1002	| 04 Marketing-mix modelling, response curves, saturation, marginal ROI, iROAS | Excluded by spec v2 §13 |
+1003	| 05 Agent specification and control (models, tools, permissions, triggers, traces, evaluation sets, groundedness, prompt-injection resistance) | Governance, not store metrics: the Week 11 agent checklist; reports already store model, prompt version and cost |
+1004	| 05 The 20-agent catalogue | Only the read-only report agent is built; plans 49–59 stay reference |
+1005	| 06 Reliability controls (webhook signature, idempotency key, retries, timeouts, rate limits, queues, rollback, versions) | Controls, not store metrics: signature checks and idempotency are built into the API and tested (spec v2 §8, §11); retries, timeouts and queues live in the Make scenarios and their portfolio write-ups; rate limits are a Week 8 question. The duplicate rate is the one metric kept |
+1006	| T1 Decision context (seasonality, price elasticity, competitor price, concentration, scenarios); working capital, cash conversion cycle | No stock, cash or competitor model |
+1007	| T2 Records and systems (CDP, PIM, ERP, OMS, WMS, warehouse), lineage, identity match, consent coverage | CDP and warehouse are excluded by spec v2 §13; consent coverage belongs on the Week 11 GDPR page |
+1008	| T3 People, delivery and governance | Already the app's workflow and audit history and the Week 11 policy — structure, not metrics |
+1009	
+1010	## Where the PDF and the app differ
+1011	
+1012	1. **Released capacity.** The PDF (page 3): *"Released capacity becomes
+1013	   financial value only when actually used or saved."* The app never turns
+1014	   `hours_freed` into money. I kept the app's rule and read the PDF's line
+1015	   through it: *saved* means a paid cost fell (an `invoice` result), and *used*
+1016	   means the freed time produced its own measured result in another action,
+1017	   valued there. The hours themselves are never priced.
+1018	2. **Guardrails.** The PDF treats *guardrail* as a type any KPI can have; the
+1019	   app has two fixed guardrails (decided 2 November). Unsubscribe rate and
+1020	   similar watch-metrics are diagnostics here.
+1021	3. **B2B + B2C.** The PDF covers both; the app's three stores are B2C (two
+1022	   direct-to-consumer, one subscription), so the B2B variables are left out.
+1023	4. **Contribution-LTV.** The PDF lists contribution-LTV; the app has no
+1024	   forecasting (spec v2 §13), so the templates use *realised* cohort
+1025	   contribution at 90 days and its ratio to CAC.
+1026	
+1027	## Decisions
+1028	
+1029	**D1 — Measure media actions after media, in their channel.** ✅ *Decided 4
+1030	November: yes — implemented in its own pull request (schema, `measure.py`,
+1031	spec, tests).* Until then, an action's
+1032	contribution result ([`measure.py`](../measure.py), `contribution_between` and
+1033	`before_after_benefit`) never subtracts ad spend and always compares the whole
+1034	store, although spec v2 §4 says before/after is *"for the action's scope"* and
+1035	no scope field exists. So for a media action the result is wrong in both
+1036	directions: Roble's search-term pilot (plan 30, in progress), whose whole point
+1037	is the media it saves, would show that saving as zero, and an action that adds
+1038	spend would look better than it is unless the spend were typed in as operating
+1039	cost. Ten plans decide on contribution after media (24, 26–33, 35).
+1040	*Recommendation:* add a nullable `scope_channel` to `actions`; when it is set,
+1041	the before/after result uses that channel's orders and subtracts the change in
+1042	that channel's ad spend. Whole-store actions (scope empty) are unchanged. One
+1043	spec paragraph, one formula, one test.
+1044	
+1045	**D2 — Which data extensions to build.** ❓ The six extensions, in plain words,
+1046	are in the [Fictional data](#fictional-data) table. *Recommendation (revised 4
+1047	November, after the course's "judgement over volume" rule):* build **E2, E4 and
+1048	E5** — a few columns each — before the Week 5 intake; add **E1** only if time
+1049	allows (it changes the sessions key); **park E3 and E6** (a new table, and
+1050	monthly counts typed by the team). The core set needs E3 only for its
+1051	message click rate and E6 for its two agent metrics, which stay *reference*
+1052	until those are built. **Timing:** E1, E2, E4 and E5
+1053	change the rows the shop-data intake accepts, and the intake automation
+1054	(automation 2 since the 4 November re-map) is built in Week 5 — so decide each
+1055	of them before it is built: build it into the intake from the start, or leave
+1056	it out, rather than change the intake afterwards. E3 adds a new kind of row.
+1057	
+1058	**D3 — Load the catalogue into the app.** ❓ *Recommendation:* after D2, load
+1059	`data/metric_templates.json` as read-only reference (like the plan templates),
+1060	let an action's primary metric be any metric marked ⁺, and let *where to grow*
+1061	check every driver and efficiency metric whose data exists — so a weak
+1062	add-to-cart rate points at plans such as 04, 05 and 23. This is the "suggest levers to
+1063	grow" behaviour already asked for, with more metrics to read.
+1064	"""
+1065	
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\export_shop_feed.py:76:14
+75	        gen.seed_clients(conn)
+76	        rng = random.Random(FEED_SEED)
+77	        writers = {s.id: continue_writer(conn, source, s, rng) for s in gen.STORES}
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\scripts\generate_shop_data.py:247:26
+246	    marks = ", ".join("?" for _ in fields)
+247	    return conn.execute(f"INSERT INTO actions ({cols}) VALUES ({marks})",
+248	                        tuple(fields.values())).lastrowid
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\generate_shop_data.py:296:10
+295	def generate(conn: sqlite3.Connection) -> None:
+296	    rng = random.Random(SEED)
+297	    db.load_plan_templates(conn)
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: .\scripts\generate_shop_data.py:538:32
+537	        generate(conn)
+538	    counts = {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+539	              for t in ("orders", "refunds", "assignments", "actions", "component_months")}
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 4683
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 25
+		Medium: 11
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 9
+		High: 26
+Files skipped (0):
