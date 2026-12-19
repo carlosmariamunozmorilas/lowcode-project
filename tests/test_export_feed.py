@@ -12,7 +12,7 @@ import export_shop_feed  # noqa: E402
 
 def test_feed_rows_carry_control_totals_that_match_their_orders(conn):
     rows = export_shop_feed.build_feed(conn, date(2026, 11, 1), date(2026, 11, 2))
-    assert len(rows) == 6                                    # three stores, two days
+    assert len(rows) == 6  # three stores, two days
     assert rows[0]["external_id"] == "L-2026-11-01"
     for row in rows:
         orders = json.loads(row["orders_json"])

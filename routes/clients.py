@@ -12,9 +12,13 @@ bp = Blueprint("clients", __name__)
 
 
 def latest_month(client_id: int) -> str | None:
-    row = get_db().execute(
-        "SELECT MAX(substr(ordered_at, 1, 7)) FROM orders WHERE client_id = ?", (client_id,)
-    ).fetchone()
+    row = (
+        get_db()
+        .execute(
+            "SELECT MAX(substr(ordered_at, 1, 7)) FROM orders WHERE client_id = ?", (client_id,)
+        )
+        .fetchone()
+    )
     return row[0]
 
 
@@ -25,16 +29,22 @@ def chosen_month(client_id: int) -> str | None:
 
 
 def available_months(client_id: int) -> list[str]:
-    return [r[0] for r in get_db().execute(
-        """SELECT DISTINCT substr(ordered_at, 1, 7) FROM orders WHERE client_id = ?
-           ORDER BY 1""", (client_id,))]
+    return [
+        r[0]
+        for r in get_db().execute(
+            """SELECT DISTINCT substr(ordered_at, 1, 7) FROM orders WHERE client_id = ?
+           ORDER BY 1""",
+            (client_id,),
+        )
+    ]
 
 
 def refresh_review_due(client_id: int) -> None:
     """A pilot-estimate component is due for re-testing six months after it started."""
     conn = get_db()
     for c in conn.execute(
-            "SELECT * FROM components WHERE client_id = ? AND status = 'running'", (client_id,)):
+        "SELECT * FROM components WHERE client_id = ? AND status = 'running'", (client_id,)
+    ):
         if lifecycle.component_review_due(c["measurement"], c["started_on"], today()):
             conn.execute("UPDATE components SET status = 'review_due' WHERE id = ?", (c["id"],))
     conn.commit()
@@ -48,8 +58,11 @@ def portfolio():
         rows = conn.execute("SELECT * FROM clients WHERE is_active = 1 ORDER BY name").fetchall()
     else:
         ids = assigned_client_ids()
-        rows = [c for c in conn.execute(
-            "SELECT * FROM clients WHERE is_active = 1 ORDER BY name") if c["id"] in ids]
+        rows = [
+            c
+            for c in conn.execute("SELECT * FROM clients WHERE is_active = 1 ORDER BY name")
+            if c["id"] in ids
+        ]
     cards = []
     for c in rows:
         month = latest_month(c["id"])
@@ -71,32 +84,52 @@ def dashboard(client_id):
     current = measure.store_metrics(conn, client_id, month)
     baseline = measure.baseline_metrics(conn, client_id, month)
     system = measure.system_month(conn, client, month)
-    history = [{"month": m, "system": measure.system_month(conn, client, m)}
-               for m in available_months(client_id)]
+    history = [
+        {"month": m, "system": measure.system_month(conn, client, m)}
+        for m in available_months(client_id)
+    ]
     rate = client["hourly_rate_eur"]
     component_rows = measure.latest_component_months(conn, client_id, month)
     by_component = {r["component_id"]: r for r in component_rows}
     components = []
-    for c in conn.execute("SELECT * FROM components WHERE client_id = ? ORDER BY started_on",
-                          (client_id,)):
+    for c in conn.execute(
+        "SELECT * FROM components WHERE client_id = ? ORDER BY started_on", (client_id,)
+    ):
         row = by_component.get(c["id"])
-        cost = (roi.component_month_cost(row["operating_cost_eur"], row["operating_hours"], rate)
-                if row else None)
+        cost = (
+            roi.component_month_cost(row["operating_cost_eur"], row["operating_hours"], rate)
+            if row
+            else None
+        )
         benefit = row["measured_benefit_eur"] if row else None
-        components.append({"c": c, "row": row, "cost": cost, "benefit": benefit,
-                           "roi": roi.continuation_roi(benefit, cost) if row else None})
+        components.append(
+            {
+                "c": c,
+                "row": row,
+                "cost": cost,
+                "benefit": benefit,
+                "roi": roi.continuation_roi(benefit, cost) if row else None,
+            }
+        )
     pilots = conn.execute(
         """SELECT * FROM actions WHERE client_id = ? AND status IN
            ('submitted', 'assigned', 'in_review', 'approved') ORDER BY created_at DESC""",
         (client_id,),
     ).fetchall()
     return render_template(
-        "dashboard.html", client=client, month=month, months=available_months(client_id),
-        pnl=pnl, system=system, history=history,
+        "dashboard.html",
+        client=client,
+        month=month,
+        months=available_months(client_id),
+        pnl=pnl,
+        system=system,
+        history=history,
         payback=measure.setup_payback_for(conn, client, month),
         guardrails=measure.guardrails(current, baseline),
         grow=measure.where_to_grow(conn, client, month),
-        components=components, pilots=pilots)
+        components=components,
+        pilots=pilots,
+    )
 
 
 @bp.route("/clients/<int:client_id>/details")
@@ -110,11 +143,16 @@ def details(client_id):
     current = measure.store_metrics(conn, client_id, month)
     baseline = measure.baseline_metrics(conn, client_id, month)
     return render_template(
-        "details.html", client=client, month=month, months=available_months(client_id),
-        current=current, baseline=baseline,
+        "details.html",
+        client=client,
+        month=month,
+        months=available_months(client_id),
+        current=current,
+        baseline=baseline,
         channels=measure.channel_metrics(conn, client_id, month),
         quality=measure.quality_metrics(conn, client_id, month),
-        stages=measure.stage_summary(conn, client, month))
+        stages=measure.stage_summary(conn, client, month),
+    )
 
 
 @bp.route("/clients/<int:client_id>/plans")

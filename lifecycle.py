@@ -46,33 +46,76 @@ CONFIDENCE = frozenset({"holdout", "before_after", "correlated", "documented"})
 DECISIONS = frozenset({"adopt", "revise", "reject", "inconclusive"})
 
 # One vocabulary for primary metrics, plan tags and the dashboard (spec v2 §4).
-METRICS = frozenset({
-    "contribution", "revenue", "orders", "sessions", "conversion",
-    "average_order_value", "new_customers", "repeat_rate", "cac", "cpa",
-    "refund_rate", "margin_pct", "avoided_cost",
-})
+METRICS = frozenset(
+    {
+        "contribution",
+        "revenue",
+        "orders",
+        "sessions",
+        "conversion",
+        "average_order_value",
+        "new_customers",
+        "repeat_rate",
+        "cac",
+        "cpa",
+        "refund_rate",
+        "margin_pct",
+        "avoided_cost",
+    }
+)
 
-LIFECYCLE_STAGES = frozenset({
-    "acquisition", "activation", "conversion", "engagement", "retention",
-    "repeat", "expansion", "referral", "reactivation", "operations",
-})
+LIFECYCLE_STAGES = frozenset(
+    {
+        "acquisition",
+        "activation",
+        "conversion",
+        "engagement",
+        "retention",
+        "repeat",
+        "expansion",
+        "referral",
+        "reactivation",
+        "operations",
+    }
+)
 
-EARLY_STOP_REASONS = frozenset({
-    "data_quality_failure", "technical_failure", "customer_harm",
-    "financial_risk", "legal_risk",
-})
+EARLY_STOP_REASONS = frozenset(
+    {
+        "data_quality_failure",
+        "technical_failure",
+        "customer_harm",
+        "financial_risk",
+        "legal_risk",
+    }
+)
 
 # Once an action is in review, its prediction cannot change (spec v2 §5).
-FROZEN_IN_REVIEW = frozenset({
-    "window_start", "window_end", "post_period_days", "expected_benefit_eur",
-    "primary_metric", "comparison", "hurdle_eur", "scope_channel",
-})
+FROZEN_IN_REVIEW = frozenset(
+    {
+        "window_start",
+        "window_end",
+        "post_period_days",
+        "expected_benefit_eur",
+        "primary_metric",
+        "comparison",
+        "hurdle_eur",
+        "scope_channel",
+    }
+)
 
 # Fields only the workflow writes; a form that posts them is ignored.
-WORKFLOW_ONLY = frozenset({
-    "status", "measured_benefit_eur", "confidence", "decision", "client_id",
-    "requester_id", "created_at", "id",
-})
+WORKFLOW_ONLY = frozenset(
+    {
+        "status",
+        "measured_benefit_eur",
+        "confidence",
+        "decision",
+        "client_id",
+        "requester_id",
+        "created_at",
+        "id",
+    }
+)
 
 EDITABLE_STATUSES = frozenset({"submitted", "assigned"})
 
@@ -153,20 +196,14 @@ def check_ready_for_review(action: Action, ctx: Context) -> None:
                 "an action cannot enter review without a primary metric from the vocabulary"
             )
         if action.expected_benefit_eur is None:
-            raise TransitionError(
-                "an action cannot enter review without its expected benefit"
-            )
+            raise TransitionError("an action cannot enter review without its expected benefit")
     if action.lifecycle_stage not in LIFECYCLE_STAGES:
         raise TransitionError("an action cannot enter review without a lifecycle stage")
     if action.comparison not in COMPARISONS_FOR[action.benefit_type]:
         allowed = ", ".join(sorted(COMPARISONS_FOR[action.benefit_type]))
-        raise TransitionError(
-            f"a {action.benefit_type} action needs the comparison: {allowed}"
-        )
+        raise TransitionError(f"a {action.benefit_type} action needs the comparison: {allowed}")
     if action.scope_channel and action.comparison != "before_after":
-        raise TransitionError(
-            "a channel scope works only with a before/after comparison"
-        )
+        raise TransitionError("a channel scope works only with a before/after comparison")
     if not (action.window_start and action.window_end):
         raise TransitionError("an action cannot enter review without its measurement window")
     if action.window_end <= action.window_start:
@@ -227,9 +264,7 @@ def check_close(action: Action, ctx: Context) -> None:
         raise TransitionError("an action cannot be closed without its measured benefit")
     expected_confidence = CONFIDENCE_FOR_COMPARISON.get(action.comparison or "")
     if action.confidence != expected_confidence:
-        raise TransitionError(
-            f"a {action.comparison} result is labelled '{expected_confidence}'"
-        )
+        raise TransitionError(f"a {action.comparison} result is labelled '{expected_confidence}'")
     if action.benefit_type == "avoided_cost" and not (action.evidence_note or "").strip():
         raise TransitionError(
             "an avoided cost needs an evidence note: which invoices show the cost falling"
@@ -242,8 +277,7 @@ def check_close(action: Action, ctx: Context) -> None:
     if action.decision == "adopt":
         if ctx.net_benefit_eur is None or ctx.net_benefit_eur < action.hurdle_eur:
             raise TransitionError(
-                "adopt needs a net benefit at or above the hurdle "
-                f"(€{action.hurdle_eur:,.0f})"
+                f"adopt needs a net benefit at or above the hurdle (€{action.hurdle_eur:,.0f})"
             )
         if ctx.guardrail_breached and not (action.decision_note or "").strip():
             raise TransitionError(
@@ -296,8 +330,9 @@ def check_edit(action: Action, changed: set[str]) -> None:
             raise TransitionError("an action can only be edited before review")
 
 
-def may_record_invoice_month(actor: User, origin: Action | None,
-                             eligible_lead_ids: frozenset[int]) -> bool:
+def may_record_invoice_month(
+    actor: User, origin: Action | None, eligible_lead_ids: frozenset[int]
+) -> bool:
     """An invoice month is recorded by an assigned lead independent of the origin action."""
     if not actor.has("lead") or actor.id not in eligible_lead_ids:
         return False

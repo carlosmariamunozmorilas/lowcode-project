@@ -1,0 +1,24 @@
+Session 7 Lab 2: a deliberate break, run by Claude Code on 2 December 2026
+
+The break: in roi.py, action_investment() was changed to leave out the people cost of
+operating hours (operating_hours x hourly rate), so a pilot's investment is understated:
+
+-            + operating_cost_eur + people_cost(operating_hours, hourly_rate))
++            + operating_cost_eur)  # DELIBERATE BREAK: operating hours left out
+
+$ python -m pytest -q   (whole suite, with the break in place)
+E       assert 980.0 == 1190 ± 1.2e-03
+E         
+E         comparison failed
+E         Obtained: 980.0
+E         Expected: 1190 ± 1.2e-03
+FAILED tests/test_measure.py::test_04_action_net_benefit_includes_setup_operating_and_hours
+1 failed, 160 passed in 149.68s (0:02:29)
+
+Undone: git checkout -- roi.py (the file is back exactly as committed).
+
+$ python -m pytest -q   (whole suite, after the undo)
+161 passed in 99.51s (0:01:39)
+
+Observation (fact): only ONE test noticed that people hours had dropped out of the
+investment. No other test failed, so the people cost of operating hours is checked in one place only.

@@ -28,30 +28,47 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import db  # noqa: E402
 import generate_shop_data as gen  # noqa: E402
 
-COLUMNS = ("date", "client_id", "client_code", "external_id", "expected_rows",
-           "expected_revenue_eur", "orders_json", "refunds_json", "sessions_json",
-           "ad_spend_json")
+import db  # noqa: E402
+
+COLUMNS = (
+    "date",
+    "client_id",
+    "client_code",
+    "external_id",
+    "expected_rows",
+    "expected_revenue_eur",
+    "orders_json",
+    "refunds_json",
+    "sessions_json",
+    "ad_spend_json",
+)
 FEED_SEED = gen.SEED + 1
-SEASON_EXTRA = {11: 1.15, 12: 1.25, 1: 0.85}     # illustrative: peak season, then January
-MAX_CELL = 50_000                                 # Google Sheets' limit per cell
+SEASON_EXTRA = {11: 1.15, 12: 1.25, 1: 0.85}  # illustrative: peak season, then January
+MAX_CELL = 50_000  # Google Sheets' limit per cell
 
 
 def continue_writer(conn, source, store, rng) -> gen.ShopWriter:
     """A writer that carries on a store from the source database."""
     writer = gen.ShopWriter(conn, store, rng)
-    refs = [r[0] for r in source.execute(
-        "SELECT customer_ref FROM orders WHERE client_id = ? ORDER BY id", (store.id,))]
+    refs = [
+        r[0]
+        for r in source.execute(
+            "SELECT customer_ref FROM orders WHERE client_id = ? ORDER BY id", (store.id,)
+        )
+    ]
     for ref in refs:
         if ref not in writer.known:
             writer.known.add(ref)
             writer.customers.append(ref)
-    numbers = [int(r.split(store.code, 1)[1]) for r in writer.known if r.startswith(f"C-{store.code}")]
+    numbers = [
+        int(r.split(store.code, 1)[1]) for r in writer.known if r.startswith(f"C-{store.code}")
+    ]
     writer.next_customer = max(numbers, default=0) + 1
-    last = source.execute("SELECT MAX(external_id) FROM orders WHERE client_id = ?",
-                          (store.id,)).fetchone()[0]
+    last = source.execute(
+        "SELECT MAX(external_id) FROM orders WHERE client_id = ?", (store.id,)
+    ).fetchone()[0]
     writer.next_order = int(last.split("-")[-1]) + 1 if last else 1
     return writer
 
@@ -59,7 +76,7 @@ def continue_writer(conn, source, store, rng) -> gen.ShopWriter:
 def build_feed(source: sqlite3.Connection, start: date, end: date) -> list[dict]:
     season, today = dict(gen.SEASON), gen.TODAY
     gen.SEASON.update(SEASON_EXTRA)
-    gen.TODAY = end + timedelta(days=1)           # refunds up to the last exported day
+    gen.TODAY = end + timedelta(days=1)  # refunds up to the last exported day
     try:
         return _build(source, start, end)
     finally:
@@ -86,35 +103,54 @@ def _build(source: sqlite3.Connection, start: date, end: date) -> list[dict]:
 def collect(conn, start: date, end: date) -> list[dict]:
     parts = defaultdict(lambda: {"orders": [], "refunds": [], "sessions": [], "ad_spend": []})
     for o in conn.execute("SELECT * FROM orders ORDER BY id"):
-        parts[(o["ordered_at"][:10], o["client_id"])]["orders"].append({
-            "external_id": o["external_id"], "ordered_at": o["ordered_at"],
-            "customer_ref": o["customer_ref"], "is_new_customer": bool(o["is_new_customer"]),
-            "channel": o["channel"], "net_revenue_eur": o["net_revenue_eur"],
-            "discount_eur": o["discount_eur"], "product_cost_eur": o["product_cost_eur"],
-            "shipping_cost_eur": o["shipping_cost_eur"], "payment_fee_eur": o["payment_fee_eur"]})
+        parts[(o["ordered_at"][:10], o["client_id"])]["orders"].append(
+            {
+                "external_id": o["external_id"],
+                "ordered_at": o["ordered_at"],
+                "customer_ref": o["customer_ref"],
+                "is_new_customer": bool(o["is_new_customer"]),
+                "channel": o["channel"],
+                "net_revenue_eur": o["net_revenue_eur"],
+                "discount_eur": o["discount_eur"],
+                "product_cost_eur": o["product_cost_eur"],
+                "shipping_cost_eur": o["shipping_cost_eur"],
+                "payment_fee_eur": o["payment_fee_eur"],
+            }
+        )
     for r in conn.execute("""SELECT r.*, o.external_id AS order_external_id, o.client_id
                              FROM refunds r JOIN orders o ON o.id = r.order_id ORDER BY r.id"""):
-        parts[(r["refunded_at"][:10], r["client_id"])]["refunds"].append({
-            "external_id": r["external_id"], "order_external_id": r["order_external_id"],
-            "refunded_at": r["refunded_at"], "amount_eur": r["amount_eur"],
-            "restocked_cost_eur": r["restocked_cost_eur"]})
+        parts[(r["refunded_at"][:10], r["client_id"])]["refunds"].append(
+            {
+                "external_id": r["external_id"],
+                "order_external_id": r["order_external_id"],
+                "refunded_at": r["refunded_at"],
+                "amount_eur": r["amount_eur"],
+                "restocked_cost_eur": r["restocked_cost_eur"],
+            }
+        )
     for s in conn.execute("SELECT * FROM sessions ORDER BY id"):
         parts[(s["date"], s["client_id"])]["sessions"].append(
-            {"date": s["date"], "channel": s["channel"], "sessions": s["sessions"]})
+            {"date": s["date"], "channel": s["channel"], "sessions": s["sessions"]}
+        )
     for a in conn.execute("SELECT * FROM ad_spend ORDER BY id"):
         parts[(a["date"], a["client_id"])]["ad_spend"].append(
-            {"date": a["date"], "channel": a["channel"], "spend_eur": a["spend_eur"]})
+            {"date": a["date"], "channel": a["channel"], "spend_eur": a["spend_eur"]}
+        )
 
     codes = {s.id: s.code for s in gen.STORES}
     out = []
     for day in gen.days(start, end):
         for s in gen.STORES:
             p = parts[(day.isoformat(), s.id)]
-            row = {"date": day.isoformat(), "client_id": s.id, "client_code": codes[s.id],
-                   "external_id": f"{codes[s.id]}-{day.isoformat()}",
-                   "expected_rows": len(p["orders"]),
-                   "expected_revenue_eur": round(sum(o["net_revenue_eur"] for o in p["orders"]), 2),
-                   **{f"{k}_json": json.dumps(v, separators=(",", ":")) for k, v in p.items()}}
+            row = {
+                "date": day.isoformat(),
+                "client_id": s.id,
+                "client_code": codes[s.id],
+                "external_id": f"{codes[s.id]}-{day.isoformat()}",
+                "expected_rows": len(p["orders"]),
+                "expected_revenue_eur": round(sum(o["net_revenue_eur"] for o in p["orders"]), 2),
+                **{f"{k}_json": json.dumps(v, separators=(",", ":")) for k, v in p.items()},
+            }
             too_big = [k for k in COLUMNS if len(str(row[k])) > MAX_CELL]
             if too_big:
                 raise ValueError(f"{row['external_id']}: {too_big} exceed a Sheets cell")

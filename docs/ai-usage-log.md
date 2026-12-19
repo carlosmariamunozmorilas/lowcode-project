@@ -121,3 +121,37 @@ The fields marked ✍️ (the decision and why) are Carlos's to write.
   - a scratch copy of the demo database for the restart test, and a second
     launch configuration (`restart-test`, port 5001) to run it.
 - **Commit:** `153c310`, `f8c0c64`, `5697082`, `582f909`
+
+---
+
+### Entry 4: Build v2 from the specification (added on 2 December, before the log started)
+
+- **Date:** 2026-11-02 (recorded on 2026-12-02 from the session transcript; the log
+  itself started on 14 November)
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **Task (why I used AI here):** ✍️
+- **Prompt (verbatim):** after the specification v2 and its reviews were merged:
+
+  ```text
+  do now everything you can do from spec v2
+  ```
+
+- **What it produced:** the whole v2 application in one pass: the 18-table
+  schema (`schema/002_v2.sql`), `db.py`, `config.py`, `auth.py` (Werkzeug scrypt,
+  client isolation, CSRF), `lifecycle.py` and `roi.py` rewritten or extended, the
+  new `measure.py`, seven route blueprints, 14 templates, the signed API, the 72
+  plan templates as data, the fictional shop-data generator, and 90 passing tests.
+  47 files changed. It also wrote `docs/v2-build-notes.md`, listing nine places
+  where the build departed from the specification and six bugs it fixed while
+  building (see `docs/week07-bugs.md`, rows 6–11).
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️ *(the departures were reviewed and accepted the same day,
+  PR #28; a second assistant reviewed the code the same day, PR #29)*
+- **Decisions the AI made that I did not specify:** the nine departures listed in
+  `docs/v2-build-notes.md` (CSRF, the stage on plan templates, `client_id` on
+  component months, the event type and partial unique index on automation events,
+  the refund-rate definition, the where-to-grow tolerance, the edit and active
+  routes, template defaults, fictional names), accepted or settled on 2 November; the file and
+  blueprint structure; the test cases.
+- **Commit:** `b893061 Build v2 from the specification: schema, rules, screens, API, data and tests` (PR #27)

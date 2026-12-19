@@ -15,10 +15,22 @@ from db import get_db, transaction
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 PERSON_ROLES = ("consultant", "lead", "admin")
-CLIENT_TEXT = ("name", "sector", "products", "audience", "main_channels",
-               "purchase_frequency", "business_model")
-CLIENT_NUMBERS = ("avg_order_value_eur", "contribution_margin", "monthly_budget_eur",
-                  "roi_target", "hourly_rate_eur")
+CLIENT_TEXT = (
+    "name",
+    "sector",
+    "products",
+    "audience",
+    "main_channels",
+    "purchase_frequency",
+    "business_model",
+)
+CLIENT_NUMBERS = (
+    "avg_order_value_eur",
+    "contribution_margin",
+    "monthly_budget_eur",
+    "roi_target",
+    "hourly_rate_eur",
+)
 
 
 @bp.route("/clients", methods=["GET", "POST"])
@@ -33,7 +45,9 @@ def clients():
             with transaction(conn):
                 conn.execute(
                     f"INSERT INTO clients ({', '.join(values)}) "
-                    f"VALUES ({', '.join('?' for _ in values)})", tuple(values.values()))
+                    f"VALUES ({', '.join('?' for _ in values)})",
+                    tuple(values.values()),
+                )
         except (ValueError, sqlite3.IntegrityError) as error:
             flash(f"Not saved: {error}", "error")
         else:
@@ -66,21 +80,28 @@ def users():
         roles = [r for r in request.form.getlist("roles") if r in PERSON_ROLES]
         client_ids = [int(c) for c in request.form.getlist("clients") if c.isdigit()]
         if not email or not name or len(password) < 12 or not roles:
-            flash("Not saved: email, name, at least one role and a password of 12 or more "
-                  "characters are needed.", "error")
+            flash(
+                "Not saved: email, name, at least one role and a password of 12 or more "
+                "characters are needed.",
+                "error",
+            )
             return redirect(url_for("admin.users"))
         try:
             with transaction(conn):
                 cur = conn.execute(
                     "INSERT INTO users (email, full_name, password_hash) VALUES (?, ?, ?)",
-                    (email, name, generate_password_hash(password)))
+                    (email, name, generate_password_hash(password)),
+                )
                 for role in roles:
-                    conn.execute("INSERT INTO user_roles (user_id, role) VALUES (?, ?)",
-                                 (cur.lastrowid, role))
+                    conn.execute(
+                        "INSERT INTO user_roles (user_id, role) VALUES (?, ?)",
+                        (cur.lastrowid, role),
+                    )
                 for client_id in client_ids:
                     conn.execute(
                         "INSERT INTO client_assignments (user_id, client_id) VALUES (?, ?)",
-                        (cur.lastrowid, client_id))
+                        (cur.lastrowid, client_id),
+                    )
         except sqlite3.IntegrityError as error:
             flash(f"Not saved: {error}", "error")
         else:
@@ -91,7 +112,9 @@ def users():
                   (SELECT GROUP_CONCAT(c.name, ', ') FROM client_assignments a
                    JOIN clients c ON c.id = a.client_id WHERE a.user_id = u.id) AS client_names
            FROM users u LEFT JOIN user_roles r ON r.user_id = u.id
-           GROUP BY u.id ORDER BY u.is_service, u.full_name""").fetchall()
-    clients = conn.execute("SELECT id, name FROM clients WHERE is_active = 1 ORDER BY name").fetchall()
-    return render_template("admin_users.html", people=people, clients=clients,
-                           roles=PERSON_ROLES)
+           GROUP BY u.id ORDER BY u.is_service, u.full_name"""
+    ).fetchall()
+    clients = conn.execute(
+        "SELECT id, name FROM clients WHERE is_active = 1 ORDER BY name"
+    ).fetchall()
+    return render_template("admin_users.html", people=people, clients=clients, roles=PERSON_ROLES)

@@ -12,6 +12,7 @@ may be an action's primary metric must equal lifecycle.METRICS, every `moves`
 tag of the 72 plan templates must be a catalogue metric, and every metric a
 template or the core set names must exist.
 """
+
 import json
 import sys
 from pathlib import Path
@@ -21,7 +22,10 @@ CHECK_ONLY = "--check" in sys.argv[1:]
 sys.path.insert(0, str(REPO))
 import lifecycle  # noqa: E402
 
-PLANS = {p["id"]: p for p in json.loads((REPO / "data/plan_templates.json").read_text(encoding="utf-8"))["plans"]}
+PLANS = {
+    p["id"]: p
+    for p in json.loads((REPO / "data/plan_templates.json").read_text(encoding="utf-8"))["plans"]
+}
 
 CLASSES = {
     "outcome": "The verdict — the only class that decides anything",
@@ -31,8 +35,15 @@ CLASSES = {
     "guardrail": "Stops destructive optimisation — margin % and refund rate only (decided 2 November)",
     "quality_risk": "Watches the system itself: data, automations, agents",
 }
-DISCIPLINES = ["shared", "ecommerce", "digital_marketing", "performance_marketing",
-               "digital_growth", "agentic_ai", "automations"]
+DISCIPLINES = [
+    "shared",
+    "ecommerce",
+    "digital_marketing",
+    "performance_marketing",
+    "digital_growth",
+    "agentic_ai",
+    "automations",
+]
 DISC_TITLE = {
     "shared": "Shared — outcome, Growth P&L and guardrails (PDF T1)",
     "ecommerce": "Ecommerce (PDF 01)",
@@ -46,365 +57,1114 @@ DISC_TITLE = {
 METRICS = []
 
 
-def M(key, name, disc, cls, definition, formula, unit, better, grain, source, status,
-      ext=None, primary="no", plans=(), pdf="", note="", fits=None, decision=None):
-    METRICS.append({
-        "key": key, "name": name, "discipline": disc, "class": cls,
-        "definition": definition, "formula": formula, "unit": unit, "better": better,
-        "grain": grain, "source": list(source), "status": status, "extension": ext,
-        "decision": decision, "primary": primary, "plans": list(plans), "pdf": pdf,
-        "note": note, "fits": fits,
-    })
+def M(
+    key,
+    name,
+    disc,
+    cls,
+    definition,
+    formula,
+    unit,
+    better,
+    grain,
+    source,
+    status,
+    ext=None,
+    primary="no",
+    plans=(),
+    pdf="",
+    note="",
+    fits=None,
+    decision=None,
+):
+    METRICS.append(
+        {
+            "key": key,
+            "name": name,
+            "discipline": disc,
+            "class": cls,
+            "definition": definition,
+            "formula": formula,
+            "unit": unit,
+            "better": better,
+            "grain": grain,
+            "source": list(source),
+            "status": status,
+            "extension": ext,
+            "decision": decision,
+            "primary": primary,
+            "plans": list(plans),
+            "pdf": pdf,
+            "note": note,
+            "fits": fits,
+        }
+    )
 
 
 # --- shared (T1) -----------------------------------------------------------------
-M("contribution", "Incremental contribution", "shared", "outcome",
-  "The extra contribution an action or component caused, from the store's own orders.",
-  "holdout: (contribution per assigned test customer − per assigned control customer) × test "
-  "customers; before/after: contribution in the measurement period − the equal period before. "
-  "Order contribution = net revenue − product cost − shipping − payment fee − refunds + restocked "
-  "cost; the discount is never subtracted again",
-  "eur", "higher", "action period; component month", ["orders", "refunds", "assignments"],
-  "built", primary="yes", pdf="T1 Economics — incremental outcome; ROI formula",
-  note="Store contribution (Growth P&L) is context, never this figure.")
-M("avoided_cost", "Verified avoided cost", "shared", "outcome",
-  "Paid spending that genuinely fell — a cancelled service, a smaller invoice.",
-  "paid cost before − paid cost after, from invoices, with an evidence note; confidence documented",
-  "eur", "higher", "action period; component month",
-  ["actions.measured_benefit_eur", "actions.evidence_note", "component_months.measured_benefit_eur"],
-  "built", primary="yes", pdf="T1 cost savings; 06 Economic proof — verified cash saved",
-  note="Freed hours are never avoided cost.")
-M("net_benefit", "Net benefit", "shared", "outcome",
-  "What an action earned after everything it cost.",
-  "measured benefit − setup cost − setup hours × hourly rate − operating cost − operating hours × "
-  "hourly rate", "eur", "higher", "action period", ["actions", "clients.hourly_rate_eur"], "built",
-  pdf="T1 ROI formula — numerator", note="Adopt only when net benefit ≥ the action's hurdle.")
-M("roi", "ROI (action, full payback)", "shared", "outcome",
-  "Net benefit per euro invested in the action.",
-  "net benefit ÷ (setup cost + setup hours × rate + operating cost + operating hours × rate)",
-  "ratio", "higher", "action period", ["actions", "clients.hourly_rate_eur"], "built",
-  pdf="T1 ROI formula", note="Same formula as the PDF. ROAS and MER are never ROI.")
-M("system_roi", "System ROI (continuation)", "shared", "outcome",
-  "Return of the client's running growth system in a month.",
-  "(Σ monthly benefits − Σ monthly operating costs incl. hours × rate) ÷ Σ monthly operating "
-  "costs, over running components, each benefit_key once",
-  "ratio", "higher", "client·month", ["component_months"], "built",
-  pdf="T1 ROI; 'count each saving/cost once'",
-  note="Compared with the client's roi_target; setup is not counted again.")
-M("setup_payback", "Setup payback", "shared", "outcome",
-  "How much of the setup cost the running components have earned back.",
-  "cumulative net benefit since each component started ÷ total setup cost",
-  "ratio", "higher", "client·month", ["component_months", "actions.setup_cost_eur"], "built",
-  pdf="T1 Decision economics — payback")
-M("contribution_before_marketing", "Store contribution before marketing", "shared", "driver",
-  "Growth P&L line: what the month's orders left after product, delivery and payment costs.",
-  "net revenue − refunds − (product cost − restocked cost) − shipping − payment fees",
-  "eur", "higher", "client·month", ["orders", "refunds"], "built",
-  pdf="T1 contribution before media",
-  note="Store health, never an action's benefit; incomplete when a cost is missing.")
-M("contribution_after_marketing", "Store contribution after marketing", "shared", "driver",
-  "Growth P&L line: store contribution after ad spend.",
-  "contribution before marketing − ad spend", "eur", "higher", "client·month",
-  ["orders", "refunds", "ad_spend"], "built", pdf="T1 contribution after media",
-  note="Store health, never an action's benefit.")
-M("margin_pct", "Contribution margin %", "shared", "guardrail",
-  "Share of net revenue, after refunds, left as contribution before marketing.",
-  "contribution before marketing ÷ (net revenue − refunds) × 100",
-  "percent", "higher", "client·month; action window", ["orders", "refunds"], "built",
-  primary="yes", pdf="01 Value & cost KPIs — contribution margin",
-  note="Breach: more than 2 points below the previous three months' average.")
-M("refund_rate", "Refund rate", "shared", "guardrail",
-  "Orders refunded in the period per order placed in it.",
-  "orders refunded in the period ÷ orders placed in the period × 100",
-  "percent", "lower", "client·month; action window", ["orders", "refunds"], "built",
-  primary="yes", pdf="01 After purchase — refund rate",
-  note="Breach: more than 1 point above the previous three months' average.")
+M(
+    "contribution",
+    "Incremental contribution",
+    "shared",
+    "outcome",
+    "The extra contribution an action or component caused, from the store's own orders.",
+    "holdout: (contribution per assigned test customer − per assigned control customer) × test "
+    "customers; before/after: contribution in the measurement period − the equal period before. "
+    "Order contribution = net revenue − product cost − shipping − payment fee − refunds + restocked "
+    "cost; the discount is never subtracted again",
+    "eur",
+    "higher",
+    "action period; component month",
+    ["orders", "refunds", "assignments"],
+    "built",
+    primary="yes",
+    pdf="T1 Economics — incremental outcome; ROI formula",
+    note="Store contribution (Growth P&L) is context, never this figure.",
+)
+M(
+    "avoided_cost",
+    "Verified avoided cost",
+    "shared",
+    "outcome",
+    "Paid spending that genuinely fell — a cancelled service, a smaller invoice.",
+    "paid cost before − paid cost after, from invoices, with an evidence note; confidence documented",
+    "eur",
+    "higher",
+    "action period; component month",
+    [
+        "actions.measured_benefit_eur",
+        "actions.evidence_note",
+        "component_months.measured_benefit_eur",
+    ],
+    "built",
+    primary="yes",
+    pdf="T1 cost savings; 06 Economic proof — verified cash saved",
+    note="Freed hours are never avoided cost.",
+)
+M(
+    "net_benefit",
+    "Net benefit",
+    "shared",
+    "outcome",
+    "What an action earned after everything it cost.",
+    "measured benefit − setup cost − setup hours × hourly rate − operating cost − operating hours × "
+    "hourly rate",
+    "eur",
+    "higher",
+    "action period",
+    ["actions", "clients.hourly_rate_eur"],
+    "built",
+    pdf="T1 ROI formula — numerator",
+    note="Adopt only when net benefit ≥ the action's hurdle.",
+)
+M(
+    "roi",
+    "ROI (action, full payback)",
+    "shared",
+    "outcome",
+    "Net benefit per euro invested in the action.",
+    "net benefit ÷ (setup cost + setup hours × rate + operating cost + operating hours × rate)",
+    "ratio",
+    "higher",
+    "action period",
+    ["actions", "clients.hourly_rate_eur"],
+    "built",
+    pdf="T1 ROI formula",
+    note="Same formula as the PDF. ROAS and MER are never ROI.",
+)
+M(
+    "system_roi",
+    "System ROI (continuation)",
+    "shared",
+    "outcome",
+    "Return of the client's running growth system in a month.",
+    "(Σ monthly benefits − Σ monthly operating costs incl. hours × rate) ÷ Σ monthly operating "
+    "costs, over running components, each benefit_key once",
+    "ratio",
+    "higher",
+    "client·month",
+    ["component_months"],
+    "built",
+    pdf="T1 ROI; 'count each saving/cost once'",
+    note="Compared with the client's roi_target; setup is not counted again.",
+)
+M(
+    "setup_payback",
+    "Setup payback",
+    "shared",
+    "outcome",
+    "How much of the setup cost the running components have earned back.",
+    "cumulative net benefit since each component started ÷ total setup cost",
+    "ratio",
+    "higher",
+    "client·month",
+    ["component_months", "actions.setup_cost_eur"],
+    "built",
+    pdf="T1 Decision economics — payback",
+)
+M(
+    "contribution_before_marketing",
+    "Store contribution before marketing",
+    "shared",
+    "driver",
+    "Growth P&L line: what the month's orders left after product, delivery and payment costs.",
+    "net revenue − refunds − (product cost − restocked cost) − shipping − payment fees",
+    "eur",
+    "higher",
+    "client·month",
+    ["orders", "refunds"],
+    "built",
+    pdf="T1 contribution before media",
+    note="Store health, never an action's benefit; incomplete when a cost is missing.",
+)
+M(
+    "contribution_after_marketing",
+    "Store contribution after marketing",
+    "shared",
+    "driver",
+    "Growth P&L line: store contribution after ad spend.",
+    "contribution before marketing − ad spend",
+    "eur",
+    "higher",
+    "client·month",
+    ["orders", "refunds", "ad_spend"],
+    "built",
+    pdf="T1 contribution after media",
+    note="Store health, never an action's benefit.",
+)
+M(
+    "margin_pct",
+    "Contribution margin %",
+    "shared",
+    "guardrail",
+    "Share of net revenue, after refunds, left as contribution before marketing.",
+    "contribution before marketing ÷ (net revenue − refunds) × 100",
+    "percent",
+    "higher",
+    "client·month; action window",
+    ["orders", "refunds"],
+    "built",
+    primary="yes",
+    pdf="01 Value & cost KPIs — contribution margin",
+    note="Breach: more than 2 points below the previous three months' average.",
+)
+M(
+    "refund_rate",
+    "Refund rate",
+    "shared",
+    "guardrail",
+    "Orders refunded in the period per order placed in it.",
+    "orders refunded in the period ÷ orders placed in the period × 100",
+    "percent",
+    "lower",
+    "client·month; action window",
+    ["orders", "refunds"],
+    "built",
+    primary="yes",
+    pdf="01 After purchase — refund rate",
+    note="Breach: more than 1 point above the previous three months' average.",
+)
 
 # --- ecommerce (01) --------------------------------------------------------------
-M("sessions", "Sessions", "ecommerce", "driver", "Visits to the store, by channel when scoped.",
-  "Σ sessions", "count", "higher", "client·month·channel", ["sessions"], "built",
-  primary="yes", pdf="01 Funnel KPIs — sessions")
-M("orders", "Orders", "ecommerce", "driver", "Orders placed.", "count of orders", "count",
-  "higher", "client·month·channel", ["orders"], "built", primary="yes",
-  pdf="01 Funnel KPIs — orders")
-M("revenue", "Net revenue", "ecommerce", "driver", "Sales after discounts, excluding tax.",
-  "Σ net revenue (refunds are their own P&L line)", "eur", "higher", "client·month·channel",
-  ["orders.net_revenue_eur"], "built", primary="yes",
-  pdf="T1 net sales excluding tax / refunds")
-M("conversion", "Conversion rate", "ecommerce", "driver", "Orders per session.",
-  "orders ÷ sessions", "ratio", "higher", "client·month·channel", ["orders", "sessions"],
-  "built", primary="yes", pdf="01 Funnel KPIs — CVR")
-M("average_order_value", "Average order value", "ecommerce", "driver", "Net revenue per order.",
-  "net revenue ÷ orders", "eur", "higher", "client·month·channel", ["orders"], "built",
-  primary="yes", pdf="T1 / 04 — AOV")
-M("contribution_per_session", "Contribution per session", "ecommerce", "driver",
-  "Store contribution per visit — the per-visitor rate most ecommerce plans decide on.",
-  "contribution before marketing ÷ sessions", "eur", "higher", "client·month",
-  ["orders", "refunds", "sessions"], "data_ready", primary="proposed",
-  plans=[1, 2, 3, 4, 5, 6, 8, 9, 13, 14, 15, 18, 23, 34, 46, 54, 55],
-  pdf="01 Value & cost KPIs — revenue / visitor (contribution form)",
-  note="An action's result is still its incremental contribution; this is the store's rate.")
-M("discount_rate", "Discount rate", "ecommerce", "diagnostic",
-  "Share of gross sales given away as discounts.",
-  "Σ discounts ÷ (Σ net revenue + Σ discounts)", "ratio", "lower", "client·month",
-  ["orders.discount_eur", "orders.net_revenue_eur"], "data_ready", plans=[3],
-  pdf="01 Price & offer — discounts, coupons, thresholds",
-  note="A lever, read with margin %; discounts are already inside net revenue.")
-M("cost_to_serve_per_order", "Cost to serve per order", "ecommerce", "efficiency",
-  "Delivery and payment cost of an average order.",
-  "(Σ shipping cost + Σ payment fees) ÷ orders", "eur", "lower", "client·month",
-  ["orders.shipping_cost_eur", "orders.payment_fee_eur"], "data_ready", primary="proposed",
-  plans=[11], pdf="01 Value & cost KPIs — fulfilment / payment / shipping cost per order")
-M("refund_value_rate", "Refund value rate", "ecommerce", "diagnostic",
-  "Share of net revenue given back as refunds.",
-  "Σ refunds recorded in the period ÷ Σ net revenue", "ratio", "lower", "client·month",
-  ["refunds.amount_eur", "orders.net_revenue_eur"], "data_ready", plans=[12],
-  pdf="01 After purchase — refund value", note="Shown beside the refund-rate guardrail.")
-M("units_per_order", "Units per order", "ecommerce", "driver", "Items in an average order.",
-  "Σ units ÷ orders", "ratio", "higher", "client·month", ["orders.units (E4)"], "needs_data",
-  "E4", primary="proposed", plans=[1, 8, 9, 46], pdf="01 Funnel KPIs — units / order")
-M("add_to_cart_rate", "Add-to-cart rate", "ecommerce", "diagnostic",
-  "Sessions in which something was added to the cart.",
-  "sessions with an add-to-cart ÷ sessions", "ratio", "higher", "client·month·channel·device",
-  ["sessions.add_to_carts (E1)"], "needs_data", "E1", primary="proposed",
-  plans=[1, 4, 5, 15, 23, 54, 55], pdf="01 Funnel KPIs — add-to-cart rate")
-M("checkout_completion_rate", "Checkout completion rate", "ecommerce", "diagnostic",
-  "Checkouts that became orders.", "orders ÷ sessions that started checkout", "ratio",
-  "higher", "client·month·device", ["sessions.checkouts_started (E1)", "orders"],
-  "needs_data", "E1", primary="proposed", plans=[7],
-  pdf="01 Funnel KPIs — checkout start / completion")
-M("cart_abandonment_rate", "Cart abandonment rate", "ecommerce", "diagnostic",
-  "Carts that never became orders.", "1 − orders ÷ sessions with an add-to-cart", "ratio",
-  "lower", "client·month·device", ["sessions.add_to_carts (E1)", "orders"], "needs_data", "E1",
-  primary="proposed", plans=[7, 65], pdf="01 Funnel KPIs — cart abandonment")
-M("mobile_conversion", "Mobile conversion rate", "ecommerce", "driver", "Orders per mobile session.",
-  "mobile orders ÷ mobile sessions", "ratio", "higher", "client·month",
-  ["sessions.device (E1)", "orders.device (E1)"], "needs_data", "E1", primary="proposed",
-  plans=[6], pdf="01 Experience — mobile UX / performance")
-M("avoidable_return_share", "Avoidable return share", "ecommerce", "diagnostic",
-  "Refunds the store could have prevented.",
-  "refunds with reason damaged, wrong item, not as described or late delivery ÷ all refunds",
-  "ratio", "lower", "client·month", ["refunds.reason (E5)"], "needs_data", "E5",
-  primary="proposed", plans=[12, 40], pdf="01 After purchase — return reason")
+M(
+    "sessions",
+    "Sessions",
+    "ecommerce",
+    "driver",
+    "Visits to the store, by channel when scoped.",
+    "Σ sessions",
+    "count",
+    "higher",
+    "client·month·channel",
+    ["sessions"],
+    "built",
+    primary="yes",
+    pdf="01 Funnel KPIs — sessions",
+)
+M(
+    "orders",
+    "Orders",
+    "ecommerce",
+    "driver",
+    "Orders placed.",
+    "count of orders",
+    "count",
+    "higher",
+    "client·month·channel",
+    ["orders"],
+    "built",
+    primary="yes",
+    pdf="01 Funnel KPIs — orders",
+)
+M(
+    "revenue",
+    "Net revenue",
+    "ecommerce",
+    "driver",
+    "Sales after discounts, excluding tax.",
+    "Σ net revenue (refunds are their own P&L line)",
+    "eur",
+    "higher",
+    "client·month·channel",
+    ["orders.net_revenue_eur"],
+    "built",
+    primary="yes",
+    pdf="T1 net sales excluding tax / refunds",
+)
+M(
+    "conversion",
+    "Conversion rate",
+    "ecommerce",
+    "driver",
+    "Orders per session.",
+    "orders ÷ sessions",
+    "ratio",
+    "higher",
+    "client·month·channel",
+    ["orders", "sessions"],
+    "built",
+    primary="yes",
+    pdf="01 Funnel KPIs — CVR",
+)
+M(
+    "average_order_value",
+    "Average order value",
+    "ecommerce",
+    "driver",
+    "Net revenue per order.",
+    "net revenue ÷ orders",
+    "eur",
+    "higher",
+    "client·month·channel",
+    ["orders"],
+    "built",
+    primary="yes",
+    pdf="T1 / 04 — AOV",
+)
+M(
+    "contribution_per_session",
+    "Contribution per session",
+    "ecommerce",
+    "driver",
+    "Store contribution per visit — the per-visitor rate most ecommerce plans decide on.",
+    "contribution before marketing ÷ sessions",
+    "eur",
+    "higher",
+    "client·month",
+    ["orders", "refunds", "sessions"],
+    "data_ready",
+    primary="proposed",
+    plans=[1, 2, 3, 4, 5, 6, 8, 9, 13, 14, 15, 18, 23, 34, 46, 54, 55],
+    pdf="01 Value & cost KPIs — revenue / visitor (contribution form)",
+    note="An action's result is still its incremental contribution; this is the store's rate.",
+)
+M(
+    "discount_rate",
+    "Discount rate",
+    "ecommerce",
+    "diagnostic",
+    "Share of gross sales given away as discounts.",
+    "Σ discounts ÷ (Σ net revenue + Σ discounts)",
+    "ratio",
+    "lower",
+    "client·month",
+    ["orders.discount_eur", "orders.net_revenue_eur"],
+    "data_ready",
+    plans=[3],
+    pdf="01 Price & offer — discounts, coupons, thresholds",
+    note="A lever, read with margin %; discounts are already inside net revenue.",
+)
+M(
+    "cost_to_serve_per_order",
+    "Cost to serve per order",
+    "ecommerce",
+    "efficiency",
+    "Delivery and payment cost of an average order.",
+    "(Σ shipping cost + Σ payment fees) ÷ orders",
+    "eur",
+    "lower",
+    "client·month",
+    ["orders.shipping_cost_eur", "orders.payment_fee_eur"],
+    "data_ready",
+    primary="proposed",
+    plans=[11],
+    pdf="01 Value & cost KPIs — fulfilment / payment / shipping cost per order",
+)
+M(
+    "refund_value_rate",
+    "Refund value rate",
+    "ecommerce",
+    "diagnostic",
+    "Share of net revenue given back as refunds.",
+    "Σ refunds recorded in the period ÷ Σ net revenue",
+    "ratio",
+    "lower",
+    "client·month",
+    ["refunds.amount_eur", "orders.net_revenue_eur"],
+    "data_ready",
+    plans=[12],
+    pdf="01 After purchase — refund value",
+    note="Shown beside the refund-rate guardrail.",
+)
+M(
+    "units_per_order",
+    "Units per order",
+    "ecommerce",
+    "driver",
+    "Items in an average order.",
+    "Σ units ÷ orders",
+    "ratio",
+    "higher",
+    "client·month",
+    ["orders.units (E4)"],
+    "needs_data",
+    "E4",
+    primary="proposed",
+    plans=[1, 8, 9, 46],
+    pdf="01 Funnel KPIs — units / order",
+)
+M(
+    "add_to_cart_rate",
+    "Add-to-cart rate",
+    "ecommerce",
+    "diagnostic",
+    "Sessions in which something was added to the cart.",
+    "sessions with an add-to-cart ÷ sessions",
+    "ratio",
+    "higher",
+    "client·month·channel·device",
+    ["sessions.add_to_carts (E1)"],
+    "needs_data",
+    "E1",
+    primary="proposed",
+    plans=[1, 4, 5, 15, 23, 54, 55],
+    pdf="01 Funnel KPIs — add-to-cart rate",
+)
+M(
+    "checkout_completion_rate",
+    "Checkout completion rate",
+    "ecommerce",
+    "diagnostic",
+    "Checkouts that became orders.",
+    "orders ÷ sessions that started checkout",
+    "ratio",
+    "higher",
+    "client·month·device",
+    ["sessions.checkouts_started (E1)", "orders"],
+    "needs_data",
+    "E1",
+    primary="proposed",
+    plans=[7],
+    pdf="01 Funnel KPIs — checkout start / completion",
+)
+M(
+    "cart_abandonment_rate",
+    "Cart abandonment rate",
+    "ecommerce",
+    "diagnostic",
+    "Carts that never became orders.",
+    "1 − orders ÷ sessions with an add-to-cart",
+    "ratio",
+    "lower",
+    "client·month·device",
+    ["sessions.add_to_carts (E1)", "orders"],
+    "needs_data",
+    "E1",
+    primary="proposed",
+    plans=[7, 65],
+    pdf="01 Funnel KPIs — cart abandonment",
+)
+M(
+    "mobile_conversion",
+    "Mobile conversion rate",
+    "ecommerce",
+    "driver",
+    "Orders per mobile session.",
+    "mobile orders ÷ mobile sessions",
+    "ratio",
+    "higher",
+    "client·month",
+    ["sessions.device (E1)", "orders.device (E1)"],
+    "needs_data",
+    "E1",
+    primary="proposed",
+    plans=[6],
+    pdf="01 Experience — mobile UX / performance",
+)
+M(
+    "avoidable_return_share",
+    "Avoidable return share",
+    "ecommerce",
+    "diagnostic",
+    "Refunds the store could have prevented.",
+    "refunds with reason damaged, wrong item, not as described or late delivery ÷ all refunds",
+    "ratio",
+    "lower",
+    "client·month",
+    ["refunds.reason (E5)"],
+    "needs_data",
+    "E5",
+    primary="proposed",
+    plans=[12, 40],
+    pdf="01 After purchase — return reason",
+)
 
 # --- digital marketing and CRM (02) ----------------------------------------------
-M("new_customers", "New customers", "digital_marketing", "driver", "First-time buyers.",
-  "orders with is_new_customer = 1", "count", "higher", "client·month·channel",
-  ["orders.is_new_customer"], "built", primary="yes",
-  pdf="02 Lifecycle — first customer; 04 new customers")
-M("email_click_rate", "Message click rate", "digital_marketing", "diagnostic",
-  "Delivered messages that were clicked.", "clicks ÷ delivered", "ratio", "higher",
-  "client·month·stream", ["messages_daily (E3)"], "needs_data", "E3",
-  plans=[20, 21, 64, 65, 66], pdf="02 CRM KPIs — click rate",
-  note="Engagement only. Email-platform-attributed revenue is never used: the holdout is.")
-M("unsubscribe_rate", "Unsubscribe rate", "digital_marketing", "diagnostic",
-  "Delivered messages that made the contact opt out.", "unsubscribes ÷ delivered", "ratio",
-  "lower", "client·month·stream", ["messages_daily (E3)"], "needs_data", "E3",
-  plans=[20, 21, 65, 66], pdf="02 CRM KPIs — unsubscribe; Channel quality — message fatigue",
-  note="Watched like a guardrail on message-heavy actions; the two fixed guardrails stay the "
-       "only ones that flag a breach (decided 2 November).")
-M("messages_per_contact", "Message pressure", "digital_marketing", "diagnostic",
-  "Messages each contactable contact received in the month.",
-  "Σ delivered in the month ÷ contactable contacts", "ratio", "neither", "client·month",
-  ["messages_daily (E3)"], "needs_data", "E3", plans=[20, 66],
-  pdf="02 Channel quality — message pressure / fatigue",
-  note="Too high drives unsubscribes; too low leaves the list unused.")
-M("delivery_rate", "Delivery rate", "digital_marketing", "quality_risk",
-  "Messages that reached an inbox or a phone.", "delivered ÷ sent", "ratio", "higher",
-  "client·month·stream", ["messages_daily (E3)"], "needs_data", "E3", plans=[20, 65, 66],
-  pdf="02 CRM KPIs — delivery / bounce; inbox placement")
+M(
+    "new_customers",
+    "New customers",
+    "digital_marketing",
+    "driver",
+    "First-time buyers.",
+    "orders with is_new_customer = 1",
+    "count",
+    "higher",
+    "client·month·channel",
+    ["orders.is_new_customer"],
+    "built",
+    primary="yes",
+    pdf="02 Lifecycle — first customer; 04 new customers",
+)
+M(
+    "email_click_rate",
+    "Message click rate",
+    "digital_marketing",
+    "diagnostic",
+    "Delivered messages that were clicked.",
+    "clicks ÷ delivered",
+    "ratio",
+    "higher",
+    "client·month·stream",
+    ["messages_daily (E3)"],
+    "needs_data",
+    "E3",
+    plans=[20, 21, 64, 65, 66],
+    pdf="02 CRM KPIs — click rate",
+    note="Engagement only. Email-platform-attributed revenue is never used: the holdout is.",
+)
+M(
+    "unsubscribe_rate",
+    "Unsubscribe rate",
+    "digital_marketing",
+    "diagnostic",
+    "Delivered messages that made the contact opt out.",
+    "unsubscribes ÷ delivered",
+    "ratio",
+    "lower",
+    "client·month·stream",
+    ["messages_daily (E3)"],
+    "needs_data",
+    "E3",
+    plans=[20, 21, 65, 66],
+    pdf="02 CRM KPIs — unsubscribe; Channel quality — message fatigue",
+    note="Watched like a guardrail on message-heavy actions; the two fixed guardrails stay the "
+    "only ones that flag a breach (decided 2 November).",
+)
+M(
+    "messages_per_contact",
+    "Message pressure",
+    "digital_marketing",
+    "diagnostic",
+    "Messages each contactable contact received in the month.",
+    "Σ delivered in the month ÷ contactable contacts",
+    "ratio",
+    "neither",
+    "client·month",
+    ["messages_daily (E3)"],
+    "needs_data",
+    "E3",
+    plans=[20, 66],
+    pdf="02 Channel quality — message pressure / fatigue",
+    note="Too high drives unsubscribes; too low leaves the list unused.",
+)
+M(
+    "delivery_rate",
+    "Delivery rate",
+    "digital_marketing",
+    "quality_risk",
+    "Messages that reached an inbox or a phone.",
+    "delivered ÷ sent",
+    "ratio",
+    "higher",
+    "client·month·stream",
+    ["messages_daily (E3)"],
+    "needs_data",
+    "E3",
+    plans=[20, 65, 66],
+    pdf="02 CRM KPIs — delivery / bounce; inbox placement",
+)
 
 # --- performance marketing (04) --------------------------------------------------
-M("contribution_after_media", "Incremental contribution after media", "performance_marketing",
-  "outcome",
-  "What a media change earned: the extra contribution in its channel minus the extra spend — "
-  "or plus the spend it saved.",
-  "incremental contribution of the orders in the action's channel − change in that channel's ad "
-  "spend, over the same periods and comparison", "eur", "higher", "action period",
-  ["orders.channel", "ad_spend"], "data_ready", plans=[24, 26, 27, 28, 29, 30, 31, 32, 33, 35],
-  pdf="04 Measurement — incremental profit; T1 contribution after media",
-  note="Not measured today: the app's contribution result ignores ad spend and uses the whole "
-       "store — see D1.", decision="D1")
-M("ad_spend", "Ad spend", "performance_marketing", "driver", "Paid media cost.", "Σ spend",
-  "eur", "neither", "client·month·channel", ["ad_spend"], "built",
-  pdf="04 Campaign — budget / spend", note="An input, shown so CPA, CAC and MER can be read.")
-M("cpa", "Cost per order (CPA)", "performance_marketing", "efficiency", "Media cost of an order.",
-  "ad spend ÷ orders (by channel: channel spend ÷ channel orders)", "eur", "lower",
-  "client·month·channel", ["ad_spend", "orders"], "built", primary="yes",
-  pdf="04 Delivery to value — CPA")
-M("cac", "Customer acquisition cost (CAC)", "performance_marketing", "efficiency",
-  "Media cost of a new customer.", "ad spend ÷ new customers", "eur", "lower",
-  "client·month·channel", ["ad_spend", "orders.is_new_customer"], "built", primary="yes",
-  pdf="04 Measurement — paid CAC",
-  note="Paid CAC; blended or fully loaded CAC would add agency and tool costs.")
-M("cost_per_session", "Cost per paid session", "performance_marketing", "efficiency",
-  "Media cost of a visit from a paid channel.", "channel spend ÷ channel sessions", "eur",
-  "lower", "client·month·channel", ["ad_spend", "sessions"], "data_ready", primary="proposed",
-  plans=[27, 29, 30, 33], pdf="04 Delivery to value — CPC (landing-session form)",
-  note="Stands in for CPC until clicks exist (E2).")
-M("cpc", "Cost per click (CPC)", "performance_marketing", "efficiency", "Media cost of a click.",
-  "spend ÷ clicks", "eur", "lower", "client·month·channel", ["ad_spend.clicks (E2)"],
-  "needs_data", "E2", plans=[27, 29, 30], pdf="04 Delivery to value — CPC")
-M("cpm", "Cost per thousand impressions (CPM)", "performance_marketing", "efficiency",
-  "Media cost of reach.", "spend ÷ impressions × 1,000", "eur", "lower", "client·month·channel",
-  ["ad_spend.impressions (E2)"], "needs_data", "E2", plans=[27, 32],
-  pdf="04 Delivery to value — CPM")
-M("ctr", "Click-through rate (CTR)", "performance_marketing", "diagnostic",
-  "Impressions that were clicked.", "clicks ÷ impressions", "ratio", "higher",
-  "client·month·channel", ["ad_spend.clicks", "ad_spend.impressions (E2)"], "needs_data", "E2",
-  plans=[27, 32, 33], pdf="04 Delivery to value — CTR",
-  note="A creative and feed diagnostic; never a result.")
-M("roas", "ROAS", "performance_marketing", "diagnostic", "Store revenue per euro of channel spend.",
-  "channel net revenue (store orders) ÷ channel spend", "ratio", "higher", "client·month·channel",
-  ["orders", "ad_spend"], "built", pdf="04 Delivery to value — ROAS",
-  note="Never ROI (spec §9: the promotion with ROAS 3.0 had ROI −0.17).")
-M("break_even_roas", "Break-even ROAS", "performance_marketing", "diagnostic",
-  "The ROAS at which a channel's orders only just pay for their own media.",
-  "1 ÷ contribution margin before marketing (as a ratio)", "ratio", "neither", "client·month",
-  ["orders", "refunds"], "data_ready", plans=[24, 26, 28],
-  pdf="T1 Decision economics — break-even CAC / ROAS",
-  note="Read beside ROAS: Luna 2.86, Brote 1.67, Roble 4.00 at their profile margins.")
-M("mer", "Marketing efficiency ratio (MER)", "performance_marketing", "diagnostic",
-  "Store revenue per euro of total ad spend.",
-  "net revenue ÷ total ad spend (cost scope: ad spend only)", "ratio", "higher", "client·month",
-  ["orders", "ad_spend"], "data_ready", plans=[24, 28],
-  pdf="04 Optimisation — MER with defined cost scope", note="MER is not ROI.")
-M("new_customer_share", "New-customer share", "performance_marketing", "diagnostic",
-  "Share of orders from first-time buyers.",
-  "new-customer orders ÷ orders (by channel when scoped)", "ratio", "neither",
-  "client·month·channel", ["orders.is_new_customer"], "data_ready", plans=[22, 31],
-  pdf="04 Optimisation — new vs existing customer mix",
-  note="Plan 31 warns against chasing it: prospecting spend that buys back existing customers is "
-       "the waste to find.")
-M("platform_overcount", "Platform overcount", "performance_marketing", "quality_risk",
-  "How far the ad platform's purchase count exceeds the store's own orders from that channel.",
-  "platform-reported purchases ÷ store orders from the channel", "ratio", "lower",
-  "client·month·channel", ["ad_spend.platform_purchases (E2)", "orders.channel"], "needs_data",
-  "E2", plans=[25, 26, 36],
-  pdf="04 Measurement — attribution model / window, cross-channel overlap",
-  note="Shows on screen why platform-attributed revenue is never a result.")
-M("tracking_capture_rate", "Tracking capture rate", "performance_marketing", "quality_risk",
-  "Store orders that the analytics purchase tag recorded.", "tagged purchases ÷ store orders",
-  "ratio", "higher", "client·month", ["sessions.tracked_purchases (E1)", "orders"],
-  "needs_data", "E1", plans=[25, 37],
-  pdf="T2 Reliability — order reconciliation, event deduplication",
-  note="Plan 25's acceptance criterion is capture ≥ 98%.")
+M(
+    "contribution_after_media",
+    "Incremental contribution after media",
+    "performance_marketing",
+    "outcome",
+    "What a media change earned: the extra contribution in its channel minus the extra spend — "
+    "or plus the spend it saved.",
+    "incremental contribution of the orders in the action's channel − change in that channel's ad "
+    "spend, over the same periods and comparison",
+    "eur",
+    "higher",
+    "action period",
+    ["orders.channel", "ad_spend"],
+    "data_ready",
+    plans=[24, 26, 27, 28, 29, 30, 31, 32, 33, 35],
+    pdf="04 Measurement — incremental profit; T1 contribution after media",
+    note="Not measured today: the app's contribution result ignores ad spend and uses the whole "
+    "store — see D1.",
+    decision="D1",
+)
+M(
+    "ad_spend",
+    "Ad spend",
+    "performance_marketing",
+    "driver",
+    "Paid media cost.",
+    "Σ spend",
+    "eur",
+    "neither",
+    "client·month·channel",
+    ["ad_spend"],
+    "built",
+    pdf="04 Campaign — budget / spend",
+    note="An input, shown so CPA, CAC and MER can be read.",
+)
+M(
+    "cpa",
+    "Cost per order (CPA)",
+    "performance_marketing",
+    "efficiency",
+    "Media cost of an order.",
+    "ad spend ÷ orders (by channel: channel spend ÷ channel orders)",
+    "eur",
+    "lower",
+    "client·month·channel",
+    ["ad_spend", "orders"],
+    "built",
+    primary="yes",
+    pdf="04 Delivery to value — CPA",
+)
+M(
+    "cac",
+    "Customer acquisition cost (CAC)",
+    "performance_marketing",
+    "efficiency",
+    "Media cost of a new customer.",
+    "ad spend ÷ new customers",
+    "eur",
+    "lower",
+    "client·month·channel",
+    ["ad_spend", "orders.is_new_customer"],
+    "built",
+    primary="yes",
+    pdf="04 Measurement — paid CAC",
+    note="Paid CAC; blended or fully loaded CAC would add agency and tool costs.",
+)
+M(
+    "cost_per_session",
+    "Cost per paid session",
+    "performance_marketing",
+    "efficiency",
+    "Media cost of a visit from a paid channel.",
+    "channel spend ÷ channel sessions",
+    "eur",
+    "lower",
+    "client·month·channel",
+    ["ad_spend", "sessions"],
+    "data_ready",
+    primary="proposed",
+    plans=[27, 29, 30, 33],
+    pdf="04 Delivery to value — CPC (landing-session form)",
+    note="Stands in for CPC until clicks exist (E2).",
+)
+M(
+    "cpc",
+    "Cost per click (CPC)",
+    "performance_marketing",
+    "efficiency",
+    "Media cost of a click.",
+    "spend ÷ clicks",
+    "eur",
+    "lower",
+    "client·month·channel",
+    ["ad_spend.clicks (E2)"],
+    "needs_data",
+    "E2",
+    plans=[27, 29, 30],
+    pdf="04 Delivery to value — CPC",
+)
+M(
+    "cpm",
+    "Cost per thousand impressions (CPM)",
+    "performance_marketing",
+    "efficiency",
+    "Media cost of reach.",
+    "spend ÷ impressions × 1,000",
+    "eur",
+    "lower",
+    "client·month·channel",
+    ["ad_spend.impressions (E2)"],
+    "needs_data",
+    "E2",
+    plans=[27, 32],
+    pdf="04 Delivery to value — CPM",
+)
+M(
+    "ctr",
+    "Click-through rate (CTR)",
+    "performance_marketing",
+    "diagnostic",
+    "Impressions that were clicked.",
+    "clicks ÷ impressions",
+    "ratio",
+    "higher",
+    "client·month·channel",
+    ["ad_spend.clicks", "ad_spend.impressions (E2)"],
+    "needs_data",
+    "E2",
+    plans=[27, 32, 33],
+    pdf="04 Delivery to value — CTR",
+    note="A creative and feed diagnostic; never a result.",
+)
+M(
+    "roas",
+    "ROAS",
+    "performance_marketing",
+    "diagnostic",
+    "Store revenue per euro of channel spend.",
+    "channel net revenue (store orders) ÷ channel spend",
+    "ratio",
+    "higher",
+    "client·month·channel",
+    ["orders", "ad_spend"],
+    "built",
+    pdf="04 Delivery to value — ROAS",
+    note="Never ROI (spec §9: the promotion with ROAS 3.0 had ROI −0.17).",
+)
+M(
+    "break_even_roas",
+    "Break-even ROAS",
+    "performance_marketing",
+    "diagnostic",
+    "The ROAS at which a channel's orders only just pay for their own media.",
+    "1 ÷ contribution margin before marketing (as a ratio)",
+    "ratio",
+    "neither",
+    "client·month",
+    ["orders", "refunds"],
+    "data_ready",
+    plans=[24, 26, 28],
+    pdf="T1 Decision economics — break-even CAC / ROAS",
+    note="Read beside ROAS: Luna 2.86, Brote 1.67, Roble 4.00 at their profile margins.",
+)
+M(
+    "mer",
+    "Marketing efficiency ratio (MER)",
+    "performance_marketing",
+    "diagnostic",
+    "Store revenue per euro of total ad spend.",
+    "net revenue ÷ total ad spend (cost scope: ad spend only)",
+    "ratio",
+    "higher",
+    "client·month",
+    ["orders", "ad_spend"],
+    "data_ready",
+    plans=[24, 28],
+    pdf="04 Optimisation — MER with defined cost scope",
+    note="MER is not ROI.",
+)
+M(
+    "new_customer_share",
+    "New-customer share",
+    "performance_marketing",
+    "diagnostic",
+    "Share of orders from first-time buyers.",
+    "new-customer orders ÷ orders (by channel when scoped)",
+    "ratio",
+    "neither",
+    "client·month·channel",
+    ["orders.is_new_customer"],
+    "data_ready",
+    plans=[22, 31],
+    pdf="04 Optimisation — new vs existing customer mix",
+    note="Plan 31 warns against chasing it: prospecting spend that buys back existing customers is "
+    "the waste to find.",
+)
+M(
+    "platform_overcount",
+    "Platform overcount",
+    "performance_marketing",
+    "quality_risk",
+    "How far the ad platform's purchase count exceeds the store's own orders from that channel.",
+    "platform-reported purchases ÷ store orders from the channel",
+    "ratio",
+    "lower",
+    "client·month·channel",
+    ["ad_spend.platform_purchases (E2)", "orders.channel"],
+    "needs_data",
+    "E2",
+    plans=[25, 26, 36],
+    pdf="04 Measurement — attribution model / window, cross-channel overlap",
+    note="Shows on screen why platform-attributed revenue is never a result.",
+)
+M(
+    "tracking_capture_rate",
+    "Tracking capture rate",
+    "performance_marketing",
+    "quality_risk",
+    "Store orders that the analytics purchase tag recorded.",
+    "tagged purchases ÷ store orders",
+    "ratio",
+    "higher",
+    "client·month",
+    ["sessions.tracked_purchases (E1)", "orders"],
+    "needs_data",
+    "E1",
+    plans=[25, 37],
+    pdf="T2 Reliability — order reconciliation, event deduplication",
+    note="Plan 25's acceptance criterion is capture ≥ 98%.",
+)
 
 # --- digital growth (03) ---------------------------------------------------------
-M("repeat_rate", "Repeat-purchase rate", "digital_growth", "driver",
-  "Customers who bought more than once recently.",
-  "customers with two or more orders in the trailing 90 days ÷ customers with one or more",
-  "ratio", "higher", "client·month", ["orders.customer_ref"], "built", primary="yes",
-  pdf="03 Cohorts — repeat rate")
-M("second_order_rate_90d", "Second-order rate within 90 days", "digital_growth", "driver",
-  "First-time customers who came back within 90 days.",
-  "first-time customers of a month who order again within 90 days ÷ first-time customers of "
-  "that month", "ratio", "higher", "first-order cohort month",
-  ["orders.customer_ref", "orders.is_new_customer"], "data_ready", primary="proposed",
-  plans=[20, 21, 39, 40, 41, 42, 43, 66],
-  pdf="03 Cohorts — new / returning; Growth detail — purchase frequency",
-  note="A cohort needs 90 days after its month, so the latest three cohorts show as incomplete.",
-  fits=["occasional", "monthly"])
-M("orders_per_customer", "Orders per customer (180 days)", "digital_growth", "driver",
-  "How often a customer buys.", "orders ÷ distinct customers over the trailing 180 days",
-  "ratio", "higher", "client·month", ["orders.customer_ref"], "data_ready", primary="proposed",
-  plans=[43], pdf="03 Growth detail — purchase frequency", fits=["occasional", "monthly"])
-M("days_to_second_order", "Days to second order", "digital_growth", "diagnostic",
-  "How long a returning customer took to buy again.",
-  "median days between first and second order, for customers with a second order", "days",
-  "lower", "first-order cohort month", ["orders.customer_ref", "orders.ordered_at"],
-  "data_ready", plans=[41, 43],
-  pdf="03 Growth detail — interpurchase time, time to first value",
-  fits=["occasional", "monthly"])
-M("reactivation_rate", "Reactivation rate", "digital_growth", "driver",
-  "Lapsed customers who bought again.",
-  "lapsed customers who order in the month ÷ customers lapsed at its start; lapsed = no order "
-  "for 180 days (occasional stores) or 60 days (monthly stores)", "ratio", "higher",
-  "client·month", ["orders.customer_ref"], "data_ready", primary="proposed", plans=[20, 35],
-  pdf="02 Lifecycle — lapsed, reactivated",
-  note="Not used for rare-purchase stores such as Roble.", fits=["occasional", "monthly"])
-M("cohort_contribution_d90", "Cohort contribution at 90 days", "digital_growth", "driver",
-  "What a new customer has actually earned the store in their first 90 days.",
-  "contribution of a first-time customer's orders in the 90 days from the first order, averaged "
-  "over the cohort", "eur", "higher", "first-order cohort month", ["orders", "refunds"],
-  "data_ready", primary="proposed", plans=[21, 39, 40, 42, 43, 48],
-  pdf="03 Cohorts — cohort revenue, LTV; T1 revenue- vs contribution-LTV",
-  note="Realised, never forecast: LTV forecasting stays out of scope (spec §13).")
-M("contribution_to_cac_d90", "90-day contribution to CAC", "digital_growth", "efficiency",
-  "Whether a new customer's first 90 days paid back what it cost to acquire them.",
-  "cohort contribution at 90 days ÷ CAC of the cohort month", "ratio", "higher",
-  "first-order cohort month", ["orders", "refunds", "ad_spend"], "data_ready",
-  plans=[22, 24, 28, 31, 44, 48],
-  pdf="T1 Decision economics — contribution-LTV:CAC, CAC payback",
-  note="Above 1.0, the first 90 days covered paid acquisition.")
+M(
+    "repeat_rate",
+    "Repeat-purchase rate",
+    "digital_growth",
+    "driver",
+    "Customers who bought more than once recently.",
+    "customers with two or more orders in the trailing 90 days ÷ customers with one or more",
+    "ratio",
+    "higher",
+    "client·month",
+    ["orders.customer_ref"],
+    "built",
+    primary="yes",
+    pdf="03 Cohorts — repeat rate",
+)
+M(
+    "second_order_rate_90d",
+    "Second-order rate within 90 days",
+    "digital_growth",
+    "driver",
+    "First-time customers who came back within 90 days.",
+    "first-time customers of a month who order again within 90 days ÷ first-time customers of "
+    "that month",
+    "ratio",
+    "higher",
+    "first-order cohort month",
+    ["orders.customer_ref", "orders.is_new_customer"],
+    "data_ready",
+    primary="proposed",
+    plans=[20, 21, 39, 40, 41, 42, 43, 66],
+    pdf="03 Cohorts — new / returning; Growth detail — purchase frequency",
+    note="A cohort needs 90 days after its month, so the latest three cohorts show as incomplete.",
+    fits=["occasional", "monthly"],
+)
+M(
+    "orders_per_customer",
+    "Orders per customer (180 days)",
+    "digital_growth",
+    "driver",
+    "How often a customer buys.",
+    "orders ÷ distinct customers over the trailing 180 days",
+    "ratio",
+    "higher",
+    "client·month",
+    ["orders.customer_ref"],
+    "data_ready",
+    primary="proposed",
+    plans=[43],
+    pdf="03 Growth detail — purchase frequency",
+    fits=["occasional", "monthly"],
+)
+M(
+    "days_to_second_order",
+    "Days to second order",
+    "digital_growth",
+    "diagnostic",
+    "How long a returning customer took to buy again.",
+    "median days between first and second order, for customers with a second order",
+    "days",
+    "lower",
+    "first-order cohort month",
+    ["orders.customer_ref", "orders.ordered_at"],
+    "data_ready",
+    plans=[41, 43],
+    pdf="03 Growth detail — interpurchase time, time to first value",
+    fits=["occasional", "monthly"],
+)
+M(
+    "reactivation_rate",
+    "Reactivation rate",
+    "digital_growth",
+    "driver",
+    "Lapsed customers who bought again.",
+    "lapsed customers who order in the month ÷ customers lapsed at its start; lapsed = no order "
+    "for 180 days (occasional stores) or 60 days (monthly stores)",
+    "ratio",
+    "higher",
+    "client·month",
+    ["orders.customer_ref"],
+    "data_ready",
+    primary="proposed",
+    plans=[20, 35],
+    pdf="02 Lifecycle — lapsed, reactivated",
+    note="Not used for rare-purchase stores such as Roble.",
+    fits=["occasional", "monthly"],
+)
+M(
+    "cohort_contribution_d90",
+    "Cohort contribution at 90 days",
+    "digital_growth",
+    "driver",
+    "What a new customer has actually earned the store in their first 90 days.",
+    "contribution of a first-time customer's orders in the 90 days from the first order, averaged "
+    "over the cohort",
+    "eur",
+    "higher",
+    "first-order cohort month",
+    ["orders", "refunds"],
+    "data_ready",
+    primary="proposed",
+    plans=[21, 39, 40, 42, 43, 48],
+    pdf="03 Cohorts — cohort revenue, LTV; T1 revenue- vs contribution-LTV",
+    note="Realised, never forecast: LTV forecasting stays out of scope (spec §13).",
+)
+M(
+    "contribution_to_cac_d90",
+    "90-day contribution to CAC",
+    "digital_growth",
+    "efficiency",
+    "Whether a new customer's first 90 days paid back what it cost to acquire them.",
+    "cohort contribution at 90 days ÷ CAC of the cohort month",
+    "ratio",
+    "higher",
+    "first-order cohort month",
+    ["orders", "refunds", "ad_spend"],
+    "data_ready",
+    plans=[22, 24, 28, 31, 44, 48],
+    pdf="T1 Decision economics — contribution-LTV:CAC, CAC payback",
+    note="Above 1.0, the first 90 days covered paid acquisition.",
+)
 
 # --- agentic AI (05) -------------------------------------------------------------
-M("output_acceptance_rate", "Output acceptance rate", "agentic_ai", "quality_risk",
-  "Agent outputs a person accepted without a substantive correction.",
-  "outputs accepted ÷ outputs reviewed", "ratio", "higher", "component·month",
-  ["component_months.outputs", "component_months.outputs_accepted (E6)"], "needs_data", "E6",
-  plans=[49, 50, 51, 52, 53, 60],
-  pdf="05 Agent KPIs — task success, human acceptance / override")
-M("cost_per_accepted_output", "Cost per accepted output", "agentic_ai", "efficiency",
-  "What one usable piece of agent work costs, people included.",
-  "(operating cost + operating hours × hourly rate) ÷ outputs accepted", "eur", "lower",
-  "component·month", ["component_months (E6)", "clients.hourly_rate_eur"], "needs_data", "E6",
-  plans=[49, 50, 52, 53, 60], pdf="05 Reliability — cost / successful task",
-  note="Plan 60's decision metric.")
-M("ai_cost_per_output", "AI cost per output", "agentic_ai", "diagnostic",
-  "Model and API cost of one output.", "AI cost ÷ outputs", "eur", "lower", "component·month",
-  ["component_months.ai_cost_eur (E6)"], "needs_data", "E6", plans=[60],
-  pdf="05 Control — token / API / tool cost")
-M("report_correction_rate", "Report correction rate", "agentic_ai", "quality_risk",
-  "Sent client reports a reviewer had to correct substantively.",
-  "sent reports with was_corrected = 1 ÷ sent reports", "ratio", "lower", "client",
-  ["client_reports"], "built", plans=[50], pdf="05 Agent KPIs — human override")
-M("report_rejection_rate", "Report rejection rate", "agentic_ai", "quality_risk",
-  "Report drafts a reviewer rejected.", "rejected drafts ÷ reviewed drafts", "ratio", "lower",
-  "client", ["client_reports"], "built", plans=[50],
-  pdf="05 Agent KPIs — accuracy, error rate")
-M("cost_per_report_draft", "Cost per report draft", "agentic_ai", "efficiency",
-  "Model cost of one report draft.", "Σ generation cost ÷ drafts", "eur", "lower", "client",
-  ["client_reports.generation_cost_eur"], "built", plans=[50, 60],
-  pdf="05 Agent KPIs — cost / task")
+M(
+    "output_acceptance_rate",
+    "Output acceptance rate",
+    "agentic_ai",
+    "quality_risk",
+    "Agent outputs a person accepted without a substantive correction.",
+    "outputs accepted ÷ outputs reviewed",
+    "ratio",
+    "higher",
+    "component·month",
+    ["component_months.outputs", "component_months.outputs_accepted (E6)"],
+    "needs_data",
+    "E6",
+    plans=[49, 50, 51, 52, 53, 60],
+    pdf="05 Agent KPIs — task success, human acceptance / override",
+)
+M(
+    "cost_per_accepted_output",
+    "Cost per accepted output",
+    "agentic_ai",
+    "efficiency",
+    "What one usable piece of agent work costs, people included.",
+    "(operating cost + operating hours × hourly rate) ÷ outputs accepted",
+    "eur",
+    "lower",
+    "component·month",
+    ["component_months (E6)", "clients.hourly_rate_eur"],
+    "needs_data",
+    "E6",
+    plans=[49, 50, 52, 53, 60],
+    pdf="05 Reliability — cost / successful task",
+    note="Plan 60's decision metric.",
+)
+M(
+    "ai_cost_per_output",
+    "AI cost per output",
+    "agentic_ai",
+    "diagnostic",
+    "Model and API cost of one output.",
+    "AI cost ÷ outputs",
+    "eur",
+    "lower",
+    "component·month",
+    ["component_months.ai_cost_eur (E6)"],
+    "needs_data",
+    "E6",
+    plans=[60],
+    pdf="05 Control — token / API / tool cost",
+)
+M(
+    "report_correction_rate",
+    "Report correction rate",
+    "agentic_ai",
+    "quality_risk",
+    "Sent client reports a reviewer had to correct substantively.",
+    "sent reports with was_corrected = 1 ÷ sent reports",
+    "ratio",
+    "lower",
+    "client",
+    ["client_reports"],
+    "built",
+    plans=[50],
+    pdf="05 Agent KPIs — human override",
+)
+M(
+    "report_rejection_rate",
+    "Report rejection rate",
+    "agentic_ai",
+    "quality_risk",
+    "Report drafts a reviewer rejected.",
+    "rejected drafts ÷ reviewed drafts",
+    "ratio",
+    "lower",
+    "client",
+    ["client_reports"],
+    "built",
+    plans=[50],
+    pdf="05 Agent KPIs — accuracy, error rate",
+)
+M(
+    "cost_per_report_draft",
+    "Cost per report draft",
+    "agentic_ai",
+    "efficiency",
+    "Model cost of one report draft.",
+    "Σ generation cost ÷ drafts",
+    "eur",
+    "lower",
+    "client",
+    ["client_reports.generation_cost_eur"],
+    "built",
+    plans=[50, 60],
+    pdf="05 Agent KPIs — cost / task",
+)
 
 # --- automations (06) ------------------------------------------------------------
-M("run_failure_rate", "Run failure rate", "automations", "quality_risk", "Runs that failed.",
-  "failed runs ÷ runs", "ratio", "lower", "component·month",
-  ["component_months.runs", "component_months.failed_runs"], "data_ready", plans=[70, 71, 72],
-  pdf="06 Automation KPIs — runs, success rate",
-  note="Runs and failed runs are already shown as counts.")
-M("cost_per_run", "Cost per run", "automations", "efficiency", "What one run costs, people included.",
-  "(operating cost + operating hours × hourly rate) ÷ runs", "eur", "lower", "component·month",
-  ["component_months", "clients.hourly_rate_eur"], "data_ready", plans=[61, 69, 72],
-  pdf="06 Automation KPIs — cost / run")
-M("exception_rate", "Exception rate", "automations", "quality_risk",
-  "Runs a person had to finish by hand.", "exceptions ÷ runs", "ratio", "lower",
-  "component·month", ["component_months.exceptions (E6)"], "needs_data", "E6",
-  plans=[61, 70, 71, 72], pdf="06 Economic proof — exception / rework rate")
-M("hours_freed", "Hours freed (capacity)", "automations", "quality_risk",
-  "Staff hours a component freed in the month.", "as recorded on the component month", "hours",
-  "higher", "component·month", ["component_months.hours_freed"], "built",
-  pdf="06 Automation KPIs — time saved",
-  note="Capacity, never money (spec §4) — see 'Where the PDF and the app differ'.")
-M("intake_quality", "Intake quality", "automations", "quality_risk",
-  "Share of received shop-data batches that were accepted.",
-  "accepted ÷ received shop-data batches", "ratio", "higher", "client·month",
-  ["automation_events"], "built", pdf="T2 Reliability — completeness; 06 Reliability")
-M("duplicate_event_rate", "Duplicate delivery rate", "automations", "quality_risk",
-  "Events delivered more than once.", "duplicate events ÷ received events", "ratio", "lower",
-  "client·month", ["automation_events.status"], "data_ready",
-  pdf="06 Reliability — idempotency key, duplicate-action rate",
-  note="A duplicate already changes nothing (external_id); this counts how often it happens.")
-M("orders_missing_cost", "Orders with a missing cost", "automations", "quality_risk",
-  "Orders whose product, shipping or payment cost did not arrive.",
-  "count of orders with any cost missing", "count", "lower", "client·month", ["orders"], "built",
-  pdf="T2 Reliability — completeness",
-  note="Makes the dependent Growth P&L lines incomplete, never zero.")
-M("open_alerts", "Below-target alerts", "automations", "quality_risk",
-  "Alerts the below-target automation raised in the month.", "accepted alert events", "count",
-  "lower", "client·month", ["automation_events"], "built",
-  pdf="06 Operations — anomalies, budget alerts")
+M(
+    "run_failure_rate",
+    "Run failure rate",
+    "automations",
+    "quality_risk",
+    "Runs that failed.",
+    "failed runs ÷ runs",
+    "ratio",
+    "lower",
+    "component·month",
+    ["component_months.runs", "component_months.failed_runs"],
+    "data_ready",
+    plans=[70, 71, 72],
+    pdf="06 Automation KPIs — runs, success rate",
+    note="Runs and failed runs are already shown as counts.",
+)
+M(
+    "cost_per_run",
+    "Cost per run",
+    "automations",
+    "efficiency",
+    "What one run costs, people included.",
+    "(operating cost + operating hours × hourly rate) ÷ runs",
+    "eur",
+    "lower",
+    "component·month",
+    ["component_months", "clients.hourly_rate_eur"],
+    "data_ready",
+    plans=[61, 69, 72],
+    pdf="06 Automation KPIs — cost / run",
+)
+M(
+    "exception_rate",
+    "Exception rate",
+    "automations",
+    "quality_risk",
+    "Runs a person had to finish by hand.",
+    "exceptions ÷ runs",
+    "ratio",
+    "lower",
+    "component·month",
+    ["component_months.exceptions (E6)"],
+    "needs_data",
+    "E6",
+    plans=[61, 70, 71, 72],
+    pdf="06 Economic proof — exception / rework rate",
+)
+M(
+    "hours_freed",
+    "Hours freed (capacity)",
+    "automations",
+    "quality_risk",
+    "Staff hours a component freed in the month.",
+    "as recorded on the component month",
+    "hours",
+    "higher",
+    "component·month",
+    ["component_months.hours_freed"],
+    "built",
+    pdf="06 Automation KPIs — time saved",
+    note="Capacity, never money (spec §4) — see 'Where the PDF and the app differ'.",
+)
+M(
+    "intake_quality",
+    "Intake quality",
+    "automations",
+    "quality_risk",
+    "Share of received shop-data batches that were accepted.",
+    "accepted ÷ received shop-data batches",
+    "ratio",
+    "higher",
+    "client·month",
+    ["automation_events"],
+    "built",
+    pdf="T2 Reliability — completeness; 06 Reliability",
+)
+M(
+    "duplicate_event_rate",
+    "Duplicate delivery rate",
+    "automations",
+    "quality_risk",
+    "Events delivered more than once.",
+    "duplicate events ÷ received events",
+    "ratio",
+    "lower",
+    "client·month",
+    ["automation_events.status"],
+    "data_ready",
+    pdf="06 Reliability — idempotency key, duplicate-action rate",
+    note="A duplicate already changes nothing (external_id); this counts how often it happens.",
+)
+M(
+    "orders_missing_cost",
+    "Orders with a missing cost",
+    "automations",
+    "quality_risk",
+    "Orders whose product, shipping or payment cost did not arrive.",
+    "count of orders with any cost missing",
+    "count",
+    "lower",
+    "client·month",
+    ["orders"],
+    "built",
+    pdf="T2 Reliability — completeness",
+    note="Makes the dependent Growth P&L lines incomplete, never zero.",
+)
+M(
+    "open_alerts",
+    "Below-target alerts",
+    "automations",
+    "quality_risk",
+    "Alerts the below-target automation raised in the month.",
+    "accepted alert events",
+    "count",
+    "lower",
+    "client·month",
+    ["automation_events"],
+    "built",
+    pdf="06 Operations — anomalies, budget alerts",
+)
 
 # Plans for vocabulary metrics come from the plan templates' own `moves` tags.
 for m in METRICS:
@@ -419,18 +1179,39 @@ SCORECARDS = [
         "question": "Does the store turn its visits into profitable orders?",
         "decides_on": ["contribution"],
         "comparison": "holdout per visitor or customer where a group can be assigned; otherwise before/after",
-        "primary": ["conversion", "average_order_value", "contribution_per_session",
-                    "add_to_cart_rate", "checkout_completion_rate", "mobile_conversion",
-                    "units_per_order", "cost_to_serve_per_order", "margin_pct", "refund_rate"],
-        "driver": ["sessions", "conversion", "average_order_value", "contribution_per_session",
-                   "units_per_order", "mobile_conversion"],
+        "primary": [
+            "conversion",
+            "average_order_value",
+            "contribution_per_session",
+            "add_to_cart_rate",
+            "checkout_completion_rate",
+            "mobile_conversion",
+            "units_per_order",
+            "cost_to_serve_per_order",
+            "margin_pct",
+            "refund_rate",
+        ],
+        "driver": [
+            "sessions",
+            "conversion",
+            "average_order_value",
+            "contribution_per_session",
+            "units_per_order",
+            "mobile_conversion",
+        ],
         "efficiency": ["cost_to_serve_per_order"],
-        "diagnostic": ["add_to_cart_rate", "checkout_completion_rate", "cart_abandonment_rate",
-                       "discount_rate", "refund_value_rate", "avoidable_return_share"],
+        "diagnostic": [
+            "add_to_cart_rate",
+            "checkout_completion_rate",
+            "cart_abandonment_rate",
+            "discount_rate",
+            "refund_value_rate",
+            "avoidable_return_share",
+        ],
         "quality_risk": ["orders_missing_cost", "tracking_capture_rate"],
         "featured_plan": 3,
         "store_fit": "All three stores. Roble's few orders (about 36 a week at 0.6%) need a longer "
-                     "window than Luna's or Brote's before any result means anything.",
+        "window than Luna's or Brote's before any result means anything.",
     },
     {
         "discipline": "digital_marketing",
@@ -444,39 +1225,58 @@ SCORECARDS = [
         "quality_risk": ["delivery_rate"],
         "featured_plan": 20,
         "store_fit": "CRM fits Brote (monthly) and Luna (occasional); for Roble (rare purchases) "
-                     "the useful levers are search and content. Owned channels have no media "
-                     "cost: their cost is the action's own setup and hours.",
+        "the useful levers are search and content. Owned channels have no media "
+        "cost: their cost is the action's own setup and hours.",
     },
     {
         "discipline": "performance_marketing",
         "question": "Does each euro of media buy contribution the store would not have had anyway?",
         "decides_on": ["contribution_after_media"],
         "comparison": "before/after on the action's channel; a matched-region holdout when the plan allows it (plan 36)",
-        "primary": ["cpa", "cac", "cost_per_session", "orders", "conversion", "new_customers",
-                    "margin_pct"],
+        "primary": [
+            "cpa",
+            "cac",
+            "cost_per_session",
+            "orders",
+            "conversion",
+            "new_customers",
+            "margin_pct",
+        ],
         "driver": ["ad_spend", "sessions", "orders", "conversion", "average_order_value"],
         "efficiency": ["cpa", "cac", "cost_per_session", "cpc", "cpm"],
         "diagnostic": ["roas", "break_even_roas", "mer", "new_customer_share", "ctr"],
         "quality_risk": ["platform_overcount", "tracking_capture_rate"],
         "featured_plan": 30,
         "store_fit": "All three stores buy media (8–15% of revenue). Until D1 is decided, the "
-                     "result is measured as plain incremental contribution.",
+        "result is measured as plain incremental contribution.",
     },
     {
         "discipline": "digital_growth",
         "question": "Do first-time buyers come back, and do the stages after the first order grow?",
         "decides_on": ["contribution"],
         "comparison": "holdout per customer, over the plan's horizon (30–180 days)",
-        "primary": ["repeat_rate", "second_order_rate_90d", "orders_per_customer",
-                    "reactivation_rate", "cohort_contribution_d90", "new_customers"],
-        "driver": ["repeat_rate", "second_order_rate_90d", "orders_per_customer",
-                   "reactivation_rate", "cohort_contribution_d90", "new_customers"],
+        "primary": [
+            "repeat_rate",
+            "second_order_rate_90d",
+            "orders_per_customer",
+            "reactivation_rate",
+            "cohort_contribution_d90",
+            "new_customers",
+        ],
+        "driver": [
+            "repeat_rate",
+            "second_order_rate_90d",
+            "orders_per_customer",
+            "reactivation_rate",
+            "cohort_contribution_d90",
+            "new_customers",
+        ],
         "efficiency": ["contribution_to_cac_d90"],
         "diagnostic": ["days_to_second_order"],
         "quality_risk": ["orders_missing_cost"],
         "featured_plan": 43,
         "store_fit": "Repeat and reactivation fit Luna (occasional) and Brote (monthly). For "
-                     "Roble (rare purchases) growth means new customers and referral, not repeat.",
+        "Roble (rare purchases) growth means new customers and referral, not repeat.",
     },
     {
         "discipline": "agentic_ai",
@@ -487,11 +1287,16 @@ SCORECARDS = [
         "driver": [],
         "efficiency": ["cost_per_accepted_output", "cost_per_report_draft"],
         "diagnostic": ["ai_cost_per_output"],
-        "quality_risk": ["output_acceptance_rate", "report_correction_rate",
-                         "report_rejection_rate", "run_failure_rate", "hours_freed"],
+        "quality_risk": [
+            "output_acceptance_rate",
+            "report_correction_rate",
+            "report_rejection_rate",
+            "run_failure_rate",
+            "hours_freed",
+        ],
         "featured_plan": 50,
         "store_fit": "Any store. Agents never calculate ROI or forecast (spec §4); freed hours "
-                     "are capacity.",
+        "are capacity.",
     },
     {
         "discipline": "automations",
@@ -502,19 +1307,31 @@ SCORECARDS = [
         "driver": ["conversion", "repeat_rate"],
         "efficiency": ["cost_per_run"],
         "diagnostic": ["cart_abandonment_rate", "email_click_rate", "unsubscribe_rate"],
-        "quality_risk": ["run_failure_rate", "exception_rate", "intake_quality",
-                         "duplicate_event_rate", "orders_missing_cost", "hours_freed",
-                         "open_alerts"],
+        "quality_risk": [
+            "run_failure_rate",
+            "exception_rate",
+            "intake_quality",
+            "duplicate_event_rate",
+            "orders_missing_cost",
+            "hours_freed",
+            "open_alerts",
+        ],
         "featured_plan": 65,
         "store_fit": "Any store; cart recovery needs carts to recover, so it suits Luna and "
-                     "Brote more than Roble.",
+        "Brote more than Roble.",
     },
 ]
 
-STORES = [("Luna Home", 0.018, 0.35), ("Brote Cosmetics", 0.025, 0.60), ("Roble Muebles", 0.006, 0.25)]
-E1 = {"Luna Home": dict(mobile=0.68, views=0.62, atc=0.060, start=0.45, rel=0.60, capture=0.93),
-      "Brote Cosmetics": dict(mobile=0.75, views=0.66, atc=0.075, start=0.50, rel=0.75, capture=0.95),
-      "Roble Muebles": dict(mobile=0.55, views=0.55, atc=0.025, start=0.40, rel=0.45, capture=0.90)}
+STORES = [
+    ("Luna Home", 0.018, 0.35),
+    ("Brote Cosmetics", 0.025, 0.60),
+    ("Roble Muebles", 0.006, 0.25),
+]
+E1 = {
+    "Luna Home": dict(mobile=0.68, views=0.62, atc=0.060, start=0.45, rel=0.60, capture=0.93),
+    "Brote Cosmetics": dict(mobile=0.75, views=0.66, atc=0.075, start=0.50, rel=0.75, capture=0.95),
+    "Roble Muebles": dict(mobile=0.55, views=0.55, atc=0.025, start=0.40, rel=0.45, capture=0.90),
+}
 for name, conv, _ in STORES:
     p = E1[name]
     p["completion"] = round(conv / (p["atc"] * p["start"]), 3)
@@ -523,101 +1340,179 @@ for name, conv, _ in STORES:
     p["mobile_conversion"] = round(desktop * p["rel"], 4)
     assert p["completion"] < 1
 
-E2 = {"meta": (0.011, 1.35), "google_shopping": (0.009, 1.15), "instagram": (0.008, 1.40),
-      "google_search": (0.050, 1.10), "pinterest": (0.005, 1.50)}
-E3 = {"Luna Home": dict(contactable=14000, campaigns="2 a week", click=0.022, unsub=0.0025,
-                        flows="welcome; cart recovery (plan 65); post-purchase"),
-      "Brote Cosmetics": dict(contactable=6500, campaigns="3 a week", click=0.032, unsub=0.0020,
-                              flows="welcome; replenishment; plan 20's segmented campaign"),
-      "Roble Muebles": dict(contactable=4000, campaigns="2 a month", click=0.012, unsub=0.0040,
-                            flows="welcome")}
+E2 = {
+    "meta": (0.011, 1.35),
+    "google_shopping": (0.009, 1.15),
+    "instagram": (0.008, 1.40),
+    "google_search": (0.050, 1.10),
+    "pinterest": (0.005, 1.50),
+}
+E3 = {
+    "Luna Home": dict(
+        contactable=14000,
+        campaigns="2 a week",
+        click=0.022,
+        unsub=0.0025,
+        flows="welcome; cart recovery (plan 65); post-purchase",
+    ),
+    "Brote Cosmetics": dict(
+        contactable=6500,
+        campaigns="3 a week",
+        click=0.032,
+        unsub=0.0020,
+        flows="welcome; replenishment; plan 20's segmented campaign",
+    ),
+    "Roble Muebles": dict(
+        contactable=4000, campaigns="2 a month", click=0.012, unsub=0.0040, flows="welcome"
+    ),
+}
 E4 = {"Luna Home": 2.2, "Brote Cosmetics": 1.9, "Roble Muebles": 1.15}
 REASONS = ["damaged", "wrong_item", "not_as_described", "late_delivery", "changed_mind"]
-E5 = {"Luna Home": [0.20, 0.08, 0.20, 0.07, 0.45],
-      "Brote Cosmetics": [0.15, 0.10, 0.30, 0.05, 0.40],
-      "Roble Muebles": [0.35, 0.05, 0.25, 0.20, 0.15]}
+E5 = {
+    "Luna Home": [0.20, 0.08, 0.20, 0.07, 0.45],
+    "Brote Cosmetics": [0.15, 0.10, 0.30, 0.05, 0.40],
+    "Roble Muebles": [0.35, 0.05, 0.25, 0.20, 0.15],
+}
 for v in E5.values():
     assert abs(sum(v) - 1) < 1e-9
 
 EXTENSIONS = [
-    {"id": "E1", "name": "Funnel steps and device",
-     "plain": "What shoppers did on the site before buying — viewed a product, added to the "
-              "cart, started checkout — and whether they were on a phone or a computer; plus "
-              "how many purchases the analytics tag actually recorded.",
-     "adds": ["sessions.device (mobile or desktop), part of the row's key: client · date · channel · device",
-              "sessions.product_views, add_to_carts, checkouts_started — sessions that reached each step",
-              "sessions.tracked_purchases — purchases the analytics tag recorded",
-              "orders.device"],
-     "effort": "medium", "changes_intake": True,
-     "serves_plans": [4, 5, 6, 7, 23, 25, 34, 37, 54, 55, 65],
-     "params": E1},
-    {"id": "E2", "name": "Ad delivery and platform-reported purchases",
-     "plain": "How many people saw and clicked each channel's ads, and how many purchases the "
-              "ad platform claims — always more than the store really received from it.",
-     "adds": ["ad_spend.impressions, clicks",
-              "ad_spend.platform_purchases, platform_revenue_eur — what the ad platform claims"],
-     "effort": "small", "changes_intake": True,
-     "serves_plans": [25, 26, 27, 29, 30, 32, 33, 36],
-     "params": {"clicks_per_paid_session": 1.15,
-                "by_channel": {c: {"ctr": ctr, "platform_purchases_per_store_order": o}
-                               for c, (ctr, o) in E2.items()}}},
-    {"id": "E3", "name": "Message sends (email and SMS)",
-     "plain": "The emails and SMS each store sent — campaigns and automatic flows such as cart "
-              "recovery — with how many were delivered, clicked and led to an unsubscribe.",
-     "adds": ["new table messages_daily: client · date · channel (email or sms) · stream (a campaign "
-              "or flow name) · action_id (nullable) · sent · delivered · clicks · unsubscribes · "
-              "contactable (contacts who could receive the stream that day)"],
-     "effort": "medium", "changes_intake": True,
-     "serves_plans": [20, 21, 40, 41, 64, 65, 66],
-     "params": {"delivery_rate": "0.985–0.992", "flow_click_rate": "2–3 × the campaign rate",
-                "flow_unsubscribe_rate": 0.0010, "by_store": E3}},
-    {"id": "E4", "name": "Units per order",
-     "plain": "How many items each order contains, so bundles and cross-selling can be judged.",
-     "adds": ["orders.units (≥ 1)"], "effort": "small", "changes_intake": True,
-     "serves_plans": [1, 8, 9, 46], "params": {"mean_units": E4, "rule": "1 + Poisson(mean − 1)"}},
-    {"id": "E5", "name": "Refund reasons",
-     "plain": "Why each refund happened — damaged, wrong item, not as described, late, or the "
-              "customer changed their mind — so preventable returns can be told apart.",
-     "adds": ["refunds.reason CHECK in (damaged, wrong_item, not_as_described, late_delivery, "
-              "changed_mind); all but changed_mind count as avoidable"],
-     "effort": "small", "changes_intake": True, "serves_plans": [11, 12, 40],
-     "params": {s: dict(zip(REASONS, v)) for s, v in E5.items()}},
-    {"id": "E6", "name": "Agent and automation output counts",
-     "plain": "For each AI agent and automation, how much work it produced each month, how much "
-              "of it a person accepted, how often a person had to step in, and what the AI cost.",
-     "adds": ["component_months.outputs, outputs_accepted, exceptions, ai_cost_eur (nullable; "
-              "automation and agent components only)"],
-     "effort": "small", "changes_intake": False,
-     "serves_plans": [49, 50, 51, 52, 53, 60, 61, 69, 70, 71, 72],
-     "params": {"Luna analytics agent (plan 50)": "4 outputs a month (weekly report), 3–4 "
-                "accepted, no exceptions; AI cost = Σ generation cost of the month's report drafts",
-                "Luna cart-recovery flow (plan 65)": "30–31 runs a month (daily); outputs = "
-                "messages sent (E3); 0–3 exceptions; no AI cost"}},
+    {
+        "id": "E1",
+        "name": "Funnel steps and device",
+        "plain": "What shoppers did on the site before buying — viewed a product, added to the "
+        "cart, started checkout — and whether they were on a phone or a computer; plus "
+        "how many purchases the analytics tag actually recorded.",
+        "adds": [
+            "sessions.device (mobile or desktop), part of the row's key: client · date · channel · device",
+            "sessions.product_views, add_to_carts, checkouts_started — sessions that reached each step",
+            "sessions.tracked_purchases — purchases the analytics tag recorded",
+            "orders.device",
+        ],
+        "effort": "medium",
+        "changes_intake": True,
+        "serves_plans": [4, 5, 6, 7, 23, 25, 34, 37, 54, 55, 65],
+        "params": E1,
+    },
+    {
+        "id": "E2",
+        "name": "Ad delivery and platform-reported purchases",
+        "plain": "How many people saw and clicked each channel's ads, and how many purchases the "
+        "ad platform claims — always more than the store really received from it.",
+        "adds": [
+            "ad_spend.impressions, clicks",
+            "ad_spend.platform_purchases, platform_revenue_eur — what the ad platform claims",
+        ],
+        "effort": "small",
+        "changes_intake": True,
+        "serves_plans": [25, 26, 27, 29, 30, 32, 33, 36],
+        "params": {
+            "clicks_per_paid_session": 1.15,
+            "by_channel": {
+                c: {"ctr": ctr, "platform_purchases_per_store_order": o}
+                for c, (ctr, o) in E2.items()
+            },
+        },
+    },
+    {
+        "id": "E3",
+        "name": "Message sends (email and SMS)",
+        "plain": "The emails and SMS each store sent — campaigns and automatic flows such as cart "
+        "recovery — with how many were delivered, clicked and led to an unsubscribe.",
+        "adds": [
+            "new table messages_daily: client · date · channel (email or sms) · stream (a campaign "
+            "or flow name) · action_id (nullable) · sent · delivered · clicks · unsubscribes · "
+            "contactable (contacts who could receive the stream that day)"
+        ],
+        "effort": "medium",
+        "changes_intake": True,
+        "serves_plans": [20, 21, 40, 41, 64, 65, 66],
+        "params": {
+            "delivery_rate": "0.985–0.992",
+            "flow_click_rate": "2–3 × the campaign rate",
+            "flow_unsubscribe_rate": 0.0010,
+            "by_store": E3,
+        },
+    },
+    {
+        "id": "E4",
+        "name": "Units per order",
+        "plain": "How many items each order contains, so bundles and cross-selling can be judged.",
+        "adds": ["orders.units (≥ 1)"],
+        "effort": "small",
+        "changes_intake": True,
+        "serves_plans": [1, 8, 9, 46],
+        "params": {"mean_units": E4, "rule": "1 + Poisson(mean − 1)"},
+    },
+    {
+        "id": "E5",
+        "name": "Refund reasons",
+        "plain": "Why each refund happened — damaged, wrong item, not as described, late, or the "
+        "customer changed their mind — so preventable returns can be told apart.",
+        "adds": [
+            "refunds.reason CHECK in (damaged, wrong_item, not_as_described, late_delivery, "
+            "changed_mind); all but changed_mind count as avoidable"
+        ],
+        "effort": "small",
+        "changes_intake": True,
+        "serves_plans": [11, 12, 40],
+        "params": {s: dict(zip(REASONS, v)) for s, v in E5.items()},
+    },
+    {
+        "id": "E6",
+        "name": "Agent and automation output counts",
+        "plain": "For each AI agent and automation, how much work it produced each month, how much "
+        "of it a person accepted, how often a person had to step in, and what the AI cost.",
+        "adds": [
+            "component_months.outputs, outputs_accepted, exceptions, ai_cost_eur (nullable; "
+            "automation and agent components only)"
+        ],
+        "effort": "small",
+        "changes_intake": False,
+        "serves_plans": [49, 50, 51, 52, 53, 60, 61, 69, 70, 71, 72],
+        "params": {
+            "Luna analytics agent (plan 50)": "4 outputs a month (weekly report), 3–4 "
+            "accepted, no exceptions; AI cost = Σ generation cost of the month's report drafts",
+            "Luna cart-recovery flow (plan 65)": "30–31 runs a month (daily); outputs = "
+            "messages sent (E3); 0–3 exceptions; no AI cost",
+        },
+    },
 ]
 
 # The core set: the few metrics the screens and the presentation show for each
 # discipline (Carlos, 4 November: "only the most representative"). The rest of
 # the catalogue stays as reference. Proposed by Claude Code; change freely.
 CORE = {
-    "shared": (["roi", "system_roi", "margin_pct", "refund_rate"],
-               "The verdict and the two guardrails — shown for every discipline."),
-    "ecommerce": (["conversion", "average_order_value", "contribution_per_session"],
-                  "How many visits buy, how much they spend, and what each visit earns."),
-    "digital_marketing": (["sessions", "new_customers", "email_click_rate"],
-                          "Earned traffic, new buyers, and whether owned messages are read."),
-    "performance_marketing": (["contribution_after_media", "cac", "roas"],
-                              "What media really earned (D1), what a new customer costs, and "
-                              "ROAS shown beside them to explain why it is not ROI."),
-    "digital_growth": (["repeat_rate", "second_order_rate_90d", "contribution_to_cac_d90"],
-                       "Whether customers come back, how soon, and whether the first 90 days "
-                       "paid back their acquisition."),
-    "agentic_ai": (["output_acceptance_rate", "cost_per_accepted_output",
-                    "report_correction_rate"],
-                   "How much agent work a person accepts, what it costs, and how often a "
-                   "person corrects it."),
-    "automations": (["run_failure_rate", "cost_per_run", "intake_quality"],
-                    "Whether the workflows run, what a run costs, and whether data arrives "
-                    "intact."),
+    "shared": (
+        ["roi", "system_roi", "margin_pct", "refund_rate"],
+        "The verdict and the two guardrails — shown for every discipline.",
+    ),
+    "ecommerce": (
+        ["conversion", "average_order_value", "contribution_per_session"],
+        "How many visits buy, how much they spend, and what each visit earns.",
+    ),
+    "digital_marketing": (
+        ["sessions", "new_customers", "email_click_rate"],
+        "Earned traffic, new buyers, and whether owned messages are read.",
+    ),
+    "performance_marketing": (
+        ["contribution_after_media", "cac", "roas"],
+        "What media really earned (D1), what a new customer costs, and "
+        "ROAS shown beside them to explain why it is not ROI.",
+    ),
+    "digital_growth": (
+        ["repeat_rate", "second_order_rate_90d", "contribution_to_cac_d90"],
+        "Whether customers come back, how soon, and whether the first 90 days "
+        "paid back their acquisition.",
+    ),
+    "agentic_ai": (
+        ["output_acceptance_rate", "cost_per_accepted_output", "report_correction_rate"],
+        "How much agent work a person accepts, what it costs, and how often a person corrects it.",
+    ),
+    "automations": (
+        ["run_failure_rate", "cost_per_run", "intake_quality"],
+        "Whether the workflows run, what a run costs, and whether data arrives intact.",
+    ),
 }
 
 # --- validation --------------------------------------------------------------------
@@ -636,7 +1531,7 @@ for m in METRICS:
     assert all(1 <= p <= 72 for p in m["plans"]), m["key"]
     assert m["pdf"], m["key"]
 vocab = {m["key"] for m in METRICS if m["primary"] == "yes"}
-assert vocab == set(lifecycle.METRICS), (vocab ^ set(lifecycle.METRICS))
+assert vocab == set(lifecycle.METRICS), vocab ^ set(lifecycle.METRICS)
 moves = {v for t in PLANS.values() for v in t["moves"]}
 assert moves <= set(keys), moves - set(keys)
 for sc in SCORECARDS:
@@ -666,11 +1561,11 @@ print("metrics", len(METRICS), counts, "proposed", sum(m["primary"] == "proposed
 # --- write the JSON ---------------------------------------------------------------
 out = {
     "source": "Unified ROI System — variables, KPIs, levers and objects (A4 summary, 3 pages, "
-              "Carlos M. Muñoz Morillas, 4 November 2026; docs/sources/"
-              "Unified_ROI_Variables_A4_EN.pdf), selected for ecommerce in "
-              "docs/metric-templates.md",
+    "Carlos M. Muñoz Morillas, 4 November 2026; docs/sources/"
+    "Unified_ROI_Variables_A4_EN.pdf), selected for ecommerce in "
+    "docs/metric-templates.md",
     "status": "proposal, 4 November 2026 — not loaded by the app; D1 decided (yes), D2 and "
-              "D3 open — see docs/metric-templates.md",
+    "D3 open — see docs/metric-templates.md",
     "generated_by": "scripts/build_metric_templates.py — edit the script, not this file",
     "classes": CLASSES,
     "status_values": {
@@ -712,10 +1607,15 @@ def plans_text(m):
     return ", ".join(f"{p:02d}" for p in m["plans"]) or "—"
 
 
-STATUS_TEXT = {"built": "built", "data_ready": "data ready",
-               "needs_data": None}
-CLASS_TEXT = {"outcome": "Outcome", "driver": "Driver", "efficiency": "Efficiency",
-              "diagnostic": "Diagnostic", "guardrail": "Guardrail", "quality_risk": "Quality and risk"}
+STATUS_TEXT = {"built": "built", "data_ready": "data ready", "needs_data": None}
+CLASS_TEXT = {
+    "outcome": "Outcome",
+    "driver": "Driver",
+    "efficiency": "Efficiency",
+    "diagnostic": "Diagnostic",
+    "guardrail": "Guardrail",
+    "quality_risk": "Quality and risk",
+}
 
 scorecard_md = []
 for sc in SCORECARDS:
@@ -734,9 +1634,13 @@ for sc in SCORECARDS:
     scorecard_md.append("| Class | Metrics |\n|---|---|")
     for field in ("driver", "efficiency", "diagnostic"):
         if sc[field]:
-            scorecard_md.append(f"| {CLASS_TEXT[field]} | {' · '.join(tag(k) for k in sc[field])} |")
+            scorecard_md.append(
+                f"| {CLASS_TEXT[field]} | {' · '.join(tag(k) for k in sc[field])} |"
+            )
     scorecard_md.append("| Guardrail | Contribution margin % · Refund rate |")
-    scorecard_md.append(f"| Quality and risk | {' · '.join(tag(k) for k in sc['quality_risk'])} |\n")
+    scorecard_md.append(
+        f"| Quality and risk | {' · '.join(tag(k) for k in sc['quality_risk'])} |\n"
+    )
 
 catalogue_md = []
 for d in DISCIPLINES:
@@ -751,46 +1655,68 @@ for d in DISCIPLINES:
         formula = m["formula"]
         if m["note"]:
             formula += f". *{m['note']}*"
-        catalogue_md.append(f"| {name} | {CLASS_TEXT[m['class']]} | {formula} | {status} | {plans_text(m)} |")
+        catalogue_md.append(
+            f"| {name} | {CLASS_TEXT[m['class']]} | {formula} | {status} | {plans_text(m)} |"
+        )
     catalogue_md.append("")
 
-ext_md = ["| | In plain words | Adds to the data | Unlocks | Effort | Changes the intake |",
-          "|---|---|---|---|---|---|"]
+ext_md = [
+    "| | In plain words | Adds to the data | Unlocks | Effort | Changes the intake |",
+    "|---|---|---|---|---|---|",
+]
 for e in EXTENSIONS:
     unlocks = ", ".join(f"`{k}`" for k in e["unlocks"])
-    ext_md.append(f"| **{e['id']}** {e['name']} | {e['plain']} | {'<br>'.join(e['adds'])} | "
-                  f"{unlocks} | {e['effort']} | {'yes' if e['changes_intake'] else 'no'} |")
+    ext_md.append(
+        f"| **{e['id']}** {e['name']} | {e['plain']} | {'<br>'.join(e['adds'])} | "
+        f"{unlocks} | {e['effort']} | {'yes' if e['changes_intake'] else 'no'} |"
+    )
 
 core_md = ["| Shown for | Core metrics | Why these |", "|---|---|---|"]
 for d, (ks, why) in CORE.items():
-    core_md.append(f"| {DISC_TITLE[d].split(' (')[0].split(' —')[0]} | "
-                   f"{' · '.join(tag(k) for k in ks)} | {why} |")
+    core_md.append(
+        f"| {DISC_TITLE[d].split(' (')[0].split(' —')[0]} | "
+        f"{' · '.join(tag(k) for k in ks)} | {why} |"
+    )
 
 pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
 pct2 = lambda x: f"{x * 100:.2f}%"  # noqa: E731
-e1_md = ["| Store | Conversion (today) | Mobile share of sessions | Product-view sessions | "
-         "Add-to-cart sessions | Checkout starts per add-to-cart | Checkout completion (derived) "
-         "| Desktop / mobile conversion (derived) | Tag capture |",
-         "|---|---|---|---|---|---|---|---|---|"]
+e1_md = [
+    "| Store | Conversion (today) | Mobile share of sessions | Product-view sessions | "
+    "Add-to-cart sessions | Checkout starts per add-to-cart | Checkout completion (derived) "
+    "| Desktop / mobile conversion (derived) | Tag capture |",
+    "|---|---|---|---|---|---|---|---|---|",
+]
 for name, conv, _ in STORES:
     p = E1[name]
-    e1_md.append(f"| {name} | {pct(conv)} | {pct(p['mobile'])} | {pct(p['views'])} | {pct(p['atc'])} "
-                 f"| {pct(p['start'])} | {pct(p['completion'])} | {pct2(p['desktop_conversion'])} / "
-                 f"{pct2(p['mobile_conversion'])} | {pct(p['capture'])} |")
+    e1_md.append(
+        f"| {name} | {pct(conv)} | {pct(p['mobile'])} | {pct(p['views'])} | {pct(p['atc'])} "
+        f"| {pct(p['start'])} | {pct(p['completion'])} | {pct2(p['desktop_conversion'])} / "
+        f"{pct2(p['mobile_conversion'])} | {pct(p['capture'])} |"
+    )
 e2_md = ["| Channel | CTR | Platform purchases per store order |", "|---|---|---|"]
 for c, (ctr, o) in E2.items():
     e2_md.append(f"| `{c}` | {pct(ctr)} | {o:.2f} |")
-e3_md = ["| Store | Contactable contacts | Campaigns | Campaign click rate | Campaign unsubscribe rate | Flows |",
-         "|---|---|---|---|---|---|"]
+e3_md = [
+    "| Store | Contactable contacts | Campaigns | Campaign click rate | Campaign unsubscribe rate | Flows |",
+    "|---|---|---|---|---|---|",
+]
 for name, p in E3.items():
-    e3_md.append(f"| {name} | {p['contactable']:,} | {p['campaigns']} | {pct(p['click'])} | "
-                 f"{pct2(p['unsub'])} | {p['flows']} |")
-e45_md = ["| Store | Units per order (mean) | Damaged | Wrong item | Not as described | Late delivery "
-          "| Changed mind | Avoidable share | Break-even ROAS |", "|---|---|---|---|---|---|---|---|---|"]
+    e3_md.append(
+        f"| {name} | {p['contactable']:,} | {p['campaigns']} | {pct(p['click'])} | "
+        f"{pct2(p['unsub'])} | {p['flows']} |"
+    )
+e45_md = [
+    "| Store | Units per order (mean) | Damaged | Wrong item | Not as described | Late delivery "
+    "| Changed mind | Avoidable share | Break-even ROAS |",
+    "|---|---|---|---|---|---|---|---|---|",
+]
 for name, _, margin in STORES:
     r = E5[name]
-    e45_md.append(f"| {name} | {E4[name]} | " + " | ".join(f"{x * 100:.0f}%" for x in r)
-                  + f" | {(1 - r[4]) * 100:.0f}% | {1 / margin:.2f} |")
+    e45_md.append(
+        f"| {name} | {E4[name]} | "
+        + " | ".join(f"{x * 100:.0f}%" for x in r)
+        + f" | {(1 - r[4]) * 100:.0f}% | {1 / margin:.2f} |"
+    )
 
 n = len(METRICS)
 TEXT = f"""# Metric templates — what the app evaluates, and the fictional data behind it
@@ -824,10 +1750,10 @@ refunds, sessions, ad spend, messages, the app's own records — can show it.
 Everything else is listed under [Left out](#left-out-from-the-pdf), with the
 reason.
 
-**Result:** {n} metric templates — {counts['built']} the app computes today,
-{counts['data_ready']} whose data already exists (a formula in `measure.py` is
+**Result:** {n} metric templates — {counts["built"]} the app computes today,
+{counts["data_ready"]} whose data already exists (a formula in `measure.py` is
 all they need — contribution after media also needs decision D1), and
-{counts['needs_data']} that need one of six small fictional data extensions
+{counts["needs_data"]} that need one of six small fictional data extensions
 (E1–E6). **Only a core set of {len(core_keys)} is meant for the screens and the
 presentation** — [the core set](#the-core-set); the rest is reference.
 
@@ -927,8 +1853,8 @@ vocabulary metrics they come from the plans' own `moves` tags.
 
 Today's tables — `orders`, `refunds`, `sessions`, `ad_spend`, `assignments`,
 `component_months`, `client_reports`, `automation_events` — already carry
-{counts['built'] + counts['data_ready']} of the {n} metrics. Six extensions
-carry the other {counts['needs_data']}. All six add columns to existing tables,
+{counts["built"] + counts["data_ready"]} of the {n} metrics. Six extensions
+carry the other {counts["needs_data"]}. All six add columns to existing tables,
 except E3, which is one new table.
 
 {chr(10).join(ext_md)}
@@ -1064,11 +1990,11 @@ grow" behaviour already asked for, with more metrics to read.
 """
 
 # --- write, or check --------------------------------------------------------------
-OUTPUTS = {REPO / "data/metric_templates.json": JSON_TEXT,
-           REPO / "docs/metric-templates.md": TEXT}
+OUTPUTS = {REPO / "data/metric_templates.json": JSON_TEXT, REPO / "docs/metric-templates.md": TEXT}
 if CHECK_ONLY:
-    stale = [p for p, text in OUTPUTS.items()
-             if not p.exists() or p.read_text(encoding="utf-8") != text]
+    stale = [
+        p for p, text in OUTPUTS.items() if not p.exists() or p.read_text(encoding="utf-8") != text
+    ]
     for p in stale:
         print(f"out of date: {p.relative_to(REPO)} — run scripts/build_metric_templates.py")
     sys.exit(1 if stale else 0)

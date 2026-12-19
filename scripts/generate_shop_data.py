@@ -60,26 +60,80 @@ class Store:
     returning_share: float
     shipping: float
     spread: float
-    channels: dict[str, float]      # share of sessions and orders
-    paid: dict[str, float]          # share of ad spend
+    channels: dict[str, float]  # share of sessions and orders
+    paid: dict[str, float]  # share of ad spend
 
 
 STORES = (
-    Store(1, "L", "Luna Home", "Homeware", "Decorative lighting, cushions, home accessories",
-          "Home-decor buyers", "Meta, Google Shopping", 65.0, 0.35, "occasional", 5000.0, 0.20,
-          "dtc", 12300, 0.018, 0.06, 0.25, 6.0, 0.35,
-          {"meta": 0.30, "google_shopping": 0.25, "organic": 0.25, "email": 0.08, "direct": 0.12},
-          {"meta": 0.55, "google_shopping": 0.45}),
-    Store(2, "B", "Brote Cosmetics", "Skincare", "Natural skincare, with a subscription",
-          "Eco-conscious skincare buyers", "Instagram, email", 30.0, 0.60, "monthly", 2000.0,
-          0.20, "subscription", 4000, 0.025, 0.03, 0.45, 3.5, 0.30,
-          {"instagram": 0.35, "email": 0.20, "organic": 0.25, "direct": 0.20},
-          {"instagram": 1.0}),
-    Store(3, "R", "Roble Muebles", "Furniture", "Furniture", "People furnishing a new home",
-          "Google Search, Pinterest", 600.0, 0.25, "rare", 12000.0, 0.20, "dtc",
-          6000, 0.006, 0.08, 0.02, 45.0, 0.40,
-          {"google_search": 0.35, "pinterest": 0.20, "organic": 0.30, "direct": 0.15},
-          {"google_search": 0.70, "pinterest": 0.30}),
+    Store(
+        1,
+        "L",
+        "Luna Home",
+        "Homeware",
+        "Decorative lighting, cushions, home accessories",
+        "Home-decor buyers",
+        "Meta, Google Shopping",
+        65.0,
+        0.35,
+        "occasional",
+        5000.0,
+        0.20,
+        "dtc",
+        12300,
+        0.018,
+        0.06,
+        0.25,
+        6.0,
+        0.35,
+        {"meta": 0.30, "google_shopping": 0.25, "organic": 0.25, "email": 0.08, "direct": 0.12},
+        {"meta": 0.55, "google_shopping": 0.45},
+    ),
+    Store(
+        2,
+        "B",
+        "Brote Cosmetics",
+        "Skincare",
+        "Natural skincare, with a subscription",
+        "Eco-conscious skincare buyers",
+        "Instagram, email",
+        30.0,
+        0.60,
+        "monthly",
+        2000.0,
+        0.20,
+        "subscription",
+        4000,
+        0.025,
+        0.03,
+        0.45,
+        3.5,
+        0.30,
+        {"instagram": 0.35, "email": 0.20, "organic": 0.25, "direct": 0.20},
+        {"instagram": 1.0},
+    ),
+    Store(
+        3,
+        "R",
+        "Roble Muebles",
+        "Furniture",
+        "Furniture",
+        "People furnishing a new home",
+        "Google Search, Pinterest",
+        600.0,
+        0.25,
+        "rare",
+        12000.0,
+        0.20,
+        "dtc",
+        6000,
+        0.006,
+        0.08,
+        0.02,
+        45.0,
+        0.40,
+        {"google_search": 0.35, "pinterest": 0.20, "organic": 0.30, "direct": 0.15},
+        {"google_search": 0.70, "pinterest": 0.30},
+    ),
 )
 
 PEOPLE = (
@@ -90,8 +144,12 @@ PEOPLE = (
     (4, "lucia.vega@agency.example", "Lucía Vega", ("consultant",), (1, 2)),
     (5, "pablo.ortiz@agency.example", "Pablo Ortiz", ("consultant",), (1, 3)),
 )
-AUTOMATIONS = ((6, "shop_intake"), (7, "below_target_alert"), (8, "approval_routing"),
-               (9, "report_draft"))
+AUTOMATIONS = (
+    (6, "shop_intake"),
+    (7, "below_target_alert"),
+    (8, "approval_routing"),
+    (9, "report_draft"),
+)
 
 
 def days(start: date, end: date):
@@ -140,8 +198,14 @@ class ShopWriter:
                 return channel
         return channel
 
-    def order(self, day: date, customer: str | None = None, channel: str | None = None,
-              extra_discount: float = 0.0, missing_cost: bool = False) -> int:
+    def order(
+        self,
+        day: date,
+        customer: str | None = None,
+        channel: str | None = None,
+        extra_discount: float = 0.0,
+        missing_cost: bool = False,
+    ) -> int:
         s, rng = self.s, self.rng
         if customer is None:
             if self.customers and rng.random() < s.returning_share:
@@ -152,7 +216,7 @@ class ShopWriter:
         if is_new:
             self.known.add(customer)
             self.customers.append(customer)
-        value = s.aov * math.exp(rng.gauss(-s.spread ** 2 / 2, s.spread))
+        value = s.aov * math.exp(rng.gauss(-(s.spread**2) / 2, s.spread))
         discount_share = 0.10 if rng.random() < 0.2 else 0.0
         discount_share += extra_discount
         gross = value
@@ -168,9 +232,19 @@ class ShopWriter:
                    is_new_customer, channel, net_revenue_eur, discount_eur,
                    product_cost_eur, shipping_cost_eur, payment_fee_eur)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (s.id, external, stamp(day, rng), customer, int(is_new),
-             channel or self.pick_channel(), net, discount,
-             None if missing_cost else product, shipping, fee),
+            (
+                s.id,
+                external,
+                stamp(day, rng),
+                customer,
+                int(is_new),
+                channel or self.pick_channel(),
+                net,
+                discount,
+                None if missing_cost else product,
+                shipping,
+                fee,
+            ),
         )
         order_id = cur.lastrowid
         if rng.random() < s.refund_rate:
@@ -179,43 +253,62 @@ class ShopWriter:
                 self.conn.execute(
                     """INSERT INTO refunds (order_id, external_id, refunded_at, amount_eur,
                            restocked_cost_eur) VALUES (?, ?, ?, ?, ?)""",
-                    (order_id, f"{external}-R", stamp(refund_day, rng), net,
-                     round(product * 0.6, 2)),
+                    (
+                        order_id,
+                        f"{external}-R",
+                        stamp(refund_day, rng),
+                        net,
+                        round(product * 0.6, 2),
+                    ),
                 )
         return order_id
 
 
-def daily_traffic(conn, w: ShopWriter, day: date, order_factor: float = 1.0,
-                  extra_discount: float = 0.0) -> None:
+def daily_traffic(
+    conn, w: ShopWriter, day: date, order_factor: float = 1.0, extra_discount: float = 0.0
+) -> None:
     s, rng = w.s, w.rng
     weekday = 1.08 if day.weekday() >= 5 else 0.97
     base = s.sessions_per_week / 7 * SEASON[day.month] * weekday * rng.uniform(0.92, 1.08)
     for channel, share in s.channels.items():
-        conn.execute("INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, ?, ?, ?)",
-                     (s.id, day.isoformat(), channel, round(base * share)))
+        conn.execute(
+            "INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, ?, ?, ?)",
+            (s.id, day.isoformat(), channel, round(base * share)),
+        )
     daily_budget = s.budget * 12 / 365
     for channel, share in s.paid.items():
-        conn.execute("INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, ?, ?, ?)",
-                     (s.id, day.isoformat(), channel,
-                      round(daily_budget * share * rng.uniform(0.9, 1.1), 2)))
+        conn.execute(
+            "INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, ?, ?, ?)",
+            (
+                s.id,
+                day.isoformat(),
+                channel,
+                round(daily_budget * share * rng.uniform(0.9, 1.1), 2),
+            ),
+        )
     for _ in range(poisson(rng, base * s.conversion * order_factor)):
         w.order(day, extra_discount=extra_discount)
 
 
 # --- people, clients, catalogue -------------------------------------------------
 
+
 def seed_people(conn: sqlite3.Connection) -> None:
     from werkzeug.security import generate_password_hash
 
     hashed = generate_password_hash(DEMO_PASSWORD)  # Werkzeug scrypt
     for uid, email, name, roles, clients in PEOPLE:
-        conn.execute("""INSERT INTO users (id, email, full_name, password_hash, created_at)
-                        VALUES (?, ?, ?, ?, '2026-05-01T09:00:00Z')""", (uid, email, name, hashed))
+        conn.execute(
+            """INSERT INTO users (id, email, full_name, password_hash, created_at)
+                        VALUES (?, ?, ?, ?, '2026-05-01T09:00:00Z')""",
+            (uid, email, name, hashed),
+        )
         for role in roles:
             conn.execute("INSERT INTO user_roles (user_id, role) VALUES (?, ?)", (uid, role))
         for client in clients:
-            conn.execute("INSERT INTO client_assignments (user_id, client_id) VALUES (?, ?)",
-                         (uid, client))
+            conn.execute(
+                "INSERT INTO client_assignments (user_id, client_id) VALUES (?, ?)", (uid, client)
+            )
     for uid, name in AUTOMATIONS:
         conn.execute(
             """INSERT INTO users (id, email, full_name, is_service, automation_name, created_at)
@@ -233,19 +326,33 @@ def seed_clients(conn: sqlite3.Connection) -> None:
                    monthly_budget_eur, roi_target, hourly_rate_eur, business_model,
                    is_fictional, created_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 35, ?, 1, '2026-05-01T09:00:00Z')""",
-            (s.id, s.name, s.sector, s.products, s.audience, s.main_channels, s.aov, s.margin,
-             s.frequency, s.budget, s.roi_target, s.business_model),
+            (
+                s.id,
+                s.name,
+                s.sector,
+                s.products,
+                s.audience,
+                s.main_channels,
+                s.aov,
+                s.margin,
+                s.frequency,
+                s.budget,
+                s.roi_target,
+                s.business_model,
+            ),
         )
 
 
 # --- past actions -----------------------------------------------------------------
 
+
 def insert_action(conn, **fields) -> int:
     fields.setdefault("created_at", "2026-05-01T09:00:00Z")
     cols = ", ".join(fields)
     marks = ", ".join("?" for _ in fields)
-    return conn.execute(f"INSERT INTO actions ({cols}) VALUES ({marks})",
-                        tuple(fields.values())).lastrowid
+    return conn.execute(
+        f"INSERT INTO actions ({cols}) VALUES ({marks})", tuple(fields.values())
+    ).lastrowid
 
 
 def history(conn, action_id: int, steps: list[tuple[str | None, str, int, str]]) -> None:
@@ -258,12 +365,17 @@ def history(conn, action_id: int, steps: list[tuple[str | None, str, int, str]])
 
 
 def standard_history(conn, action_id, requester, owner, reviewer, dates, final="closed"):
-    path = [(None, "submitted", requester), ("submitted", "assigned", requester),
-            ("assigned", "in_review", owner), ("in_review", "approved", reviewer),
-            ("approved", "closed", reviewer)]
+    path = [
+        (None, "submitted", requester),
+        ("submitted", "assigned", requester),
+        ("assigned", "in_review", owner),
+        ("in_review", "approved", reviewer),
+        ("approved", "closed", reviewer),
+    ]
     stop = [s[1] for s in path].index(final) + 1
-    history(conn, action_id, [(f, t, a, f"{d}T10:00:00Z")
-                              for (f, t, a), d in zip(path[:stop], dates)])
+    history(
+        conn, action_id, [(f, t, a, f"{d}T10:00:00Z") for (f, t, a), d in zip(path[:stop], dates)]
+    )
 
 
 def assign(conn, rng, action_id: int, refs: list[str], day: date, test_share: float) -> dict:
@@ -271,8 +383,11 @@ def assign(conn, rng, action_id: int, refs: list[str], day: date, test_share: fl
     for ref in refs:
         g = "test" if rng.random() < test_share else "control"
         groups[ref] = g
-        conn.execute("""INSERT INTO assignments (action_id, customer_ref, "group", assigned_at)
-                        VALUES (?, ?, ?, ?)""", (action_id, ref, g, stamp(day)))
+        conn.execute(
+            """INSERT INTO assignments (action_id, customer_ref, "group", assigned_at)
+                        VALUES (?, ?, ?, ?)""",
+            (action_id, ref, g, stamp(day)),
+        )
     return groups
 
 
@@ -287,8 +402,15 @@ def close_with_measurement(conn, action_id: int, decision: str, **extra) -> None
         """UPDATE actions SET status = 'closed', measured_benefit_eur = ?, confidence = ?,
                decision = ?, decision_note = ?, early_stop_reason = ?, evidence_note = ?
            WHERE id = ?""",
-        (benefit, confidence, decision, extra.get("decision_note"),
-         extra.get("early_stop_reason"), extra.get("evidence_note"), action_id),
+        (
+            benefit,
+            confidence,
+            decision,
+            extra.get("decision_note"),
+            extra.get("early_stop_reason"),
+            extra.get("evidence_note"),
+            action_id,
+        ),
     )
 
 
@@ -303,61 +425,150 @@ def generate(conn: sqlite3.Connection) -> None:
     # Luna Home, action 1: cart recovery, holdout — abandoners assigned 50/50 in
     # June, then 90/10 while the adopted flow keeps a small control group.
     cart = insert_action(
-        conn, client_id=1, plan_template_id=65, discipline="automations",
-        lifecycle_stage="conversion", title="Cart-abandonment email flow",
+        conn,
+        client_id=1,
+        plan_template_id=65,
+        discipline="automations",
+        lifecycle_stage="conversion",
+        title="Cart-abandonment email flow",
         hypothesis="If abandoned carts get a two-email reminder, then conversion of abandoners "
-                   "will rise, because many abandon by distraction, without worsening margin or refunds",
-        primary_metric="conversion", benefit_type="contribution", expected_benefit_eur=2500,
-        setup_cost_eur=300, setup_hours=16, operating_cost_eur=120, operating_hours=6,
-        hurdle_eur=500, comparison="holdout", window_start="2026-06-01", window_end="2026-06-28",
-        post_period_days=14, requester_id=4, owner_id=5, reviewer_id=2, status="approved",
-        benefit_key="luna:cart_recovery", created_at="2026-05-20T10:00:00Z")
+        "will rise, because many abandon by distraction, without worsening margin or refunds",
+        primary_metric="conversion",
+        benefit_type="contribution",
+        expected_benefit_eur=2500,
+        setup_cost_eur=300,
+        setup_hours=16,
+        operating_cost_eur=120,
+        operating_hours=6,
+        hurdle_eur=500,
+        comparison="holdout",
+        window_start="2026-06-01",
+        window_end="2026-06-28",
+        post_period_days=14,
+        requester_id=4,
+        owner_id=5,
+        reviewer_id=2,
+        status="approved",
+        benefit_key="luna:cart_recovery",
+        created_at="2026-05-20T10:00:00Z",
+    )
     promo = insert_action(
-        conn, client_id=1, plan_template_id=3, discipline="ecommerce",
-        lifecycle_stage="conversion", title="Summer promotion: extra 15% off",
+        conn,
+        client_id=1,
+        plan_template_id=3,
+        discipline="ecommerce",
+        lifecycle_stage="conversion",
+        title="Summer promotion: extra 15% off",
         hypothesis="If we add 15% off for two weeks, then orders will rise enough to raise "
-                   "contribution, because summer demand is price-sensitive, without worsening "
-                   "margin or refunds",
-        primary_metric="orders", benefit_type="contribution", expected_benefit_eur=1200,
-        setup_cost_eur=0, setup_hours=12, operating_cost_eur=800, operating_hours=8,
-        hurdle_eur=500, comparison="before_after", window_start="2026-08-01",
-        window_end="2026-08-14", post_period_days=14, requester_id=5, owner_id=5,
-        reviewer_id=3, status="approved", benefit_key="luna:summer_promo",
-        created_at="2026-07-20T10:00:00Z")
+        "contribution, because summer demand is price-sensitive, without worsening "
+        "margin or refunds",
+        primary_metric="orders",
+        benefit_type="contribution",
+        expected_benefit_eur=1200,
+        setup_cost_eur=0,
+        setup_hours=12,
+        operating_cost_eur=800,
+        operating_hours=8,
+        hurdle_eur=500,
+        comparison="before_after",
+        window_start="2026-08-01",
+        window_end="2026-08-14",
+        post_period_days=14,
+        requester_id=5,
+        owner_id=5,
+        reviewer_id=3,
+        status="approved",
+        benefit_key="luna:summer_promo",
+        created_at="2026-07-20T10:00:00Z",
+    )
     agent = insert_action(
-        conn, client_id=1, plan_template_id=50, discipline="agentic_ai",
-        lifecycle_stage="operations", title="Read-only analytics agent replaces freelance report",
+        conn,
+        client_id=1,
+        plan_template_id=50,
+        discipline="agentic_ai",
+        lifecycle_stage="operations",
+        title="Read-only analytics agent replaces freelance report",
         hypothesis="If a read-only analytics agent drafts the monthly report, then the paid "
-                   "freelance report can end, because the agent covers the same figures, "
-                   "without worsening margin or refunds",
-        primary_metric="avoided_cost", benefit_type="avoided_cost", expected_benefit_eur=1950,
-        setup_cost_eur=0, setup_hours=20, operating_cost_eur=180, operating_hours=12,
-        hurdle_eur=500, comparison="invoice", window_start="2026-07-01", window_end="2026-09-30",
-        post_period_days=0, requester_id=5, owner_id=4, reviewer_id=3, status="approved",
-        benefit_key="luna:reporting_cost", created_at="2026-06-20T10:00:00Z")
+        "freelance report can end, because the agent covers the same figures, "
+        "without worsening margin or refunds",
+        primary_metric="avoided_cost",
+        benefit_type="avoided_cost",
+        expected_benefit_eur=1950,
+        setup_cost_eur=0,
+        setup_hours=20,
+        operating_cost_eur=180,
+        operating_hours=12,
+        hurdle_eur=500,
+        comparison="invoice",
+        window_start="2026-07-01",
+        window_end="2026-09-30",
+        post_period_days=0,
+        requester_id=5,
+        owner_id=4,
+        reviewer_id=3,
+        status="approved",
+        benefit_key="luna:reporting_cost",
+        created_at="2026-06-20T10:00:00Z",
+    )
     reorder = insert_action(
-        conn, client_id=1, plan_template_id=43, discipline="digital_growth",
-        lifecycle_stage="repeat", title="Reorder-previous-basket shortcut",
+        conn,
+        client_id=1,
+        plan_template_id=43,
+        discipline="digital_growth",
+        lifecycle_stage="repeat",
+        title="Reorder-previous-basket shortcut",
         hypothesis="If past customers get a one-click reorder link, then repeat rate will rise, "
-                   "because reordering is tedious, without worsening margin or refunds",
-        primary_metric="repeat_rate", benefit_type="contribution", expected_benefit_eur=1500,
-        setup_cost_eur=150, setup_hours=14, operating_cost_eur=0, operating_hours=4,
-        hurdle_eur=500, comparison="holdout", window_start="2026-09-01", window_end="2026-09-28",
-        post_period_days=152, requester_id=4, owner_id=5, reviewer_id=3, status="approved",
-        benefit_key="luna:reorder", created_at="2026-08-20T10:00:00Z")
+        "because reordering is tedious, without worsening margin or refunds",
+        primary_metric="repeat_rate",
+        benefit_type="contribution",
+        expected_benefit_eur=1500,
+        setup_cost_eur=150,
+        setup_hours=14,
+        operating_cost_eur=0,
+        operating_hours=4,
+        hurdle_eur=500,
+        comparison="holdout",
+        window_start="2026-09-01",
+        window_end="2026-09-28",
+        post_period_days=152,
+        requester_id=4,
+        owner_id=5,
+        reviewer_id=3,
+        status="approved",
+        benefit_key="luna:reorder",
+        created_at="2026-08-20T10:00:00Z",
+    )
 
     # Brote Cosmetics: plan 20, email segmentation over its four groups, holdout.
     email = insert_action(
-        conn, client_id=2, plan_template_id=20, discipline="digital_marketing",
-        lifecycle_stage="retention", title="Email segmentation: four groups",
+        conn,
+        client_id=2,
+        plan_template_id=20,
+        discipline="digital_marketing",
+        lifecycle_stage="retention",
+        title="Email segmentation: four groups",
         hypothesis="If emails are segmented into lapsed, recent repeat, recent first-time and "
-                   "prospects, then repeat purchases will rise, because each group gets a "
-                   "relevant message, without worsening margin or refunds",
-        primary_metric="repeat_rate", benefit_type="contribution", expected_benefit_eur=1200,
-        setup_cost_eur=200, setup_hours=10, operating_cost_eur=0, operating_hours=4,
-        hurdle_eur=500, comparison="holdout", window_start="2026-09-07", window_end="2026-09-20",
-        post_period_days=0, requester_id=4, owner_id=4, reviewer_id=3, status="approved",
-        benefit_key="brote:email_segments", created_at="2026-08-25T10:00:00Z")
+        "prospects, then repeat purchases will rise, because each group gets a "
+        "relevant message, without worsening margin or refunds",
+        primary_metric="repeat_rate",
+        benefit_type="contribution",
+        expected_benefit_eur=1200,
+        setup_cost_eur=200,
+        setup_hours=10,
+        operating_cost_eur=0,
+        operating_hours=4,
+        hurdle_eur=500,
+        comparison="holdout",
+        window_start="2026-09-07",
+        window_end="2026-09-20",
+        post_period_days=0,
+        requester_id=4,
+        owner_id=4,
+        reviewer_id=3,
+        status="approved",
+        benefit_key="brote:email_segments",
+        created_at="2026-08-25T10:00:00Z",
+    )
 
     cart_groups: dict[str, str] = {}
     reorder_groups: dict[str, str] = {}
@@ -367,12 +578,12 @@ def generate(conn: sqlite3.Connection) -> None:
             w = writers[s.id]
             factor, extra = 1.0, 0.0
             if s.id == 1 and date(2026, 8, 1) <= day <= date(2026, 8, 14):
-                factor, extra = 1.22, 0.15          # the promotion
+                factor, extra = 1.22, 0.15  # the promotion
             elif s.id == 1 and date(2026, 8, 15) <= day <= date(2026, 8, 28):
-                factor = 0.92                        # demand pulled forward
+                factor = 0.92  # demand pulled forward
             daily_traffic(conn, w, day, factor, extra)
             if s.id == 2 and day == date(2026, 8, 14):
-                w.order(day, missing_cost=True)      # one order arrives with no product cost
+                w.order(day, missing_cost=True)  # one order arrives with no product cost
 
         # Cart abandoners at Luna: about 80 a day during the June pilot, then
         # about 40 a day reach the running flow.
@@ -406,70 +617,145 @@ def generate(conn: sqlite3.Connection) -> None:
 
     # Close the past actions with the app's own measurement.
     close_with_measurement(
-        conn, cart, "adopt",
+        conn,
+        cart,
+        "adopt",
         decision_note="Refund rate is compared with May, the first month of data, before "
-                      "refunds had built up; June's rate matches the store's usual level, so "
-                      "the breach is accepted.")
-    standard_history(conn, cart, 4, 5, 2,
-                     ["2026-05-20", "2026-05-21", "2026-05-25", "2026-05-27", "2026-07-14"])
-    close_with_measurement(conn, promo, "reject",
-                           decision_note="Contribution fell; the discount cost more than the "
-                                         "extra orders brought in.")
-    standard_history(conn, promo, 5, 5, 3,
-                     ["2026-07-20", "2026-07-20", "2026-07-24", "2026-07-27", "2026-08-30"])
+        "refunds had built up; June's rate matches the store's usual level, so "
+        "the breach is accepted.",
+    )
+    standard_history(
+        conn, cart, 4, 5, 2, ["2026-05-20", "2026-05-21", "2026-05-25", "2026-05-27", "2026-07-14"]
+    )
     close_with_measurement(
-        conn, agent, "adopt", measured_benefit_eur=1950, confidence="documented",
+        conn,
+        promo,
+        "reject",
+        decision_note="Contribution fell; the discount cost more than the extra orders brought in.",
+    )
+    standard_history(
+        conn, promo, 5, 5, 3, ["2026-07-20", "2026-07-20", "2026-07-24", "2026-07-27", "2026-08-30"]
+    )
+    close_with_measurement(
+        conn,
+        agent,
+        "adopt",
+        measured_benefit_eur=1950,
+        confidence="documented",
         evidence_note="Freelance reporting invoices of €650 a month stopped from July "
-                      "(contract ended 30 June); invoices for July–September are nil.",
+        "(contract ended 30 June); invoices for July–September are nil.",
         decision_note="Refund rate rose during the window, from damaged lamp shipments; "
-                      "unrelated to reporting, so the breach does not argue against adopting.")
-    standard_history(conn, agent, 5, 4, 3,
-                     ["2026-06-20", "2026-06-21", "2026-06-24", "2026-06-26", "2026-10-02"])
+        "unrelated to reporting, so the breach does not argue against adopting.",
+    )
+    standard_history(
+        conn, agent, 5, 4, 3, ["2026-06-20", "2026-06-21", "2026-06-24", "2026-06-26", "2026-10-02"]
+    )
     close_with_measurement(
-        conn, reorder, "inconclusive", early_stop_reason="technical_failure",
+        conn,
+        reorder,
+        "inconclusive",
+        early_stop_reason="technical_failure",
         decision_note="The reorder link broke on mobile checkout; stopped before the "
-                      "180-day horizon.")
-    standard_history(conn, reorder, 4, 5, 3,
-                     ["2026-08-20", "2026-08-21", "2026-08-25", "2026-08-27", "2026-10-20"])
+        "180-day horizon.",
+    )
+    standard_history(
+        conn,
+        reorder,
+        4,
+        5,
+        3,
+        ["2026-08-20", "2026-08-21", "2026-08-25", "2026-08-27", "2026-10-20"],
+    )
     close_with_measurement(conn, email, "adopt")
-    standard_history(conn, email, 4, 4, 3,
-                     ["2026-08-25", "2026-08-26", "2026-08-31", "2026-09-02", "2026-10-05"])
+    standard_history(
+        conn, email, 4, 4, 3, ["2026-08-25", "2026-08-26", "2026-08-31", "2026-09-02", "2026-10-05"]
+    )
 
     # Roble Muebles: a pilot still in progress.
     search = insert_action(
-        conn, client_id=3, plan_template_id=30, discipline="performance_marketing",
-        lifecycle_stage="acquisition", title="Search-term exclusions on furniture campaigns",
+        conn,
+        client_id=3,
+        plan_template_id=30,
+        discipline="performance_marketing",
+        lifecycle_stage="acquisition",
+        title="Search-term exclusions on furniture campaigns",
         hypothesis="If irrelevant search terms are excluded, then CPA will fall, because spend "
-                   "stops going to queries that never buy, without worsening margin or refunds",
-        primary_metric="cpa", benefit_type="contribution", expected_benefit_eur=3000,
-        setup_cost_eur=0, setup_hours=32, operating_cost_eur=0, operating_hours=6,
-        hurdle_eur=500, comparison="before_after", scope_channel="google_search",
-        window_start="2026-10-01", window_end="2026-11-11", post_period_days=30,
-        requester_id=5, owner_id=5, reviewer_id=2,
-        status="approved", benefit_key="roble:search_terms", created_at="2026-09-20T10:00:00Z")
-    standard_history(conn, search, 5, 5, 2,
-                     ["2026-09-20", "2026-09-21", "2026-09-24", "2026-09-28"], final="approved")
+        "stops going to queries that never buy, without worsening margin or refunds",
+        primary_metric="cpa",
+        benefit_type="contribution",
+        expected_benefit_eur=3000,
+        setup_cost_eur=0,
+        setup_hours=32,
+        operating_cost_eur=0,
+        operating_hours=6,
+        hurdle_eur=500,
+        comparison="before_after",
+        scope_channel="google_search",
+        window_start="2026-10-01",
+        window_end="2026-11-11",
+        post_period_days=30,
+        requester_id=5,
+        owner_id=5,
+        reviewer_id=2,
+        status="approved",
+        benefit_key="roble:search_terms",
+        created_at="2026-09-20T10:00:00Z",
+    )
+    standard_history(
+        conn,
+        search,
+        5,
+        5,
+        2,
+        ["2026-09-20", "2026-09-21", "2026-09-24", "2026-09-28"],
+        final="approved",
+    )
 
     # Luna Home: one action waiting for Marta's review, one just proposed.
     waiting = insert_action(
-        conn, client_id=1, plan_template_id=3, discipline="ecommerce",
-        lifecycle_stage="conversion", title="Free-shipping threshold at €75",
+        conn,
+        client_id=1,
+        plan_template_id=3,
+        discipline="ecommerce",
+        lifecycle_stage="conversion",
+        title="Free-shipping threshold at €75",
         hypothesis="If free shipping starts at €75 instead of €60, then average order value "
-                   "will rise, because shoppers add an item to qualify, without worsening "
-                   "margin or refunds",
-        primary_metric="average_order_value", benefit_type="contribution",
-        expected_benefit_eur=1400, setup_cost_eur=0, setup_hours=6, operating_cost_eur=0,
-        operating_hours=4, hurdle_eur=500, comparison="before_after", window_start="2026-11-09",
-        window_end="2026-12-06", post_period_days=14, requester_id=5, owner_id=4,
-        reviewer_id=2, status="in_review", benefit_key="luna:shipping_threshold",
-        created_at="2026-10-28T10:00:00Z")
-    standard_history(conn, waiting, 5, 4, 2, ["2026-10-28", "2026-10-29", "2026-10-31"],
-                     final="in_review")
+        "will rise, because shoppers add an item to qualify, without worsening "
+        "margin or refunds",
+        primary_metric="average_order_value",
+        benefit_type="contribution",
+        expected_benefit_eur=1400,
+        setup_cost_eur=0,
+        setup_hours=6,
+        operating_cost_eur=0,
+        operating_hours=4,
+        hurdle_eur=500,
+        comparison="before_after",
+        window_start="2026-11-09",
+        window_end="2026-12-06",
+        post_period_days=14,
+        requester_id=5,
+        owner_id=4,
+        reviewer_id=2,
+        status="in_review",
+        benefit_key="luna:shipping_threshold",
+        created_at="2026-10-28T10:00:00Z",
+    )
+    standard_history(
+        conn, waiting, 5, 4, 2, ["2026-10-28", "2026-10-29", "2026-10-31"], final="in_review"
+    )
     proposed = insert_action(
-        conn, client_id=1, plan_template_id=None, discipline="digital_growth",
-        lifecycle_stage=None, title="Gift guide for the Christmas season",
-        benefit_type="contribution", requester_id=4, status="submitted",
-        created_at="2026-11-01T10:00:00Z")
+        conn,
+        client_id=1,
+        plan_template_id=None,
+        discipline="digital_growth",
+        lifecycle_stage=None,
+        title="Gift guide for the Christmas season",
+        benefit_type="contribution",
+        requester_id=4,
+        status="submitted",
+        created_at="2026-11-01T10:00:00Z",
+    )
     history(conn, proposed, [(None, "submitted", 4, "2026-11-01T10:00:00Z")])
 
     # The two components adopted at Luna Home.
@@ -478,15 +764,16 @@ def generate(conn: sqlite3.Connection) -> None:
                benefit_type, measurement, status, started_on, benefit_key)
            VALUES (1, ?, 'Cart-abandonment email flow', 'automations', 'conversion',
                    'contribution', 'holdout_kept', 'running', '2026-07-13', 'luna:cart_recovery')""",
-        (cart,)).lastrowid
+        (cart,),
+    ).lastrowid
     agent_component = conn.execute(
         """INSERT INTO components (client_id, origin_action_id, name, discipline, lifecycle_stage,
                benefit_type, measurement, status, started_on, benefit_key)
            VALUES (1, ?, 'Read-only analytics agent', 'agentic_ai', 'operations',
                    'avoided_cost', 'invoice', 'running', '2026-10-01', 'luna:reporting_cost')""",
-        (agent,)).lastrowid
-    component = conn.execute("SELECT * FROM components WHERE id = ?",
-                             (cart_component,)).fetchone()
+        (agent,),
+    ).lastrowid
+    component = conn.execute("SELECT * FROM components WHERE id = ?", (cart_component,)).fetchone()
     for month in ("2026-07", "2026-08", "2026-09", "2026-10"):
         benefit, confidence = measure.component_benefit_for_month(conn, component, month)
         conn.execute(
@@ -494,15 +781,24 @@ def generate(conn: sqlite3.Connection) -> None:
                    operating_hours, measured_benefit_eur, confidence, benefit_key, runs,
                    failed_runs, hours_freed, recorded_by, created_at)
                VALUES (?, 1, ?, 120, 6, ?, ?, 'luna:cart_recovery', ?, ?, 3, 5, ?)""",
-            (cart_component, month, benefit, confidence, 30 + rng.randint(0, 1),
-             rng.randint(0, 2), f"{measure.month_range(month)[1]}T18:00:00Z"))
+            (
+                cart_component,
+                month,
+                benefit,
+                confidence,
+                30 + rng.randint(0, 1),
+                rng.randint(0, 2),
+                f"{measure.month_range(month)[1]}T18:00:00Z",
+            ),
+        )
     conn.execute(
         """INSERT INTO component_months (component_id, client_id, month, operating_cost_eur,
                operating_hours, measured_benefit_eur, confidence, benefit_key, runs, failed_runs,
                hours_freed, recorded_by, created_at)
            VALUES (?, 1, '2026-10', 60, 4, 650, 'documented', 'luna:reporting_cost', 4, 0, 10, 2,
                    '2026-10-31T18:00:00Z')""",
-        (agent_component,))
+        (agent_component,),
+    )
 
     # Shop-data intake history: daily batches, one rejected for a total mismatch
     # and resent corrected the same morning under the same id.
@@ -513,20 +809,31 @@ def generate(conn: sqlite3.Connection) -> None:
         for day in days(date(2026, 10, 1), END):
             external_id, next_day = f"{s.code}-{day.isoformat()}", day + timedelta(days=1)
             if s.id == 1 and day == date(2026, 10, 17):
-                conn.execute(intake, (s.id, external_id, "rejected",
-                                      "revenue total differs from control total by €12.40",
-                                      f"{next_day.isoformat()}T06:00:00Z"))
-                conn.execute(intake, (s.id, external_id, "accepted", None,
-                                      f"{next_day.isoformat()}T09:30:00Z"))
+                conn.execute(
+                    intake,
+                    (
+                        s.id,
+                        external_id,
+                        "rejected",
+                        "revenue total differs from control total by €12.40",
+                        f"{next_day.isoformat()}T06:00:00Z",
+                    ),
+                )
+                conn.execute(
+                    intake,
+                    (s.id, external_id, "accepted", None, f"{next_day.isoformat()}T09:30:00Z"),
+                )
                 continue
-            conn.execute(intake, (s.id, external_id, "accepted", None,
-                                  f"{next_day.isoformat()}T06:00:00Z"))
+            conn.execute(
+                intake, (s.id, external_id, "accepted", None, f"{next_day.isoformat()}T06:00:00Z")
+            )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--database", default=os.environ.get(
-        "DATABASE_PATH", str(ROOT / "marketingops_v2.db")))
+    parser.add_argument(
+        "--database", default=os.environ.get("DATABASE_PATH", str(ROOT / "marketingops_v2.db"))
+    )
     args = parser.parse_args()
     path = Path(args.database)
     if path.exists():
@@ -535,8 +842,10 @@ def main() -> None:
     db.create_schema(conn)
     with db.transaction(conn):
         generate(conn)
-    counts = {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
-              for t in ("orders", "refunds", "assignments", "actions", "component_months")}
+    counts = {
+        t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+        for t in ("orders", "refunds", "assignments", "actions", "component_months")
+    }
     conn.close()
     print(f"Demo database written to {path}: {counts}")
 

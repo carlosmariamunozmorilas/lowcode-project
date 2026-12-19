@@ -31,6 +31,7 @@ REPEAT_WINDOW_DAYS = 90
 
 # --- dates -------------------------------------------------------------------
 
+
 def month_range(month: str) -> tuple[str, str]:
     """First and last day of a 'YYYY-MM' month, as ISO dates."""
     year, mon = (int(p) for p in month.split("-"))
@@ -61,9 +62,15 @@ def shift(day: str, days: int) -> str:
 
 # --- one order ---------------------------------------------------------------
 
-def order_contribution(net_revenue: float, product_cost: float | None,
-                       shipping_cost: float | None, payment_fee: float | None,
-                       refunded: float = 0.0, restocked: float = 0.0) -> float | None:
+
+def order_contribution(
+    net_revenue: float,
+    product_cost: float | None,
+    shipping_cost: float | None,
+    payment_fee: float | None,
+    refunded: float = 0.0,
+    restocked: float = 0.0,
+) -> float | None:
     """Net revenue minus costs and refunds, plus product cost recovered.
 
     Discounts are already inside net revenue and are never subtracted again.
@@ -82,9 +89,14 @@ class Contribution:
     by_customer: dict[str, float] = field(default_factory=dict)
 
 
-def contribution_between(conn: sqlite3.Connection, client_id: int, start: str, end: str,
-                         refunds_until: str | None = None,
-                         channel: str | None = None) -> Contribution:
+def contribution_between(
+    conn: sqlite3.Connection,
+    client_id: int,
+    start: str,
+    end: str,
+    refunds_until: str | None = None,
+    channel: str | None = None,
+) -> Contribution:
     """Contribution of the orders placed between start and end (inclusive).
 
     Refunds count when recorded by refunds_until (default: end) — an action's
@@ -105,14 +117,24 @@ def contribution_between(conn: sqlite3.Connection, client_id: int, start: str, e
           AND (:channel IS NULL OR o.channel = :channel)
         GROUP BY o.id
         """,
-        {"client": client_id, "start": start, "end": end, "until": refunds_until,
-         "channel": channel},
+        {
+            "client": client_id,
+            "start": start,
+            "end": end,
+            "until": refunds_until,
+            "channel": channel,
+        },
     ).fetchall()
     result = Contribution()
     for r in rows:
-        value = order_contribution(r["net_revenue_eur"], r["product_cost_eur"],
-                                   r["shipping_cost_eur"], r["payment_fee_eur"],
-                                   r["refunded"], r["restocked"])
+        value = order_contribution(
+            r["net_revenue_eur"],
+            r["product_cost_eur"],
+            r["shipping_cost_eur"],
+            r["payment_fee_eur"],
+            r["refunded"],
+            r["restocked"],
+        )
         result.orders += 1
         if value is None:
             result.incomplete = True
@@ -125,6 +147,7 @@ def contribution_between(conn: sqlite3.Connection, client_id: int, start: str, e
 
 
 # --- an action's measured benefit ---------------------------------------------
+
 
 @dataclass(frozen=True)
 class MeasuredBenefit:
@@ -140,8 +163,14 @@ def measurement_period(action: sqlite3.Row) -> tuple[str, str]:
     return action["window_start"], end
 
 
-def holdout_benefit(conn: sqlite3.Connection, client_id: int, action_id: int,
-                    start: str, end: str, assigned_from: str | None = None) -> MeasuredBenefit:
+def holdout_benefit(
+    conn: sqlite3.Connection,
+    client_id: int,
+    action_id: int,
+    start: str,
+    end: str,
+    assigned_from: str | None = None,
+) -> MeasuredBenefit:
     """(contribution per assigned test customer − per assigned control customer)
     × customers assigned to test. Every assigned customer counts, buyers or not.
 
@@ -163,13 +192,16 @@ def holdout_benefit(conn: sqlite3.Connection, client_id: int, action_id: int,
     per_test = test_total / len(test)
     per_control = control_total / len(control)
     benefit = (per_test - per_control) * len(test)
-    detail = (f"{len(test)} test and {len(control)} control customers; "
-              f"€{per_test:.2f} vs €{per_control:.2f} contribution per customer")
+    detail = (
+        f"{len(test)} test and {len(control)} control customers; "
+        f"€{per_test:.2f} vs €{per_control:.2f} contribution per customer"
+    )
     return MeasuredBenefit(benefit, "holdout", contrib.incomplete, detail)
 
 
-def before_after_benefit(conn: sqlite3.Connection, client_id: int,
-                         start: str, end: str, channel: str | None = None) -> MeasuredBenefit:
+def before_after_benefit(
+    conn: sqlite3.Connection, client_id: int, start: str, end: str, channel: str | None = None
+) -> MeasuredBenefit:
     """Contribution in the period minus the equal-length period just before it.
 
     With a channel (an action's scope_channel, decision D1), only that
@@ -184,19 +216,25 @@ def before_after_benefit(conn: sqlite3.Connection, client_id: int,
     after = contribution_between(conn, client_id, start, end, channel=channel)
     before = contribution_between(conn, client_id, before_start, before_end, channel=channel)
     benefit = after.total - before.total
-    detail = (f"€{after.total:,.0f} in {start}–{end} against €{before.total:,.0f} "
-              f"in {before_start}–{before_end}")
+    detail = (
+        f"€{after.total:,.0f} in {start}–{end} against €{before.total:,.0f} "
+        f"in {before_start}–{before_end}"
+    )
     if channel is not None:
         spend_after = spend_by_channel(conn, client_id, start, end).get(channel, 0.0)
         spend_before = spend_by_channel(conn, client_id, before_start, before_end).get(channel, 0.0)
         benefit -= spend_after - spend_before
-        detail = (f"{channel} only: contribution €{after.total:,.0f} against "
-                  f"€{before.total:,.0f}, ad spend €{spend_after:,.0f} against "
-                  f"€{spend_before:,.0f} ({start}–{end} against {before_start}–{before_end})")
+        detail = (
+            f"{channel} only: contribution €{after.total:,.0f} against "
+            f"€{before.total:,.0f}, ad spend €{spend_after:,.0f} against "
+            f"€{spend_before:,.0f} ({start}–{end} against {before_start}–{before_end})"
+        )
     return MeasuredBenefit(benefit, "before_after", after.incomplete or before.incomplete, detail)
 
 
-def action_measured_benefit(conn: sqlite3.Connection, action: sqlite3.Row) -> MeasuredBenefit | None:
+def action_measured_benefit(
+    conn: sqlite3.Connection, action: sqlite3.Row
+) -> MeasuredBenefit | None:
     """The app's own figure for a contribution action; None for other types."""
     if action["benefit_type"] != "contribution" or not action["window_end"]:
         return None
@@ -215,11 +253,14 @@ def client_channels(conn: sqlite3.Connection, client_id: int) -> list[str]:
         """SELECT channel FROM sessions WHERE client_id = :c
            UNION SELECT channel FROM orders WHERE client_id = :c
            UNION SELECT channel FROM ad_spend WHERE client_id = :c
-           ORDER BY channel""", {"c": client_id}).fetchall()
+           ORDER BY channel""",
+        {"c": client_id},
+    ).fetchall()
     return [r[0] for r in rows if r[0]]
 
 
 # --- store metrics -------------------------------------------------------------
+
 
 def sessions_between(conn, client_id, start, end) -> int:
     return conn.execute(
@@ -291,8 +332,9 @@ def period_pnl(conn: sqlite3.Connection, client_id: int, start: str, end: str) -
     missing_fees = bool(o["missing_fees"])
     any_missing = missing_product or missing_fees
 
-    before_marketing = (revenue - r["refunds"] - (o["product"] - r["restocked"])
-                        - o["shipping"] - o["fees"])
+    before_marketing = (
+        revenue - r["refunds"] - (o["product"] - r["restocked"]) - o["shipping"] - o["fees"]
+    )
     base = revenue - r["refunds"]
     refunded_orders = conn.execute(
         """SELECT COUNT(DISTINCT r.order_id) FROM refunds r JOIN orders o ON o.id = r.order_id
@@ -365,26 +407,34 @@ def channel_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> lis
                AND substr(ordered_at, 1, 10) BETWEEN ? AND ?""",
             (client_id, channel, start, end),
         ).fetchone()
-        out.append({
-            "channel": channel,
-            "spend": amount,
-            "orders": row["orders"],
-            "cpa": amount / row["orders"] if row["orders"] else None,
-            "cac": amount / row["new_customers"] if row["new_customers"] else None,
-            "roas": row["revenue"] / amount if amount else None,
-        })
+        out.append(
+            {
+                "channel": channel,
+                "spend": amount,
+                "orders": row["orders"],
+                "cpa": amount / row["orders"] if row["orders"] else None,
+                "cac": amount / row["new_customers"] if row["new_customers"] else None,
+                "roas": row["revenue"] / amount if amount else None,
+            }
+        )
     return out
 
 
 # --- guardrails and where to grow ------------------------------------------------
 
 HIGHER_IS_BETTER = {
-    "orders": True, "sessions": True, "conversion": True, "average_order_value": True,
-    "new_customers": True, "repeat_rate": True, "cac": False, "cpa": False,
-    "refund_rate": False, "margin_pct": True,
+    "orders": True,
+    "sessions": True,
+    "conversion": True,
+    "average_order_value": True,
+    "new_customers": True,
+    "repeat_rate": True,
+    "cac": False,
+    "cpa": False,
+    "refund_rate": False,
+    "margin_pct": True,
 }
-POINT_TOLERANCE = {"margin_pct": MARGIN_TOLERANCE_POINTS,
-                   "refund_rate": REFUND_TOLERANCE_POINTS}
+POINT_TOLERANCE = {"margin_pct": MARGIN_TOLERANCE_POINTS, "refund_rate": REFUND_TOLERANCE_POINTS}
 
 
 def is_worse(metric: str, current: float | None, baseline: float | None) -> bool:
@@ -419,17 +469,22 @@ class Guardrail:
 
 
 def guardrails(current: dict, baseline: dict) -> list[Guardrail]:
-    return [Guardrail(m, current[m], baseline[m], is_worse(m, current[m], baseline[m]))
-            for m in ("margin_pct", "refund_rate")]
+    return [
+        Guardrail(m, current[m], baseline[m], is_worse(m, current[m], baseline[m]))
+        for m in ("margin_pct", "refund_rate")
+    ]
 
 
 def window_guardrail_breach(conn, client_id: int, start: str, end: str) -> list[Guardrail]:
     """An action's guardrails over its window against the three months before it."""
+
     def figures(s, e):
         pnl = period_pnl(conn, client_id, s, e)
         margin = pnl["margin_pct"]
-        return {"margin_pct": None if margin.incomplete else margin.value,
-                "refund_rate": pnl["refund_rate"].value}
+        return {
+            "margin_pct": None if margin.incomplete else margin.value,
+            "refund_rate": pnl["refund_rate"].value,
+        }
 
     current = figures(start, end)
     baseline = figures(shift(start, -91), shift(start, -1))
@@ -462,17 +517,29 @@ def where_to_grow(conn: sqlite3.Connection, client: sqlite3.Row, month: str) -> 
                                 AND f.value = :frequency))
             ORDER BY p.featured DESC, p.data_fit = 'yes' DESC, p.id
             """,
-            {"metric": metric, "model": client["business_model"],
-             "frequency": client["purchase_frequency"]},
+            {
+                "metric": metric,
+                "model": client["business_model"],
+                "frequency": client["purchase_frequency"],
+            },
         ).fetchall()
-        out.append({"metric": metric, "current": current[metric],
-                    "baseline": baseline[metric], "plans": [dict(p) for p in plans]})
+        out.append(
+            {
+                "metric": metric,
+                "current": current[metric],
+                "baseline": baseline[metric],
+                "plans": [dict(p) for p in plans],
+            }
+        )
     return out
 
 
 # --- the growth system ----------------------------------------------------------
 
-def latest_component_months(conn: sqlite3.Connection, client_id: int, month: str) -> list[sqlite3.Row]:
+
+def latest_component_months(
+    conn: sqlite3.Connection, client_id: int, month: str
+) -> list[sqlite3.Row]:
     """This month's rows for a client's components, corrections applied."""
     return conn.execute(
         """
@@ -490,9 +557,11 @@ def system_month(conn: sqlite3.Connection, client: sqlite3.Row, month: str) -> r
     rate = client["hourly_rate_eur"]
     rows = latest_component_months(conn, client["id"], month)
     return roi.system_result(
-        roi.ComponentMonth(r["benefit_key"], r["measured_benefit_eur"],
-                           roi.component_month_cost(r["operating_cost_eur"],
-                                                    r["operating_hours"], rate))
+        roi.ComponentMonth(
+            r["benefit_key"],
+            r["measured_benefit_eur"],
+            roi.component_month_cost(r["operating_cost_eur"], r["operating_hours"], rate),
+        )
         for r in rows
     )
 
@@ -506,28 +575,42 @@ def setup_payback_for(conn: sqlite3.Connection, client: sqlite3.Row, month: str)
            WHERE c.client_id = ? AND c.status <> 'retired'""",
         (rate, client["id"]),
     ).fetchone()[0]
-    months = [r[0] for r in conn.execute(
-        "SELECT DISTINCT month FROM component_months WHERE client_id = ? AND month <= ? ORDER BY month",
-        (client["id"], month),
-    )]
+    months = [
+        r[0]
+        for r in conn.execute(
+            "SELECT DISTINCT month FROM component_months WHERE client_id = ? AND month <= ? ORDER BY month",
+            (client["id"], month),
+        )
+    ]
     cumulative = sum(system_month(conn, client, m).net_eur for m in months)
-    return {"setup_eur": setup, "cumulative_net_eur": cumulative,
-            "share": roi.setup_payback(cumulative, setup)}
+    return {
+        "setup_eur": setup,
+        "cumulative_net_eur": cumulative,
+        "share": roi.setup_payback(cumulative, setup),
+    }
 
 
-def component_benefit_for_month(conn: sqlite3.Connection, component: sqlite3.Row,
-                                month: str) -> tuple[float | None, str | None]:
+def component_benefit_for_month(
+    conn: sqlite3.Connection, component: sqlite3.Row, month: str
+) -> tuple[float | None, str | None]:
     """The app's benefit figure for holdout_kept and pilot_estimate components."""
     if component["measurement"] == "holdout_kept":
         start, end = month_range(month)
-        result = holdout_benefit(conn, component["client_id"], component["origin_action_id"],
-                                 start, end, assigned_from=start)
+        result = holdout_benefit(
+            conn,
+            component["client_id"],
+            component["origin_action_id"],
+            start,
+            end,
+            assigned_from=start,
+        )
         if result.incomplete:
             return None, "holdout"
         return result.benefit_eur, "holdout"
     if component["measurement"] == "pilot_estimate":
-        origin = conn.execute("SELECT * FROM actions WHERE id = ?",
-                              (component["origin_action_id"],)).fetchone()
+        origin = conn.execute(
+            "SELECT * FROM actions WHERE id = ?", (component["origin_action_id"],)
+        ).fetchone()
         if origin is None or origin["measured_benefit_eur"] is None:
             return None, "pilot_estimate"
         start, end = measurement_period(origin)
@@ -606,8 +689,12 @@ def stage_summary(conn: sqlite3.Connection, client: sqlite3.Row, month: str) -> 
     rate = client["hourly_rate_eur"]
     rows = latest_component_months(conn, client["id"], month)
     stages: dict[str, dict] = {}
-    comp_stage = {c["id"]: c["lifecycle_stage"] for c in conn.execute(
-        "SELECT id, lifecycle_stage FROM components WHERE client_id = ?", (client["id"],))}
+    comp_stage = {
+        c["id"]: c["lifecycle_stage"]
+        for c in conn.execute(
+            "SELECT id, lifecycle_stage FROM components WHERE client_id = ?", (client["id"],)
+        )
+    }
     for r in rows:
         stage = comp_stage[r["component_id"]]
         s = stages.setdefault(stage, {"stage": stage, "cost": 0.0, "benefit": 0.0})
