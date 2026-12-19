@@ -278,7 +278,8 @@ def client_channels(conn: sqlite3.Connection, client_id: int) -> list[str]:
 
 def sessions_between(conn, client_id, start, end) -> int:
     return conn.execute(
-        "SELECT COALESCE(SUM(sessions), 0) FROM sessions WHERE client_id = ? AND date BETWEEN ? AND ?",
+        """SELECT COALESCE(SUM(sessions), 0) FROM sessions
+           WHERE client_id = ? AND date BETWEEN ? AND ?""",
         (client_id, start, end),
     ).fetchone()[0]
 
@@ -779,7 +780,8 @@ def setup_payback_for(conn: sqlite3.Connection, client: sqlite3.Row, month: str)
     months = [
         r[0]
         for r in conn.execute(
-            "SELECT DISTINCT month FROM component_months WHERE client_id = ? AND month <= ? ORDER BY month",
+            """SELECT DISTINCT month FROM component_months
+               WHERE client_id = ? AND month <= ? ORDER BY month""",
             (client["id"], month),
         )
     ]
@@ -840,7 +842,8 @@ def quality_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> dic
     missing = conn.execute(
         """SELECT COUNT(*) FROM orders WHERE client_id = ?
            AND substr(ordered_at, 1, 10) BETWEEN ? AND ?
-           AND (product_cost_eur IS NULL OR shipping_cost_eur IS NULL OR payment_fee_eur IS NULL)""",
+           AND (product_cost_eur IS NULL OR shipping_cost_eur IS NULL
+                OR payment_fee_eur IS NULL)""",
         (client_id, start, end),
     ).fetchone()[0]
     runs = conn.execute(

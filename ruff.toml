@@ -9,6 +9,11 @@ extend-exclude = ["experiments", "tools"]
 [lint]
 select = ["E", "F", "I", "B", "S"]
 
-# pytest uses "assert" on purpose, so allow it in test files only
 [lint.per-file-ignores]
-"test_*.py" = ["S101"]
+# pytest uses "assert" on purpose; the passwords and secrets in tests are made up
+"test_*.py" = ["S101", "S105", "S106"]
+"conftest.py" = ["S105"]
+# Fictional data needs random numbers with a fixed seed, the same on every run: nothing secret
+"scripts/*.py" = ["S311"]
+# Mostly the catalogue's own sentences, kept one per line
+"scripts/build_metric_templates.py" = ["E501"]

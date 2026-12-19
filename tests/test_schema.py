@@ -3,9 +3,9 @@
 import sqlite3
 
 import pytest
+from conftest import CONSULTANT, LEAD_A, LUNA, add_action
 
 import measure
-from conftest import CONSULTANT, LEAD_A, LUNA, add_action
 
 
 def test_16_history_and_months_refuse_update_and_delete(conn):
@@ -231,7 +231,8 @@ def test_the_plans_added_on_18_december_carry_their_own_values(conn):
 
 def test_every_metric_but_orders_has_a_plan_that_can_start(conn):
     startable = {r[0] for r in conn.execute(
-        """SELECT t.value FROM plan_template_tags t JOIN plan_templates p ON p.id = t.plan_template_id
+        """SELECT t.value FROM plan_template_tags t
+           JOIN plan_templates p ON p.id = t.plan_template_id
            WHERE p.featured = 1 AND t.kind = 'moves'""")}
     assert set(measure.HIGHER_IS_BETTER) - startable == {"orders"}
 

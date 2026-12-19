@@ -53,7 +53,8 @@ def authenticate() -> tuple[sqlite3.Row, dict]:
     user = (
         get_db()
         .execute(
-            """SELECT * FROM users WHERE automation_name = ? AND is_service = 1 AND is_active = 1""",
+            """SELECT * FROM users
+               WHERE automation_name = ? AND is_service = 1 AND is_active = 1""",
             (name,),
         )
         .fetchone()
@@ -337,7 +338,8 @@ def _shop_data(conn, source, client_id, external_id, event):
             conn.execute(
                 """INSERT INTO automation_events (source, client_id, event_type, external_id,
                        payload, status, expected_rows, parsed_rows, expected_revenue_eur,
-                       parsed_revenue_eur) VALUES (?, ?, 'shop_data', ?, ?, 'accepted', ?, ?, ?, ?)""",
+                       parsed_revenue_eur)
+                   VALUES (?, ?, 'shop_data', ?, ?, 'accepted', ?, ?, ?, ?)""",
                 (
                     source,
                     client_id,

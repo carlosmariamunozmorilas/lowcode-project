@@ -220,11 +220,13 @@ def test_28_growth_pnl_adds_up_and_its_identity_holds(conn):
     add_order(conn, "2026-08-03", "B", revenue=110, product=50, shipping=6, fee=3)
     add_refund(conn, o1, "2026-08-10", 90, restocked=20)
     conn.execute(
-        "INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, '2026-08-01', 'meta', 100)",
+        """INSERT INTO sessions (client_id, date, channel, sessions)
+           VALUES (?, '2026-08-01', 'meta', 100)""",
         (LUNA,),
     )
     conn.execute(
-        "INSERT INTO ad_spend (client_id, date, channel, spend_eur) VALUES (?, '2026-08-01', 'meta', 30)",
+        """INSERT INTO ad_spend (client_id, date, channel, spend_eur)
+           VALUES (?, '2026-08-01', 'meta', 30)""",
         (LUNA,),
     )
     p = measure.growth_pnl(conn, LUNA, "2026-08")
@@ -386,7 +388,8 @@ def test_41_where_to_grow_lists_only_matching_suitable_measurable_plans(conn):
     for w in grow.values():
         for p in w["plans"]:
             tags = {r[0] for r in conn.execute(
-                "SELECT value FROM plan_template_tags WHERE plan_template_id = ? AND kind = 'moves'",
+                """SELECT value FROM plan_template_tags
+                   WHERE plan_template_id = ? AND kind = 'moves'""",
                 (p["id"],))}
             assert p["moves"] in tags and p["data_fit"] != "no"
             assert p["moves"] == w["metric"] or w["metric"] == "orders"
