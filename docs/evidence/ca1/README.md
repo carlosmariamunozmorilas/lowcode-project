@@ -33,9 +33,8 @@ emails are fictional. Times are UTC.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
-- [`img/`](img/): 42 screenshots, listed in section 6. 32 are Figures 5 to 36 of the CA1 document. Not in it: `e9-…`, the older
-  `a1-scenario.jpg`, and eight more of A1 (`a1-new-enquiry-run`, `a1-new-enquiry-team-notice`, `a1-team-notices-received`,
-  `a1-repeat-enquiry-run`, `a1-intake-form`, `a1-form-confirmation`, `a1-form-notice` and `a1-booking-page`).
+- [`img/`](img/): 42 screenshots, listed in section 6. 35 are Figures 5 to 39 of the CA1 document. Not in it: the older
+  `a1-scenario.jpg`, and six more of A1 (`a1-new-enquiry-team-notice`, `a1-repeat-enquiry-run`, `a1-intake-form`, `a1-form-confirmation`, `a1-form-notice` and `a1-booking-page`).
 
 ## 1 · P1, inbound emails (A1)
 
@@ -138,10 +137,10 @@ Make, no screenshot.
 - [x] Screenshots of the six scenarios: `a1-scenario.jpg` to `a5-scenario.jpg`. A1 changed later that day:
   `a1-scenario-after-fixes.jpg` is the current one (Figure 23).
 - [x] Actions 7 and 8 in the application.
-- [x] The automatic reply of 19 December, as received in spam: `e9-new-enquiry-reply-in-spam.jpg`.
-- [x] The Make run of that reply, `8218038d…`: `a1-new-enquiry-run.jpg`.
+- [x] The automatic reply of 19 December, as received in spam: `e9-new-enquiry-reply-in-spam.jpg` (Figure 38).
+- [x] The Make run of that reply, `8218038d…`: `a1-new-enquiry-run.jpg` (Figure 37).
 - [x] The team notice of that run in the inbox: `a1-new-enquiry-team-notice.jpg`.
-- [x] The notices of the failure tests in the team's inbox: `a1-team-notices-received.jpg`.
+- [x] The notices of the failure tests in the team's inbox: `a1-team-notices-received.jpg` (Figure 39).
 - [x] The second enquiry within 30 days, with no reply (test 5, on the copy): `a1-repeat-enquiry-run.jpg`.
 - [x] The intake form: `a1-intake-form.jpg`; its confirmation page after one fictional submission: `a1-form-confirmation.jpg`;
   the Google Forms notice of it: `a1-form-notice.jpg`.
