@@ -56,8 +56,8 @@ emails are fictional. Times are UTC.
 | Same alert, after the change | 11 repeats | No email, `KNOWN` row | As expected, 11 rows | Example `80fbe612f3c34fb3bd64dfc2dc4a125c` | Complete |
 | App unavailable, A3 | App switched off | Error row, warning | As expected. Make then turned A3 off | `18bcde70fd70450782eca5a0b3be32da`, email E5 | Complete |
 
-**Correction for the CA1 draft.** It says one of the `KNOWN` runs (`8af3a2d0f45a492684e07a439d4608fb`) was older than the current
-routes. The run log shows that it did use the new `KNOWN` route.
+The run cited in the CA1 draft (`8af3a2d0f45a492684e07a439d4608fb`) is one of these 11: it used the `KNOWN` route.
+A3 was edited again on 14 December, after it.
 
 ## 3 · P3, approvals (A4, A4c)
 
