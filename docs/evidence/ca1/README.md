@@ -33,8 +33,9 @@ emails are fictional. Times are UTC.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
-- [`img/`](img/): 35 screenshots, listed in section 6. 32 are Figures 5 to 36 of the CA1 document; `e9-…`,
-  `a1-new-enquiry-run.jpg` and the older `a1-scenario.jpg` are not in it.
+- [`img/`](img/): 39 screenshots, listed in section 6. 32 are Figures 5 to 36 of the CA1 document. Not in it: `e9-…`, the older
+  `a1-scenario.jpg`, and five more of A1 (`a1-new-enquiry-run`, `a1-new-enquiry-team-notice`, `a1-team-notices-received`,
+  `a1-repeat-enquiry-run` and `a1-intake-form`).
 
 ## 1 · P1, inbound emails (A1)
 
@@ -139,7 +140,10 @@ Make, no screenshot.
 - [x] Actions 7 and 8 in the application.
 - [x] The automatic reply of 19 December, as received in spam: `e9-new-enquiry-reply-in-spam.jpg`.
 - [x] The Make run of that reply, `8218038d…`: `a1-new-enquiry-run.jpg`.
-- [ ] The team notice of that run in the inbox.
+- [x] The team notice of that run in the inbox: `a1-new-enquiry-team-notice.jpg`.
+- [x] The notices of the failure tests in the team's inbox: `a1-team-notices-received.jpg`.
+- [x] The second enquiry within 30 days, with no reply (test 5, on the copy): `a1-repeat-enquiry-run.jpg`.
+- [x] The intake form: `a1-intake-form.jpg`.
 
 They are in [`img/`](img/): each run has one image of the whole run and one of the step that proves the result. Grey boxes cover email addresses, tunnel links and the Sheet id. Make's screen
 shows times one hour ahead of the UTC times on this page.

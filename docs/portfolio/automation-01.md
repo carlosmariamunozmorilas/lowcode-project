@@ -453,12 +453,12 @@ belong to to-do item 146.
 - [x] A test inquiry sent from a second address, and the reply arriving in the same thread (19 December, in the spam folder):
   [`e9-new-enquiry-reply-in-spam.jpg`](../evidence/ca1/img/e9-new-enquiry-reply-in-spam.jpg)
 - [x] A successful run in Make — the brief requires one: [`a1-masking-run.jpg`](../evidence/ca1/img/a1-masking-run.jpg)
-- [ ] The team notification received
-- [ ] A second inquiry from the same address within 30 days, stopped by the filter after step 7 — the duplicate screenshot
-  (tested on 19 December on a copy, [test 5](../evidence/ca1/a1-failure-tests-2026-12-19.md); the screenshot is missing)
+- [x] The team notification received (19 December): [`a1-new-enquiry-team-notice.jpg`](../evidence/ca1/img/a1-new-enquiry-team-notice.jpg)
+- [x] A second inquiry from the same address within 30 days, stopped by the filter after step 7 — the duplicate screenshot
+  (tested on 19 December on a copy, [test 5](../evidence/ca1/a1-failure-tests-2026-12-19.md)): [`a1-repeat-enquiry-run.jpg`](../evidence/ca1/img/a1-repeat-enquiry-run.jpg)
 - [x] An out-of-office reply sent to the inquiry address, stopped by the first filter: tested on a copy on 19 December,
   [test 3](../evidence/ca1/a1-failure-tests-2026-12-19.md)
-- [ ] The intake form opened from the link in the reply
+- [x] The intake form, opened at the address the reply links to: [`a1-intake-form.jpg`](../evidence/ca1/img/a1-intake-form.jpg)
 - [ ] The form's confirmation page with the booking link, after a test submission
 - [ ] The form-answers email the team receives
 - [ ] The booking page opened from the confirmation page
