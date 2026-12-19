@@ -17,7 +17,7 @@ for word the same in all three versions.** Only the line that inserts the email 
 | v3 | [`a1-classifier-v3.txt`](a1-classifier-v3.txt) | Live since 13 Dec 2026, 01:55 UTC | First 2,000 characters, email addresses and phone numbers masked |
 
 **Where they come from.** v1 and v3 match the page `automation-01.md` in
-[pull request 45](https://github.com/carlosmariamunozmorilas/lowcode-project/blob/fix/automation-decisions-135-137/docs/portfolio/automation-01.md), and v3 also matches the live
+[pull request 45](https://github.com/carlosmariamunozmorilas/lowcode-project/blob/main/docs/portfolio/automation-01.md), and v3 also matches the live
 Make scenario (read 19 December). v2 was not written down at the time: the temporary scenario was deleted. Its exact
 text was recovered on 19 December from the local log of the Claude Code session that created that scenario.
 
@@ -26,7 +26,7 @@ characters) instead of a real email. The v2 file keeps the test wording. The v1 
 
 ### The 20-email comparison, 13 December 2026
 
-- Emails and expected labels: [`a1-classifier-test-set.json`](https://github.com/carlosmariamunozmorilas/lowcode-project/blob/fix/automation-decisions-135-137/docs/evidence/a1-classifier-test-set.json),
+- Emails and expected labels: [`a1-classifier-test-set.json`](https://github.com/carlosmariamunozmorilas/lowcode-project/blob/main/docs/evidence/a1-classifier-test-set.json),
   committed before the first run (commit `566f19a`). Four emails for each of the five labels.
 - Answers, email by email: [`a1-classifier-results-2026-12-13.csv`](../../evidence/ca1/a1-classifier-results-2026-12-13.csv),
   also recovered from that session log.
