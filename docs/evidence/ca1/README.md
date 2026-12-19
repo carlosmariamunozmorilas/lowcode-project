@@ -1,8 +1,8 @@
 # CA1 evidence map: processes P1 to P4
 
 **To-do item 145.** Compiled by Claude Code on 19 December 2026 from Make's records, the run-log Sheet, the app's
-database and Gmail. Two scenarios were run for this page on 19 December: A1, twice (a new enquiry, and one
-email after the fixes), and a separate copy of A1 for the failure tests. Addresses and tunnel links are removed. Stores, people and test
+database and Gmail. On 19 December the failure tests of items 146 to 149 were run on separate copies of
+the scenarios, and each real scenario was then run with its fixes. Addresses and tunnel links are removed. Stores, people and test
 emails are fictional. Times are UTC.
 
 > **Why these copies exist.** Make keeps the content of a run for 30 days. The 13 December runs disappear about 12 January
@@ -17,7 +17,7 @@ emails are fictional. Times are UTC.
 | P1 Inbound emails | A1 | Sorting for all five labels, reply, repeat sender, hostile email. On a copy: empty email, missing sender, out-of-office, invalid AI answer, broken format, failure of AI, Sheet and Gmail | Email with only HTML. The error routes are in the real A1, but were provoked only on the copy |
 | P2 Shop data and alerts | A2, A3 | Loading, refusal, correction, alert, repeat alert, app unavailable. On copies: missing, empty and malformed row, wrong event id, repeated batch, unreadable Sheet, unknown store, failed alert email, recovery | The fixes are in the real A2 and A3, but the error routes were provoked only on the copies |
 | P3 Approvals | A4, A4c | Ask, answer, rejection, reminder, out-of-date event. On copies: unknown or missing action, repeated event, reviewer without an email, failed emails, nothing overdue, app unavailable | The fixes are in the real A4 and A4c, but the error routes were provoked only on the copies |
-| P4 Monthly report | A5 | Draft, incomplete month, repeat, refusal, draft after rejection | Missing figures, broken reply, AI or app unavailable |
+| P4 Monthly report | A5 | Draft, incomplete month, repeat, refusal, draft after rejection, figures cut short. On a copy: empty figures, orders hidden in the data, a web page instead of figures, failed save, failed email, AI and app unavailable | The fixes are in the real A5, but the routes for a failed save and a failed email were provoked only on the copy |
 
 **Saved files**
 
@@ -32,10 +32,14 @@ emails are fictional. Times are UTC.
   the repeated tests, an email with a broken format, and the fixes in the real A1.
 - [`a2-a3-failure-tests-2026-12-19.md`](a2-a3-failure-tests-2026-12-19.md): eight failure tests on copies of A2 and A3, the fixes,
   the repeated tests, and the fixes in the real A2 and A3.
+- [`a4-failure-tests-2026-12-19.md`](a4-failure-tests-2026-12-19.md): sixteen tests on copies of A4 and A4c, the fixes,
+  the repeated tests, and the fixes in the real A4 and A4c.
+- [`a5-failure-tests-2026-12-19.md`](a5-failure-tests-2026-12-19.md): sixteen tests on a copy of A5, the fixes, the repeated
+  tests, the check of the numbers, and the fixes in the real A5.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
-- [`img/`](img/): 42 screenshots, listed in section 6. 35 are Figures 5 to 39 of the CA1 document. Not in it: the older
+- [`img/`](img/): 42 screenshots, listed in section 6, and the diagrams of Figures 2 to 4. 35 screenshots are Figures 5 to 39 of the CA1 document. Not in it: the older
   `a1-scenario.jpg`, and six more of A1 (`a1-new-enquiry-team-notice`, `a1-repeat-enquiry-run`, `a1-intake-form`, `a1-form-confirmation`, `a1-form-notice` and `a1-booking-page`).
 
 ## 1 · P1, inbound emails (A1)
@@ -119,9 +123,13 @@ shop data loaded later.
 | The same, after the fix | Full November | 3 new drafts | 3 saved, 201 | `b77b2d4b90f848348c6b33ca212f948a`, reports 4 to 6 | Complete |
 | Report already waiting | Run again | No second draft, no email | 3 refused, 409, `ALREADY THERE`. The AI was called when it should not have been | `d2f8da42dd414c16ab5878efb8466e06`, events 275 to 277 | Complete |
 | Already drafted, after the second fix | Run again | No AI call | 5 operations, no AI call. This run writes no log row | `06476e7acaab41b5870722e38f27b66a` | Complete |
+| Final version | One store already drafted, one normal, one with the figures cut short, one with a missing day (fictional data) | Skip, draft, warning, skip | As expected | `5660551383044fa5af50c8abec1a535e` | Complete |
 
-The live version of A5 has been edited since its last successful draft (only the wording of one log message, according to the 13 December
-record), so the path that saves a draft has not run again in its final form.
+**Sixteen tests, 19 December, on a copy of A5:** [the full table](a5-failure-tests-2026-12-19.md), with the check of the numbers in the drafts. Handled well:
+empty figures, orders hidden in the data, AI and app unavailable. **Found**: figures cut short were drafted as if they were whole, a web page instead
+of figures was logged as an incomplete month, a draft that was not saved told nobody, and one failed email stopped the stores after it. These were
+fixed and tested again on the copy, and the same fixes are in the real A5. **Known limit:** a rejected month is drafted again only after its mark is
+removed by hand in Make.
 
 ## 5 · Emails sent, as recorded by Make
 
@@ -173,7 +181,7 @@ shows times one hour ahead of the UTC times on this page.
 - [x] P1: an email with a broken format (19 December, on the copy).
 - [x] P2: an empty export row, a missing row and a wrong event id. Tested on a copy, 19 December.
 - [x] P3: rejection, app unavailable, failed emails and the same event twice. Tested on copies, 19 December.
-- [ ] P4: missing figures, a broken reply, AI or app unavailable.
+- [x] P4: missing figures, a broken reply, AI or app unavailable. Tested on a copy, 19 December.
 
 **State of the scenarios on 19 December:** A1, A3 and A4 are switched on; A2, A4c and A5 are off. The test copies of A1, A2 and A3 are kept, off. Section 1 of the CA1
 document says the same.
