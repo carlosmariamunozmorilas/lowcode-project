@@ -60,4 +60,13 @@ td small { display: block; color: #4b5863; }
     body { max-width: 210mm; margin: 0 auto; }
     section { padding: 0 20mm; margin: 12mm 0; }
 }
+@media screen and (max-width: 600px) {
+    section { padding: 0 5mm; }
+    .bar-top { padding: 4mm 5mm; }
+    .cover { height: auto; padding: 12mm 5mm; }
+    .cover h1 { margin-top: 20mm; }
+    .cover dl { margin-top: 12mm; }
+    .keys, .act dl, .tl { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+}
 @media print { .bar-top { display: none; } }

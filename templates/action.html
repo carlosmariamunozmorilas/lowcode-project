@@ -37,6 +37,8 @@
             {% if action.evidence_note %}<dt>Evidence</dt><dd>{{ action.evidence_note }}</dd>{% endif %}
         </dl>
         {% if action.confidence == 'before_after' %}<p class="muted">Before/after is weaker evidence: the period before may differ for reasons other than the action.</p>{% endif %}
+    {% elif measured and measured.benefit_eur is none %}
+        <p class="muted">No result yet: {{ measured.detail }}.</p>
     {% elif measured %}
         <p>So far: {{ measured.benefit_eur|eur }} ({{ measured.confidence|label }}){% if measured.incomplete %} — <span class="flag">incomplete</span>: orders with a missing cost{% endif %}.</p>
         {% if measurement_end and measurement_end.isoformat() > today %}<p class="flag-text">Partial: the measurement period runs until {{ measurement_end }}.</p>{% endif %}

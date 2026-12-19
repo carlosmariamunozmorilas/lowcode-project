@@ -446,6 +446,19 @@ def test_no_result_is_shown_before_the_window_starts(client, app_conn):
     assert "no result before then" in page and "So far" not in page
 
 
+def test_no_result_without_shop_data_in_the_window(client, app_conn):
+    """Regression (found in the browser, 19 December): a window that had started with
+    no data loaded showed 'So far: −€26,346', and closing would have saved it."""
+    from conftest import add_order
+
+    add_order(app_conn, "2026-05-20", "A", revenue=500)
+    action = ready_action(app_conn, comparison="before_after", status="approved")
+    app_conn.commit()
+    login(client, LEAD_A)
+    page = client.get(f"/actions/{action}").data.decode()
+    assert "No result yet: the shop data ends on 2026-05-20" in page and "So far" not in page
+
+
 def test_deactivated_client_leaves_the_portfolio(client, app_conn):
     app_conn.execute("UPDATE clients SET is_active = 0 WHERE id = ?", (OTHER,))
     app_conn.commit()

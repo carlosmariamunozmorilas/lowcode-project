@@ -27,6 +27,20 @@ def test_01b_missing_cost_is_incomplete_not_zero():
     assert measure.order_contribution(80.0, None, 5.0, 2.0) is None
 
 
+def test_before_after_compares_only_the_days_with_data(conn):
+    action_id = add_action(
+        conn, comparison="before_after", window_start="2026-06-11", window_end="2026-06-30"
+    )
+    add_order(conn, "2026-05-25", "A", revenue=500)  # outside the equal-length days before
+    add_order(conn, "2026-06-09", "A", revenue=100, product=40, shipping=5, fee=2)  # 53
+    add_order(conn, "2026-06-12", "B", revenue=100, product=40, shipping=5, fee=2)  # 53
+    action = conn.execute("SELECT * FROM actions WHERE id = ?", (action_id,)).fetchone()
+    result = measure.action_measured_benefit(conn, action)
+    # Data ends on 12 June: 11-12 June against 9-10 June, not against 20 days.
+    assert result.benefit_eur == pytest.approx(0)
+    assert "2026-06-11–2026-06-12" in result.detail
+
+
 def test_02_holdout_counts_every_assigned_customer_including_non_buyers(conn):
     action = add_action(
         conn,
