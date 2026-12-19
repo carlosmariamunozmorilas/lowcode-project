@@ -21,7 +21,7 @@ an error, not how often a real service fails.
 | 6 | AI fails | A model name that does not exist | Error, no reply, no notice | Error 400. No reply, **nobody in the team told** | `f757c5a8158f454484a342f06d0f6c0b` | **No** |
 | 7 | Log Sheet fails | A tab that does not exist | Error, no reply, no notice | Error 400. No reply, **nobody in the team told** | `c3180aa228b641c89a6c39fc07f592c8` | **No** |
 | 8 | Gmail search fails | A wrong Gmail address for the search | Error, no reply, no notice | Error 404. No reply, **nobody in the team told**. The log row still says "reply unless answered in the last 30 days" | `01f6bc17c6fd4c34959b24c5b532c2d7` | Yes, misleading |
-| 9 | Reply cannot be sent | An invalid recipient | Warning through the fallback mailbox | Error 400, warning sent. Its arrival in the inbox was not checked | `d064cd906d734245bc1849b7fd73fbe0` | Yes |
+| 9 | Reply cannot be sent | An invalid recipient | Warning through the fallback mailbox | Error 400, warning sent. It reached the team's inbox | `d064cd906d734245bc1849b7fd73fbe0` | Yes |
 | 10 | Team notice cannot be sent | An invalid recipient | The client gets the reply, the team is not told | As expected. **The reply went to spam** | `b2c5eba352a8467d967924c5405aa2e6` | Yes |
 
 For tests 8 to 10 the 30-day search was given a phrase that never matches. Otherwise the sender's earlier reply would have
@@ -71,10 +71,12 @@ The changes below were made and tested on the copy on the same day.
 
 All eight runs ended without an error, so the copy was not switched off.
 
+**The fallback notices arrived.** Those of tests 7, 8, 9, 10 and 11 are in the team's inbox, not in spam, checked the same day:
+[`a1-team-notices-received.jpg`](img/a1-team-notices-received.jpg). They are the last five rows, sent from Carlos's personal mailbox.
+
 **Limits of the fixes**
 
 - Make now shows these runs as "success" and no longer emails the account owner. The team notice is the only signal.
-- For tests 7, 8, 10 and 11, Make and Gmail record the fallback notice as sent. Its arrival in the team inbox was not checked.
 - If the fallback mailbox fails too, the run ends in an error, as before. This was not tested.
 - A reply that cannot be sent (test 9) still ends in an error on purpose, after the warning. Three in a row can still switch
   A1 off.
