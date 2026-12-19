@@ -399,3 +399,21 @@ main:focus {
 td.wrap {
     overflow-wrap: anywhere;
 }
+
+ol.steps {
+    padding-left: 1.25rem;
+}
+
+ol.steps li {
+    margin-bottom: 0.75rem;
+}
+
+@media print {
+    header, .tabs, .month-picker, .no-print {
+        display: none;
+    }
+
+    .card, tr {
+        break-inside: avoid;
+    }
+}

@@ -1,5 +1,15 @@
 # Presentation script — 10 minutes
 
+> **⚠️ Out of date (16 Dec 2026).** Matt Lemon has since confirmed the format:
+> **Wednesday 20 January**, online, a fixed **5-minute slot**: about 4 minutes
+> presenting, then **one question**, usually about the recommendation. What is
+> marked is the **live demo at the public URL** and the **recommendation**
+> (invest, iterate, hand to a development team, or shelve). Pitch it at a
+> manager, not a developer. Slides are optional, **2–3 at most** (the problem,
+> the evidence, the recommendation), and are not submitted. Keep a short screen
+> recording of the app working as a backup. Everything below was planned for
+> 10 minutes. **The cut-down version is [`script-4min.md`](script-4min.md).**
+
 The words to say, slide by slide. This file and the deck move together: every
 slide has a section here with the same number and name, and a change to one
 is made in the other.

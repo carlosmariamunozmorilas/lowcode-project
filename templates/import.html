@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Load data · {{ client.name }}{% endblock %}
+{% block content %}
+{% set tab = 'import' %}
+{% include "_client_header.html" %}
+<h2>Load shop data</h2>
+<p>Two CSV files: one line per order, and one line per day and channel. <strong>Fictional data only</strong>: use codes for customers, never names or emails.</p>
+<ul>
+    <li><a href="{{ url_for('static', filename='orders-template.csv') }}" download>Orders template</a> — leave a cost empty if you do not know it; it is never counted as zero.</li>
+    <li><a href="{{ url_for('static', filename='daily-template.csv') }}" download>Daily template</a> — write 0 where there were no visits or no ad spend. Every day needs a line.</li>
+</ul>
+<p class="muted">At least four complete months are needed to rate the last one; with six, the repeat rate is fully reliable. Dates: 2026-06-30 or 30/06/2026.</p>
+{% if problems %}
+<div class="box" role="alert">
+    <p class="flag-text"><strong>Nothing was loaded.</strong> Correct this and try again:</p>
+    <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if checked %}
+<div class="box" role="status">
+    <p><strong>The files are correct; nothing is loaded yet.</strong> {{ result.orders|num }} orders and {{ result.refunds|num }} refunds, from {{ result.first }} to {{ result.last }}.</p>
+    <table class="compact">
+        <tr><th>Month</th><th class="num">Metrics rated</th><th>Notes</th></tr>
+        {% for m in checked %}
+        <tr><td>{{ m.month }}</td><td class="num">{% if m.reason %}—{% else %}{{ m.rated }} of 10{% endif %}</td>
+            <td class="muted">{% if m.reason %}{{ m.reason }}{% endif %}{% for r in m.missing %}{{ r.metric|label }}: {{ r.note }}. {% endfor %}{% for r in m.thin %}{{ r.metric|label }}: low confidence, {{ r.note }}. {% endfor %}</td></tr>
+        {% endfor %}
+    </table>
+    <p>To load them, choose the same files again and press <strong>Load data</strong>.</p>
+</div>
+{% endif %}
+<form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="orders">Orders file</label>
+    <input type="file" id="orders" name="orders" accept=".csv,text/csv" required>
+    <label for="daily">Daily file</label>
+    <input type="file" id="daily" name="daily" accept=".csv,text/csv" required>
+    <p><button type="submit" name="step" value="check">Check only</button>
+        <button type="submit" name="step" value="load">Load data</button></p>
+</form>
+{% endblock %}

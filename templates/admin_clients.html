@@ -32,6 +32,7 @@
         <div><label for="roi_target">ROI target (e.g. 0.20)</label><input type="number" step="0.01" id="roi_target" name="roi_target" value="0.20" required></div>
         <div><label for="hourly_rate_eur">Hourly rate (€)</label><input type="number" step="1" id="hourly_rate_eur" name="hourly_rate_eur" value="35" required></div>
     </div>
+    <fieldset><legend>Team (the people who can load its data and work on it)</legend>{% for p in people %}<label class="check"><input type="checkbox" name="team" value="{{ p.id }}"> {{ p.full_name }}</label>{% endfor %}</fieldset>
     <button type="submit">Add client</button>
 </form>
 {% endblock %}

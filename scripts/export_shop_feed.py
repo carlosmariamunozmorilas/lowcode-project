@@ -49,22 +49,20 @@ SEASON_EXTRA = {11: 1.15, 12: 1.25, 1: 0.85}  # illustrative: peak season, then 
 MAX_CELL = 50_000  # Google Sheets' limit per cell
 
 
+def first_orders(source, store) -> list[tuple[str, str]]:
+    """(day, customer) of every first order, in the order they were written."""
+    return [tuple(r) for r in source.execute(
+        """SELECT substr(ordered_at, 1, 10), customer_ref FROM orders
+           WHERE client_id = ? AND is_new_customer = 1 ORDER BY id""", (store.id,))]
+
+
 def continue_writer(conn, source, store, rng) -> gen.ShopWriter:
     """A writer that carries on a store from the source database."""
     writer = gen.ShopWriter(conn, store, rng)
-    refs = [
-        r[0]
-        for r in source.execute(
-            "SELECT customer_ref FROM orders WHERE client_id = ? ORDER BY id", (store.id,)
-        )
-    ]
-    for ref in refs:
-        if ref not in writer.known:
-            writer.known.add(ref)
-            writer.customers.append(ref)
-    numbers = [
-        int(r.split(store.code, 1)[1]) for r in writer.known if r.startswith(f"C-{store.code}")
-    ]
+    for _, ref in first_orders(source, store):
+        writer.known.add(ref)
+        writer.customers.append(ref)
+    numbers = [int(r.split(store.code, 1)[1]) for r in writer.known if r.startswith(f"C-{store.code}")]
     writer.next_customer = max(numbers, default=0) + 1
     last = source.execute(
         "SELECT MAX(external_id) FROM orders WHERE client_id = ?", (store.id,)
@@ -95,6 +93,9 @@ def _build(source: sqlite3.Connection, start: date, end: date) -> list[dict]:
         for day in gen.days(start, end):
             for s in gen.STORES:
                 gen.daily_traffic(conn, writers[s.id], day)
+        for s in gen.STORES:
+            gen.spread_returning_orders(conn, s, first_orders(source, s),
+                                        random.Random(FEED_SEED + s.id))
         gen.add_ad_delivery(conn, FEED_SEED + gen.DELIVERY_SEED_OFFSET)
         rows = collect(conn, start, end)
         conn.close()

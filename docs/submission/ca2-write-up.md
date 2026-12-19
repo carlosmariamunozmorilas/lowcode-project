@@ -1,7 +1,9 @@
 # CA2 — Application Development Project: write-up
 
-**Weight:** 60%. **Due:** end of Week 11, with a live demo in Week 12 (dates TBC,
-see [`README.md`](README.md)). **Length:** about 2,500 words.
+**Weight:** 60%. **Due:** Wednesday 20 January 2027, with the live demo the same day
+(see [`README.md`](README.md)). File: `sbam26xxx_CA2_WriteUp.pdf`, CCT cover
+sheet first; the first page also gives the live URL, the GitHub link and the
+sign-in details. **Length:** about 2,500 words.
 
 The requirements under each heading are paraphrased from the CA2 brief. Check
 them against the brief itself before submitting.

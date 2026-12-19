@@ -8,8 +8,8 @@ changed to match how this repository already works; each change is marked
 
 ## About this project
 
-- **What the app does, in one or two sentences:** a consulting tool for a small
-  (fictional) growth agency, Scaling, that advises several online stores. Every
+- **What the app does, in one or two sentences:** Scaling, a consulting tool for a
+  small (fictional) growth agency, also called Scaling, that advises several online stores. Every
   growth action is a bounded test with a prediction fixed before it starts, an
   approval, a measured result and a decision; adopted actions become running
   components of the client's growth system, judged on contribution ROI.
@@ -29,6 +29,7 @@ changed to match how this repository already works; each change is marked
 
 | Decision | What I chose | Why |
 |---|---|---|
+| Name | **Scaling** for the project, the app and the fictional agency (18 Dec). The old working name, MarketingOps, stays only in historical records (Week 3 files, v1 specification, applied schema files) and in the database file name `marketingops_v2.db` | ✍️ |
 | Deleting a parent row that still has children (every relationship) | RESTRICT; clients and users are deactivated (`is_active = 0`), never deleted | ✍️ *Carlos to write, in business terms* |
 | How the schema is applied | `flask --app app init-db` from `schema/002_v2.sql` then `003_assignments_primary_key.sql`; `flask --app app upgrade-db` for an older database; not the kit's `migrate.py` (decision 12A, 14 Nov; 003 added 14 Dec, item 34) | ✍️ |
 | Password storage | Werkzeug scrypt | ✍️ (recorded in the specification, 28 Oct) |

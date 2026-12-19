@@ -1,4 +1,4 @@
-# Data model: MarketingOps v2 (Scaling)
+# Data model: Scaling v2
 
 > **How this file came about, honestly.** The Session 5 kit asks for the data
 > model to be written *before* the schema. Here the order was the other way
@@ -11,7 +11,7 @@
 
 ## The app in one sentence
 
-The consultants of a small growth agency (Scaling, fictional) use it to plan,
+The consultants of a small growth agency (fictional, also called Scaling) use it to plan,
 approve and measure growth actions for the online stores they advise, and to
 keep each store's growth system on one ROI scoreboard.
 

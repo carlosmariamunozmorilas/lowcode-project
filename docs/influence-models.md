@@ -18,8 +18,9 @@ document and becomes something software checks.
 ✍️ *In my words: the question, the moment, why a list of techniques was not
 enough.*
 
-In May 2026 I was preparing for an SEO and analytics interview at a Dublin
-digital consultancy. Rather than memorise tools and responsibilities, I wanted
+In May 2026 I was preparing for an interview for the SEO and Analytics role
+at Arekibo, a Dublin digital agency (digital strategy, UX and web design for
+its clients). Rather than memorise tools and responsibilities, I wanted
 to understand the whole system: **what influences SEO performance, how those
 factors interact, which of them a business can control, and how to turn that
 into measurable results.** On 12 May that became a seven-layer SEO model; by
@@ -39,7 +40,7 @@ to invest in it.
 |---|---|---|---|
 | **1 · Influence Models** | May 2026 | *What influences performance?* | A layered map of the factors behind one outcome — first SEO, then analytics and conversion |
 | **2 · AI-Era Influence Models** | June – October 2026 | *How does AI change those influences?* | 18 models of digital businesses — ecommerce, digital marketing, marketing operations, analytics, CRM, SaaS and more — about 479 layers in all, with AI treated as part of each system rather than as a tool beside it |
-| **3 · ROI AI Influence Models** | October 2026 | *Which changes are worth investing in?* | 18 editions, one per business model, that turn the layers into investment decisions: incremental benefit against full cost, cash timing, evidence, and a decision to scale, hold, redesign or retire |
+| **3 · ROI AI Influence Models** | October 2026, after applying (1 October) for the AI Curious Digital Advertising Specialist role at Kubicle, a Dublin edtech company that trains professional services, banking and finance teams in data and AI skills; the role asked for "a clear ROI model" | *Which changes are worth investing in?* | 18 editions, one per business model, that turn the layers into investment decisions: incremental benefit against full cost, cash timing, evidence, and a decision to scale, hold, redesign or retire |
 
 Put shortly: the influence models explain *what drives performance*; the
 AI-era models explain *how AI transforms those drivers*; the ROI models
@@ -81,7 +82,8 @@ levers.
 - **Influence weights or maturity scores.** They are diagnostic structures, not
   measured relationships, and turning them into numbers in software would
   present a hypothesis as a fact.
-- **Forecasting, cash timing, scenarios, NPV.** The ROI models have them; a
+- **Cash timing, NPV and long-range forecasting.** The ROI models have them (the
+  app has only a simple three-scenario estimate, added 18 December 2026); a
   ten-week course application that records what actually happened does not
   need them, and they would multiply its size.
 - **A "choose your business model" tool.** An application where a business
@@ -101,9 +103,9 @@ they state relationships between factors — but those relationships are
 hypotheses. They have not been validated statistically, and I do not present
 them as a predictive model.
 
-That is also why the application is built the way it is. It does not predict
-what an action will achieve. It asks the team to state an expectation before
-the work, measures what actually happened afterwards, and labels how sure
+That is also why the application is built the way it is. Its estimate of what an
+action could be worth is conservative and comes from the store's own data, not
+from these models. It asks the team to state an expectation before the work, measures what actually happened afterwards, and labels how sure
 anyone can be. In that sense the application is the first place where my own
 framework meets evidence.
 

@@ -3,6 +3,8 @@
 import sqlite3
 
 import pytest
+
+import measure
 from conftest import CONSULTANT, LEAD_A, LUNA, add_action
 
 
@@ -96,9 +98,8 @@ def test_comparison_must_match_benefit_type_in_the_schema(conn):
 
 def test_72_plan_templates_loaded_with_valid_tags(conn):
     assert conn.execute("SELECT COUNT(*) FROM plan_templates").fetchone()[0] == 72
-    assert conn.execute("SELECT COUNT(*) FROM plan_templates WHERE featured = 1").fetchone()[0] == 6
     featured = {r[0] for r in conn.execute("SELECT id FROM plan_templates WHERE featured = 1")}
-    assert featured == {3, 20, 30, 43, 50, 65}
+    assert featured == {3, 12, 17, 20, 28, 30, 39, 43, 50, 65}
 
 
 def _primary_key(conn, table):
@@ -218,3 +219,36 @@ def test_004_upgrades_an_older_database_once(tmp_path, password_hash, monkeypatc
         old.execute("UPDATE clients SET roi_target = -1")
     assert db.upgrade(old) == []
     old.close()
+
+
+def test_the_plans_added_on_18_december_carry_their_own_values(conn):
+    """Window, post-period and setup hours read in each PDF, not the 28/14/24 defaults."""
+    rows = conn.execute("""SELECT id, default_window_days, default_post_period_days, setup_hours
+                           FROM plan_templates WHERE id IN (12, 17, 28, 39) ORDER BY id""")
+    assert [tuple(r) for r in rows] == [
+        (12, 14, 56, 24), (17, 84, 44, 40), (28, 42, 30, 28), (39, 28, 58, 40)]
+
+
+def test_every_metric_but_orders_has_a_plan_that_can_start(conn):
+    startable = {r[0] for r in conn.execute(
+        """SELECT t.value FROM plan_template_tags t JOIN plan_templates p ON p.id = t.plan_template_id
+           WHERE p.featured = 1 AND t.kind = 'moves'""")}
+    assert set(measure.HIGHER_IS_BETTER) - startable == {"orders"}
+
+
+def test_load_plans_updates_an_existing_database_and_keeps_its_actions(app, app_conn):
+    """A database made before a plan changed gets the new values; nothing else moves."""
+    action = add_action(app_conn, plan_template_id=12)
+    app_conn.execute("UPDATE plan_templates SET featured = 0, setup_hours = 1 WHERE id = 12")
+    app_conn.execute("DELETE FROM plan_template_tags WHERE plan_template_id = 12")
+    app_conn.commit()
+    tags = "SELECT COUNT(*) FROM plan_template_tags"
+    before = app_conn.execute(tags).fetchone()[0]
+    for _ in range(2):      # running it twice changes nothing more
+        result = app.test_cli_runner().invoke(args=["load-plans"])
+        assert result.exit_code == 0, result.output
+        assert tuple(app_conn.execute(
+            "SELECT featured, setup_hours FROM plan_templates WHERE id = 12").fetchone()) == (1, 24)
+        assert app_conn.execute(tags).fetchone()[0] == before + 1
+    assert app_conn.execute("SELECT plan_template_id FROM actions WHERE id = ?",
+                            (action,)).fetchone()[0] == 12

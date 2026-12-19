@@ -1,10 +1,11 @@
-"""MarketingOps v2 — a growth consultancy tool for online stores.
+"""Scaling v2 — a growth consultancy tool for online stores.
 
 Flask application factory. The rules live in lifecycle.py (workflow), roi.py
 (economics) and measure.py (figures from the shop data); the routes only load
 data, check access and call them.
 
     flask --app app init-db          # empty database with the 72 plan templates
+    flask --app app load-plans       # existing database: update its plan templates
     python scripts/generate_shop_data.py   # or: the fictional demo database
     flask --app app run
     flask --app app send-announcements   # resend announcements Make has not accepted yet
@@ -19,7 +20,7 @@ import auth
 import config
 import db
 import outbox
-from routes import actions, admin, api, clients, components, reports, review
+from routes import actions, admin, api, clients, components, imports, reports, review
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -31,10 +32,11 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     db.init_app(app)
     auth.init_app(app)
-    for module in (clients, actions, review, components, reports, admin, api):
+    for module in (clients, imports, actions, review, components, reports, admin, api):
         app.register_blueprint(module.bp)
 
-    app.jinja_env.filters.update(eur=fmt_eur, pct=fmt_pct, num=fmt_num, label=fmt_label)
+    app.jinja_env.filters.update(eur=fmt_eur, pct=fmt_pct, num=fmt_num, label=fmt_label,
+                                 css_text=fmt_css_text, zip=zip)
 
     def send_announcements() -> int:
         return outbox.dispatch(
@@ -63,6 +65,11 @@ def create_app(overrides: dict | None = None) -> Flask:
     def not_found(error):
         return render_template("error.html", code=404, message="Not found."), 404
 
+    @app.errorhandler(413)
+    def too_large(error):
+        return render_template("error.html", code=413,
+                               message="Those files are too large: 10 MB at most."), 413
+
     @app.errorhandler(403)
     def forbidden(error):
         return render_template(
@@ -90,6 +97,12 @@ def fmt_num(value, decimals: int = 0) -> str:
     if value is None:
         return "—"
     return f"{value:,.{decimals}f}"
+
+
+def fmt_css_text(value: str) -> str:
+    """Text for a CSS string: every other character is escaped, so a client's name
+    can never end the string or the style block."""
+    return "".join(c if c.isalnum() or c == " " else f"\\{ord(c):x} " for c in value)
 
 
 def fmt_label(value) -> str:

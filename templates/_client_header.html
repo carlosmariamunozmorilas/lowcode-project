@@ -4,10 +4,12 @@
     budget {{ client.monthly_budget_eur|eur }}/month · ROI target {{ client.roi_target|pct(0) }}</p>
 <nav class="tabs">
     <a href="{{ url_for('clients.dashboard', client_id=client.id, month=month) }}" {% if tab == 'overview' %}aria-current="page"{% endif %}>Growth system</a>
+    <a href="{{ url_for('clients.plan', client_id=client.id, month=month) }}" {% if tab == 'action_plan' %}aria-current="page"{% endif %}>Action plan</a>
     <a href="{{ url_for('clients.details', client_id=client.id, month=month) }}" {% if tab == 'details' %}aria-current="page"{% endif %}>Details</a>
     <a href="{{ url_for('clients.plans', client_id=client.id) }}" {% if tab == 'plans' %}aria-current="page"{% endif %}>Plans</a>
     {% if month %}<a href="{{ url_for('reports.report', client_id=client.id, month=month) }}" {% if tab == 'report' %}aria-current="page"{% endif %}>Report {{ month }}</a>{% endif %}
     <a href="{{ url_for('actions.new', client_id=client.id) }}">New action</a>
+    <a href="{{ url_for('imports.upload', client_id=client.id) }}" {% if tab == 'import' %}aria-current="page"{% endif %}>Load data</a>
 </nav>
 {% if months %}
 <form method="get" class="inline month-picker">

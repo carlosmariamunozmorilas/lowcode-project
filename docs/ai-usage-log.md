@@ -1,4 +1,4 @@
-# AI-usage log: MarketingOps v2 (Scaling)
+# AI-usage log: Scaling v2
 
 This log is a graded part of CA2 and feeds the AI Fluency declaration
 (Delegation, Description, Discernment, Diligence). Prompts are pasted exactly

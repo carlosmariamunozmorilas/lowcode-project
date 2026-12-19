@@ -1,7 +1,7 @@
 # Data model — entity relationship diagram
 
 Brief requirement 1: *at least 3 related tables, each with a primary key and the
-foreign keys that link them.* MarketingOps v2 has **18 tables**. The DDL is
+foreign keys that link them.* Scaling has **18 tables**. The DDL is
 [`schema/002_v2.sql`](../../schema/002_v2.sql); every field, type and
 constraint is in [`../data-model.md`](../data-model.md), which also holds the
 delete rule and the reasons behind it.

@@ -275,33 +275,138 @@ def test_30_store_contribution_never_enters_an_action_benefit(conn):
     assert before == after
 
 
+@pytest.mark.parametrize("metric", list(measure.LIMITS))
+def test_47_each_limit_of_the_five_level_scale(metric):
+    """On a limit: the milder level. Just past it: the next one. Both directions."""
+    normal, very = measure.LIMITS[metric]
+    good = 1 if measure.HIGHER_IS_BETTER[metric] else -1
+    # a baseline of 100 makes a change in % and a change in points the same number
+    level = {step: measure.rate(metric, 100 + good * step, 100).level
+             for limit in (normal, very) for step in
+             (limit, limit + 0.1, -limit, -limit - 0.1)}
+    assert level == {normal: "normal", normal + 0.1: "strong", very: "strong",
+                     very + 0.1: "very strong", -normal: "normal", -normal - 0.1: "weak",
+                     -very: "weak", -very - 0.1: "very weak"}
+
+
+def test_47b_the_scale_covers_the_ten_watched_metrics():
+    assert set(measure.LIMITS) == set(measure.HIGHER_IS_BETTER) and len(measure.LIMITS) == 10
+
+
+def test_47c_cpa_above_what_an_order_contributes_is_very_weak_even_if_it_improved():
+    assert measure.rate("cpa", 80, 100, order_contribution=79.99).level == "very weak"
+    assert measure.rate("cpa", 80, 100, order_contribution=80).level == "strong"
+    assert measure.rate("cac", 80, 100, order_contribution=10).level == "strong"   # CPA only
+
+
+def test_47d_missing_figures_are_not_rated():
+    assert measure.rate("margin_pct", None, 30).level is None
+    assert measure.rate("orders", 10, None).level is None
+    assert measure.rate("orders", 10, 0).level is None
+    no_ads = measure.rate("cac", 0, 0)                  # free is not the same as cheap
+    assert no_ads.level is None and "without ad spend" in no_ads.note
+
+
+def test_48_only_complete_months_with_three_full_earlier_months_are_rated(conn):
+    assert measure.ratings(conn, LUNA, "2026-10") == []                 # no data at all
+    _months_of_orders(conn, {"2026-07": (20, 40), "2026-08": (20, 40), "2026-09": (20, 40),
+                             "2026-10": (12, 40)})
+    assert "not complete" in measure.why_not_rated(conn, LUNA, "2026-10")
+    assert measure.ratings(conn, LUNA, "2026-10") == []
+    client = conn.execute("SELECT * FROM clients WHERE id = ?", (LUNA,)).fetchone()
+    assert measure.where_to_grow(conn, client, "2026-10") == []         # no false "weak"
+    add_order(conn, "2026-10-31", "last-day")                          # 13 orders against 20
+    level = {r.metric: r.level for r in measure.ratings(conn, LUNA, "2026-10")}
+    assert level["orders"] == "very weak" and level["average_order_value"] == "normal"
+    assert "three full earlier months" in measure.why_not_rated(conn, LUNA, "2026-09")
+
+
+def _orders_with_repeats(conn, repeaters: dict[str, int], first_day="2026-05-01"):
+    """40 buyers a month; the first `repeaters[month]` of them buy twice."""
+    add_order(conn, first_day, "first-day")
+    for month, again in repeaters.items():
+        for i in range(40):
+            for _ in range(2 if i < again else 1):
+                add_order(conn, f"{month}-28", f"{month}-{i}")
+    add_order(conn, "2026-10-31", "last-day")
+
+
+def _repeat(conn):
+    return {r.metric: r for r in measure.ratings(conn, LUNA, "2026-10")}["repeat_rate"]
+
+
+STEADY = {f"2026-{m:02d}": 20 for m in range(5, 11)}
+
+
+def test_49_repeat_rate_is_rated_with_enough_history_and_customers(conn):
+    _orders_with_repeats(conn, STEADY)
+    assert _repeat(conn).level == "normal"
+
+
+def test_49b_a_collapse_in_repeat_customers_is_still_rated(conn):
+    _orders_with_repeats(conn, STEADY | {"2026-08": 20, "2026-09": 0, "2026-10": 0})
+    assert _repeat(conn).level == "very weak"       # the minimum looks at the earlier months
+
+
+def test_49c_few_repeat_customers_are_rated_with_low_confidence(conn):
+    _orders_with_repeats(conn, {m: 3 for m in STEADY})
+    rating = _repeat(conn)
+    assert rating.level == "normal" and rating.low_confidence
+    assert "only about 9 repeat customers" in rating.note
+
+
+def test_49d_a_short_history_compares_equal_shorter_periods(conn):
+    _orders_with_repeats(conn, {m: n for m, n in STEADY.items() if m > "2026-05"},
+                         first_day="2026-05-04")        # July looks back to 3 May
+    rating = _repeat(conn)
+    assert rating.low_confidence and "looks back 89 days instead of 90" in rating.note
+
+
+def test_51_margin_leaves_out_orders_with_a_missing_cost_and_says_so(conn):
+    _months_of_orders(conn, {"2026-07": (20, 40), "2026-08": (20, 40), "2026-09": (20, 40),
+                             "2026-10": (20, 50)})
+    add_order(conn, "2026-08-15", "no-cost", product=None)
+    add_order(conn, "2026-10-31", "last-day", product=50)
+    margin = {r.metric: r for r in measure.ratings(conn, LUNA, "2026-10")}["margin_pct"]
+    assert margin.baseline == pytest.approx(53)     # counted as zero it would be higher
+    assert margin.current == pytest.approx(43)
+    assert margin.level == "very weak" and margin.low_confidence
+    assert "leaves out 1 order with a missing cost" in margin.note
+    assert measure.growth_pnl(conn, LUNA, "2026-08")["margin_pct"].incomplete  # P&L unchanged
+
+
 def test_41_where_to_grow_lists_only_matching_suitable_measurable_plans(conn):
-    _months_of_orders(
-        conn, {"2026-07": (20, 40), "2026-08": (20, 40), "2026-09": (20, 40), "2026-10": (12, 40)}
-    )  # orders fall 40%
+    _months_of_orders(conn, {"2026-07": (20, 40), "2026-08": (20, 40), "2026-09": (20, 40),
+                             "2026-10": (12, 40)})   # orders fall 40%
+    add_order(conn, "2026-10-31", "last-day")         # the month is complete
     client = conn.execute("SELECT * FROM clients WHERE id = ?", (LUNA,)).fetchone()
     grow = {w["metric"]: w for w in measure.where_to_grow(conn, client, "2026-10")}
     assert "orders" not in grow or all(p["data_fit"] != "no" for p in grow["orders"]["plans"])
     assert "average_order_value" not in grow  # unchanged: within tolerance
     for w in grow.values():
         for p in w["plans"]:
-            tags = {
-                r[0]
-                for r in conn.execute(
-                    "SELECT value FROM plan_template_tags WHERE plan_template_id = ? AND kind = 'moves'",
-                    (p["id"],),
-                )
-            }
-            assert w["metric"] in tags and p["data_fit"] != "no"
-            models = {
-                r[0]
-                for r in conn.execute(
-                    """SELECT value FROM plan_template_tags WHERE plan_template_id = ?
-                   AND kind = 'business_model'""",
-                    (p["id"],),
-                )
-            }
-            assert not models or "dtc" in models  # B2B-only plans never shown to a DTC store
+            tags = {r[0] for r in conn.execute(
+                "SELECT value FROM plan_template_tags WHERE plan_template_id = ? AND kind = 'moves'",
+                (p["id"],))}
+            assert p["moves"] in tags and p["data_fit"] != "no"
+            assert p["moves"] == w["metric"] or w["metric"] == "orders"
+            models = {r[0] for r in conn.execute(
+                """SELECT value FROM plan_template_tags WHERE plan_template_id = ?
+                   AND kind = 'business_model'""", (p["id"],))}
+            assert not models or "dtc" in models      # B2B-only plans never shown to a DTC store
+
+
+def test_41b_weak_orders_also_list_the_plans_for_sessions_and_conversion(conn):
+    """Orders = sessions x conversion, so either one can bring them back."""
+    _months_of_orders(conn, {"2026-07": (20, 40), "2026-08": (20, 40), "2026-09": (20, 40),
+                             "2026-10": (12, 40)})   # orders fall 40%
+    add_order(conn, "2026-10-31", "last-day")         # the month is complete
+    client = conn.execute("SELECT * FROM clients WHERE id = ?", (LUNA,)).fetchone()
+    grow = {w["metric"]: w["plans"] for w in measure.where_to_grow(conn, client, "2026-10")}
+    assert {p["moves"] for p in grow["orders"]} == {"orders", "sessions", "conversion"}
+    ids = [p["id"] for p in grow["orders"]]
+    assert len(ids) == len(set(ids)) and {17, 29, 65} <= set(ids)
+    assert grow["orders"][0]["featured"]              # one that can start comes first
 
 
 def test_42_refunds_after_the_measurement_period_never_change_a_result(conn):

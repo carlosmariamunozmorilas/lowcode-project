@@ -57,9 +57,10 @@ featured plans (below).
    as the Growth P&L. Counting only refunds of the period's own orders made
    every recent period look better than the baseline, because refunds arrive
    days later.
-6. **Where to grow, percentages:** conversion and repeat rate use the 5%
-   relative tolerance; only margin and refund rate use the point tolerances.
-   Two points of conversion would be a huge change for a 1.8% store.
+6. **Where to grow, percentages:** conversion and repeat rate are compared in
+   percent of the baseline; only margin and refund rate in points. Two points of
+   conversion would be a huge change for a 1.8% store. (Until 18 December one
+   5% rule decided *weak*; the five-level scale in spec §4 replaced it.)
 7. **Routes added:** `/actions/<id>/edit` (fields before review) and
    `/admin/clients/<id>/active` (deactivate, never delete).
 8. **Plan template values** (window, post-period, hurdle, setup hours) for the
@@ -87,6 +88,67 @@ not 90) — they are the fictional team's own choices, not the template's.
 Plan 65 also notes that an email captured at checkout is not, by itself,
 permission for a marketing reminder (Irish DPC guidance) — material for the
 Week 11 GDPR page.
+
+### Four more featured plans, read on 18 December
+
+Five of the ten metrics "where to grow" watches had no plan that could start an
+action. These four cover all of them but `orders`; since orders are sessions ×
+conversion, weak orders now also list the plans for those two (`DRIVERS` in
+`measure.py`).
+
+| Plan | Window | Post-period | Setup hours | Hurdle | From the plan |
+|---|---|---|---|---|---|
+| 12 Returns | 14 | 56 | 24 | €500 (app default) | Days 15–28 enrolment, returns followed to Day 84 |
+| 17 Commercial SEO | 84 | 44 | 40 | €500 (app default) | Days 22–105 observation, 7-day order window, returns reconciled on Day 150 |
+| 28 Budget allocation | 42 | 30 | 28 | €500 (app default) | Days 15–56, returns reconciled on Day 87 |
+| 39 Activation | 28 | 58 | 40 | €500 (plan) | Days 15–42 enrolment, 28 days of follow-up per entrant plus 30 days of returns |
+
+The other 62 keep the defaults and cannot start an action. An existing database
+gets the new values with `flask --app app load-plans`.
+
+### The five-level scale, built on 18 December
+
+Criterion A9. On the demo data, August to November in the three stores, nine
+metrics without repeat rate: 58 normal, 30 strong, 11 weak, 4 very strong, 1 very
+weak and 4 not rated (Brote's margin, whose costs are incomplete). December stops
+on the 12th, so it is not rated; before, it was compared with full months and
+looked weak.
+
+**Repeat rate, the tenth metric, the same day.** The generator chose returning
+customers from a list that only grew, so the rate fell every month in every store.
+`spread_returning_orders` now gives each returning order to a recent customer (spec
+§9), in the generator and in the November–January feed. The local database got the
+same customers, matched by order id. Every other figure was compared before and
+after and is identical. Result: Luna −10.5% in October (*weak*, just past the 10%
+limit) and normal in November; Brote normal in both; Roble not rated (about 5 repeat
+customers). In November Luna has ten metrics rated, Brote nine (margin: an August
+order has no cost) and Roble nine. The random draw was not changed to get a nicer
+result. The feed Sheet still has the old customers until its rows are replaced.
+
+**Any store: files, ratings, action plan and estimate, the same day.** Until now the
+app only knew the three demo stores. A person can now load any fictional store from
+two CSV files and get its ratings, an ordered action plan and a conservative estimate
+(spec §4). Thin data is now rated with a "low confidence" label, so the demo stores
+have all ten metrics rated from August to November. The 108 ratings they had before
+did not change; 12 were added.
+
+The documents said the app "does not predict" and has no scenarios. That rule was in
+AI-drafted documents of 27 October (commits `dd52553`, `be5b8fc`), with no record of
+Carlos deciding it. He changed it on 18 December: the app evaluates scenarios,
+proposes a plan and makes a conservative estimate.
+
+Four example stores are in `data/example-stores/` (`scripts/example_stores.py` writes
+them): shoes whose conversion falls, coffee with no ads whose visits fall, bicycles
+whose ads get dearer and refunds rise, and toys that improve. The problems were put
+in on purpose, so they show that the app finds what is in the data, not that its
+plans or its 25% work in a real store.
+
+**The client report, the same day.** The action plan can be opened as a client document
+and saved as PDF (spec §4). It follows a review of a first draft: the loss is split into
+parts that add up, causes are separated from facts, and the net result is given for the
+test and for six months. Not added because the app has no such data: device, checkout
+steps, stock and geography. The texts of the ten plans were summarised by Claude Code
+from the originals and Carlos still has to review them.
 
 ## What went wrong while building — and was fixed
 

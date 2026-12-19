@@ -1,0 +1,3 @@
+order_id,date,customer_code,new_customer,channel,net_revenue,discount,product_cost,shipping_cost,payment_fee,refund_date,refund_amount,refund_restocked_cost
+1001,2026-06-01,C-0001,yes,meta,80.00,0,36.00,5.00,1.37,,,
+1002,2026-06-01,C-0002,no,email,65.50,5.00,29.40,5.00,1.17,2026-06-02,65.50,17.60

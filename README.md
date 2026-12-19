@@ -1,4 +1,4 @@
-# MarketingOps — ROI for marketing work
+# Scaling — ROI for marketing work
 
 A workflow application for marketing teams in which every piece of work has to
 justify itself. Each action names the KPI it is meant to move, by how much and
@@ -89,7 +89,10 @@ Then open <http://127.0.0.1:5000> and sign in with one of the fictional
 team's test accounts listed in
 [`scripts/generate_shop_data.py`](scripts/generate_shop_data.py) (`PEOPLE`; the
 password is `DEMO_PASSWORD` in the same file, or set it in the environment
-before generating). `flask --app app init-db` creates an empty database with
+before generating). To try another store, create it in *Admin: clients*, tick its team
+and load one pair of files from `data/example-stores/` in its *Load data* tab; the
+*Action plan* tab then shows its ratings, plan and estimate, with a link to the client
+report (save it as PDF from Chrome or Edge). `flask --app app init-db` creates an empty database with
 only the plan templates instead; `flask --app app upgrade-db` brings a database made
 before 14 December up to date. Run the tests with `pytest` and the linter
 with `ruff check .`.
@@ -135,23 +138,27 @@ differs from the specification, is in
 
 ## Project idea
 
-Every marketing team I have worked in loses the same thing: the request. A sales
-rep asks for a one-pager in Slack, someone else emails about a landing page, a
-third request arrives in a meeting. Nobody can say what was asked, who owns it,
-or whether it shipped. The usual fix is a Jira project nobody fills in, or a
-spreadsheet that goes stale in three weeks.
+My project is an application called Scaling, designed to support a fictional
+consultancy that helps e-commerce businesses improve their return on investment
+(ROI).
 
-If it took an evening instead of a quarter, I would build a marketing operations
-workflow tool: submit a request, route it to an owner, review it against a
-checklist, approve it, and log every transition so the trail is auditable.
+The idea is that an online store submits a standard template containing its key
+performance indicators. The application uses this information to assess the
+store's current situation and identify areas that need improvement. This gives
+the consultancy a starting point for deciding what to focus on.
 
-The point is not the task list. It is the approval record — who approved what,
-when, and whether they were allowed to. That is the part every team I have seen
-does on trust and cannot evidence.
+The next step is to turn that assessment into an action plan. The project draws
+on a catalogue of 72 actions aimed at optimising ROI. Rather than giving every
+store the same recommendations, the aim is to select relevant actions based on
+the information it provides.
+
+I want the application to connect performance data with practical decisions,
+helping the consultancy explain its recommendations and giving each store a
+clear plan for what to improve and where to start.
 
 ### How the idea evolved
 
-*22 October 2026.* The note above, from Week 1, describes a request tracker with
+*22 October 2026.* My first note, from Week 1, described a request tracker with
 an auditable approval trail. Before any of it was built, the idea grew one
 layer: an approval record shows who signed the work off, but not whether the
 work was worth doing. So every request became an action that states its

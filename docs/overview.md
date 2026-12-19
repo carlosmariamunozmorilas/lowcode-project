@@ -1,6 +1,6 @@
-# MarketingOps — the application in plain English
+# Scaling — the application in plain English
 
-> **Direction updated on 30 October 2026 — version 2.** MarketingOps is now an
+> **Direction updated on 30 October 2026 — version 2.** Scaling is now an
 > app for a **marketing agency** whose team advises several online stores and
 > builds **growth systems** for them: marketing, growth, automations and AI
 > agents, all judged on real return. Growth is the method; ROI is the
@@ -33,7 +33,7 @@ shows ROAS: revenue divided by ad spend. It looks precise and it misleads,
 because it ignores two things that decide whether money was made: the margin on
 what was sold, and the hours people spent.
 
-MarketingOps asks a question up front and answers it at the end. Before work
+Scaling asks a question up front and answers it at the end. Before work
 starts: *what is this meant to move, by how much, and what will it cost?* After:
 *what did it actually move, how sure are we, and did it pay?*
 
@@ -52,8 +52,12 @@ system, but for marketing bets: instead of tickets, actions; instead of
 | Stages, and an approval before the work | Success means profit, not "done on time" |
 | A view of what is waiting on whom | Every action has to justify itself in money |
 
-**Plan against actual — not prediction.** The application does not guess the
-future. The person proposing an action states what they expect, and the
+**A conservative estimate, then the actual result.** For each store the
+application rates ten metrics, proposes an ordered action plan and estimates
+what recovering the loss could be worth, in three scenarios (25, 50 and 100%),
+working with the lowest one. It is an estimate, not a promise (changed 18
+December 2026; before that the application made no estimate of its own). The
+person proposing an action states what they expect, and the
 application turns that expectation into money: two product bundles expected to
 lift order value by €3 should return 0.11. When the measurement window closes,
 the real result goes next to it: the bundles lifted order value by €2.40, so
@@ -92,7 +96,7 @@ Each piece of work is an **action**.
    a **hypothesis**: what should change, by how much, and what it will cost in
    cash and hours.
 3. **They break it into tasks and do the work.** The work happens in other
-   tools; MarketingOps records its progress.
+   tools; Scaling records its progress.
 4. **They send it for review, naming who should approve it.** The application
    refuses while any task is open, if no lever and hypothesis have been given,
    if the expected change and the dates it will be measured over are missing,
@@ -128,8 +132,8 @@ Anyone can fill in the form for an action they are considering and press
   against what they promised: *"checkout fixes have delivered 60% of what
   they expected, over four actions."*
 
-None of this is a prediction. The application cannot know the future; it adds
-up the team's own assumptions and sets them against the team's own history.
+None of this is a promise. The application cannot know the future; it adds
+up stated assumptions and sets them against the team's own history.
 That is exactly why it also measures what happens afterwards: each closed
 action makes the next estimate easier to trust.
 
@@ -254,8 +258,8 @@ exactly what this application takes from each — and leaves out — is told in
 
 ## What it deliberately does not do
 
-It does not connect live to ad platforms, build its own formulas, forecast, or
-claim to prove what caused what. Proving cause in marketing is a research
+It does not connect live to ad platforms, build its own formulas, promise a
+result, or claim to prove what caused what. Proving cause in marketing is a research
 field; this application records what was expected, what happened, and how sure
 anyone can be — honestly.
 

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Action plan · {{ client.name }}{% endblock %}
+{% from "_figures.html" import figure, change with context %}
+{% macro level(r) %}<span class="{{ 'flag' if 'weak' in r.level else 'ok' if 'strong' in r.level else 'badge' }}">{{ r.level }}</span>{% endmacro %}
+{% block content %}
+{% set tab = 'action_plan' %}
+{% include "_client_header.html" %}
+{% if not month %}
+    <p>No shop data yet for this client.</p>
+{% elif not_rated %}
+    <p><strong>No action plan for {{ month }}.</strong> {{ not_rated[0]|upper }}{{ not_rated[1:] }}. Choose another month above.</p>
+{% else %}
+{% if can_write %}<p class="no-print"><a href="{{ url_for('clients.client_report', client_id=client.id, month=month) }}">Open the client report (to save as PDF)</a></p>{% endif %}
+<section>
+    <h2>1 · What happened in {{ month }}</h2>
+    <ul>{% for line in diagnosis %}<li>{{ line }}</li>{% endfor %}</ul>
+    <table class="compact">
+        <tr><th>Metric</th><th class="num">{{ month }}</th><th class="num">Previous 3 months</th><th class="num">Change</th><th>Rating</th></tr>
+        {% for r in ratings %}
+        <tr><td>{{ r.metric|label }}</td>
+            <td class="num">{{ figure(r.metric, r.current) }}</td><td class="num">{{ figure(r.metric, r.baseline) }}</td>
+            <td class="num">{{ change(r) }}</td>
+            <td>{% if r.level %}{{ level(r) }}{% endif %}{% if r.note %} <span class="muted">{% if r.low_confidence %}low confidence: {% endif %}{{ r.note }}</span>{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    <p class="muted small">The limits of each rating are on the <a href="{{ url_for('clients.dashboard', client_id=client.id, month=month) }}">Growth system</a> page.</p>
+</section>
+
+{% if steps %}
+<section>
+    <h2>2 · What to do, in this order</h2>
+    <ol class="steps">
+    {% for s in steps %}
+        <li class="card">
+            {% if s.plan %}
+            <h3>{{ s.plan.title }} <span class="badge">{{ s.plan.discipline|label }}</span></h3>
+            <p>{{ s.plan.summary }}</p>
+            {% else %}
+            <h3>No plan in the catalogue</h3>
+            <p>Nothing in the catalogue targets this metric for a store like this one.</p>
+            {% endif %}
+            <p><strong>Why:</strong> {% for r in s.ratings %}{{ r.metric|label }} {{ figure(r.metric, r.current) }} against {{ figure(r.metric, r.baseline) }} {{ level(r) }}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+            {% if s.running %}<p><strong>Already running for this:</strong> {{ s.running|join(', ') }}. Check first that it still works.</p>{% endif %}
+            {% if s.low_confidence %}<p class="flag-text">Low confidence: check the data before you spend on this.</p>{% endif %}
+            {% if s.plan and not s.plan.featured %}
+            <p class="muted">Reference only: the app cannot start this plan yet, and its duration and cost have not been read from the plan.</p>
+            {% elif s.plan %}
+            <p><strong>Test:</strong> {{ s.plan.default_window_days }} days{% if s.plan.default_post_period_days %} + {{ s.plan.default_post_period_days }} of follow-up{% endif %} ·
+                <strong>Preparation:</strong> {{ s.plan.setup_hours|num }} hours{% if s.cost is not none %}, {{ s.cost|eur }}{% endif %} ·
+                <strong>Keep it only if</strong> it leaves {{ s.plan.default_hurdle_eur|eur }} net or more</p>
+            {% if s.plan.data_fit != 'yes' %}<p class="muted">The app holds only part of the data this plan needs.</p>{% endif %}
+            {% if can_write %}<p><a href="{{ url_for('actions.new', client_id=client.id, plan=s.plan.id, month=month) }}">Start this action</a></p>{% endif %}
+            {% endif %}
+        </li>
+    {% endfor %}
+    </ol>
+    <p class="muted">Order: causes before consequences, then the weakest first; metrics rated with low confidence go last. One plan per problem: the quickest to prepare of those the app can start. Do not test two actions on the same customers at once, or you will not know which one worked. The app proposes; a consultant decides.</p>
+</section>
+
+<section>
+    <h2>3 · What it could be worth</h2>
+    {% if total %}
+    <table class="compact">
+        <tr><th>If the store wins back…</th><th class="num">Extra contribution a month</th></tr>
+        {% for s in scenarios %}
+        <tr {% if s == conservative %}class="strong"{% endif %}><td>{{ s }}% of the loss{% if s == conservative %} (conservative, used in this plan){% endif %}</td><td class="num">{{ (total * s / 100)|eur }}</td></tr>
+        {% endfor %}
+    </table>
+    <h3>By action, conservative scenario</h3>
+    <table class="compact">
+        <tr><th>Area</th><th>Action</th><th class="num">Preparation</th><th class="num">Extra a month</th><th class="num">Pays for itself in</th></tr>
+        {% for s in steps if s.plan %}
+        <tr><td>{{ s.plan.discipline|label }}</td><td>{{ s.plan.title }}</td><td class="num">{{ s.cost|eur }}</td>
+            <td class="num">{% if s.monthly %}{{ (s.monthly * conservative / 100)|eur }}{% else %}no estimate{% endif %}</td>
+            <td class="num">{% if s.months_to_pay %}{{ s.months_to_pay|num(1) }} months{% if s.orders_to_pay %} ({{ s.orders_to_pay|num }} extra orders){% endif %}{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    <p><strong>Do not add up the actions.</strong> Several of them win back the same orders; the first table counts each loss once. Preparing all of them costs {{ cost|eur }}{% if steps|selectattr("cost", "none")|list %}, without the reference-only plans{% endif %}.</p>
+    {% else %}<p>No loss to value in euros: the weak metrics did not cost the store orders or margin this month.</p>{% endif %}
+    <p class="muted">An estimate, not a promise. It values what the store lost against its own previous three months, {% if per_order %}at the {{ per_order|eur(2) }} an order leaves before marketing, {% endif %}and assumes the loss would continue. The {{ scenarios|join('%, ') }}% scenarios are this project's own assumptions, not a standard. Running costs and the time an action takes to work are not included. When an action closes, the app shows its measured result next to the estimate.</p>
+</section>
+{% endif %}
+<p class="no-print"><button type="button" onclick="window.print()">Print or save as PDF</button></p>
+{% endif %}
+{% endblock %}

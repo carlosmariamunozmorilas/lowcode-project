@@ -19,6 +19,7 @@ from flask import (
     url_for,
 )
 
+import action_plan
 import lifecycle
 import measure
 import roi
@@ -31,6 +32,7 @@ from auth import (
     today,
 )
 from db import get_db, transaction
+from routes.clients import available_months
 
 bp = Blueprint("actions", __name__)
 
@@ -171,7 +173,7 @@ def new(client_id):
     if plan_id:
         plan = conn.execute("SELECT * FROM plan_templates WHERE id = ?", (plan_id,)).fetchone()
         if plan is None or not plan["featured"]:
-            flash("Only the six featured plans can start an action in the MVP.", "error")
+            flash("Only the featured plans can start an action in the MVP.", "error")
             return redirect(url_for("clients.plans", client_id=client_id))
 
     if request.method == "POST":
@@ -239,14 +241,18 @@ def new(client_id):
             "window_start": start.isoformat(),
             "window_end": measure.shift(start.isoformat(), plan["default_window_days"] - 1),
         }
-    return render_template(
-        "action_form.html",
-        client=client,
-        plan=plan,
-        action=defaults,
-        editing=False,
-        **form_choices(client_id),
-    )
+        # From the action plan: its conservative estimate becomes the prediction, which
+        # the person may change until the action enters review.
+        month = request.args.get("month")
+        if month in available_months(client_id):
+            step = next((s for s in action_plan.build(conn, client, month)["steps"]
+                         if s.plan and s.plan["id"] == plan["id"]), None)
+            if step:
+                defaults["primary_metric"] = step.ratings[0].metric
+                if step.expected_in_test is not None:
+                    defaults["expected_benefit_eur"] = round(step.expected_in_test, 2)
+    return render_template("action_form.html", client=client, plan=plan, action=defaults,
+                           editing=False, **form_choices(client_id))
 
 
 @bp.route("/actions/<int:action_id>")

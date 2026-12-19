@@ -1,6 +1,6 @@
 # CA1 — Workflow Automation Portfolio
 
-**Weight:** 40%. **Due:** end of Week 12 (date TBC, see [`README.md`](README.md)).
+**Weight:** 40%. **Due:** Wednesday 20 January 2027 (see [`README.md`](README.md)). File: `sbam26xxx_CA1_Portfolio.pdf`, CCT cover sheet first.
 **Submitted as:** one PDF or Word document, plus the Make scenario exports, run
 evidence, the AI Fluency declaration, a CCT cover page and Harvard references.
 This file is the working draft of that document.
