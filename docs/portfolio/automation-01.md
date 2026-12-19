@@ -12,8 +12,8 @@ business; within a minute they get a reply that introduces the team, explains
 what happens next and links to a short **intake form** about their store. The
 form's confirmation page then links to the **booking page** for the onboarding
 call — so nobody books a call without first telling Scaling about their store
-(decided 4 November). A person on the team is told at once, receives the form
-answers when they arrive, and follows up personally.
+(decided 4 November). A person on the team is told at once, gets a Google Forms
+notice when the answers arrive, and follows up personally.
 
 ---
 
@@ -72,8 +72,8 @@ flowchart LR
 ```
 
 Only the reply is automated in Make. The form and its confirmation page are
-plain Google Forms features: the form emails its answers to the team, and the
-booking link appears only after the form is submitted — the order is enforced
+plain Google Forms features: the form emails a notice with a link to
+the answers, and the booking link appears only after the form is submitted — the order is enforced
 without a second scenario, which matters on a Free plan that allows two active
 scenarios.
 
@@ -459,9 +459,14 @@ belong to to-do item 146.
 - [x] An out-of-office reply sent to the inquiry address, stopped by the first filter: tested on a copy on 19 December,
   [test 3](../evidence/ca1/a1-failure-tests-2026-12-19.md)
 - [x] The intake form, opened at the address the reply links to: [`a1-intake-form.jpg`](../evidence/ca1/img/a1-intake-form.jpg)
-- [ ] The form's confirmation page with the booking link, after a test submission
-- [ ] The form-answers email the team receives
-- [ ] The booking page opened from the confirmation page
+- [x] The form's confirmation page with the booking link, after one test submission with fictional answers (19 December):
+  [`a1-form-confirmation.jpg`](../evidence/ca1/img/a1-form-confirmation.jpg)
+- [x] The email Google Forms sends about that submission: [`a1-form-notice.jpg`](../evidence/ca1/img/a1-form-notice.jpg).
+  It holds a link to the answers, not the answers, and it goes to Carlos's personal mailbox, not to the team's
+- [x] The booking page, opened at the address on the confirmation page: [`a1-booking-page.jpg`](../evidence/ca1/img/a1-booking-page.jpg).
+  **The first try on 19 December failed:** Calendly had lost its connection to Google Calendar and showed no times, and nothing
+  had warned the team. Carlos reconnected it the same day. The first free day was then 25 January 2027, because his calendar is
+  marked as busy before that. No call was booked in the test
 
 ## 6 · Three failure answers
 
@@ -501,7 +506,7 @@ personal data:
   anyway;
 - the **intake form's answers** — the prospect's name and email, and
   commercial figures about their store — are stored by **Google Forms** in
-  Carlos's personal Google account, which owns the form, and emailed there
+  Carlos's personal Google account, which owns the form; the notice goes there too
   (decided 14 November to keep it there: the student mailbox ends with the
   course); the form says they are
   deleted after 6 months if no work follows, a promise someone has to keep by
