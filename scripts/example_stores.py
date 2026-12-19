@@ -19,8 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import db  # noqa: E402
 import generate_shop_data as gen  # noqa: E402
+
+import db  # noqa: E402
 from shop_import import DAILY_COLUMNS, ORDER_COLUMNS  # noqa: E402
 
 END = date(2026, 11, 30)

@@ -732,7 +732,8 @@ def generate(conn: sqlite3.Connection) -> None:
                     brote.order(day, customer=ref, channel="email")
 
     for s in STORES:
-        spread_returning_orders(conn, s, customers_before_start(conn, s), random.Random(SEED + s.id))
+        spread_returning_orders(conn, s, customers_before_start(conn, s),
+                                random.Random(SEED + s.id))
 
     # Close the past actions with the app's own measurement.
     close_with_measurement(
@@ -882,7 +883,8 @@ def generate(conn: sqlite3.Connection) -> None:
         """INSERT INTO components (client_id, origin_action_id, name, discipline, lifecycle_stage,
                benefit_type, measurement, status, started_on, benefit_key)
            VALUES (1, ?, 'Cart-abandonment email flow', 'automations', 'conversion',
-                   'contribution', 'holdout_kept', 'running', '2026-07-13', 'luna:cart_recovery')""",
+                   'contribution', 'holdout_kept', 'running', '2026-07-13',
+                   'luna:cart_recovery')""",
         (cart,),
     ).lastrowid
     agent_component = conn.execute(

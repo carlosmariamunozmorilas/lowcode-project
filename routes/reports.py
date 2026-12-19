@@ -38,7 +38,8 @@ def report(client_id, month):
     client = get_client(client_id, write=request.method == "POST")
     conn = get_db()
     live = conn.execute(
-        """SELECT * FROM client_reports WHERE client_id = ? AND month = ? AND status <> 'rejected'""",
+        """SELECT * FROM client_reports
+           WHERE client_id = ? AND month = ? AND status <> 'rejected'""",
         (client_id, month),
     ).fetchone()
 

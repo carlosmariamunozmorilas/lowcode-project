@@ -153,7 +153,8 @@ def read_daily(raw: bytes, client_id: int) -> list[tuple]:
             visits = a_number(r["sessions"], "sessions", comma)
             spend = a_number(r["ad_spend"], "ad_spend", comma)
             if visits is None or spend is None:
-                raise ValueError("sessions and ad_spend are both needed; write 0 if there were none")
+                raise ValueError("sessions and ad_spend are both needed; "
+                                 "write 0 if there were none")
             if visits != int(visits):
                 raise ValueError("sessions must be a whole number")
             out.append((client_id, day, where, int(visits), spend))

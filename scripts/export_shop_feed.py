@@ -62,7 +62,8 @@ def continue_writer(conn, source, store, rng) -> gen.ShopWriter:
     for _, ref in first_orders(source, store):
         writer.known.add(ref)
         writer.customers.append(ref)
-    numbers = [int(r.split(store.code, 1)[1]) for r in writer.known if r.startswith(f"C-{store.code}")]
+    numbers = [int(r.split(store.code, 1)[1]) for r in writer.known
+               if r.startswith(f"C-{store.code}")]
     writer.next_customer = max(numbers, default=0) + 1
     last = source.execute(
         "SELECT MAX(external_id) FROM orders WHERE client_id = ?", (store.id,)

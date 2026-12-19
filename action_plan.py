@@ -26,7 +26,8 @@ CONSEQUENCES = ("margin_pct", "cac", "cpa", "refund_rate")
 SAME_ORDERS = ("orders", "conversion", "sessions", "new_customers", "repeat_rate", "cac", "cpa")
 LOSS_NAMES = {**dict.fromkeys(SAME_ORDERS[:5], "Orders missed"),
               "cac": "Higher advertising cost per sale", "cpa": "Higher advertising cost per sale",
-              "average_order_value": "Smaller orders", "margin_pct": "Lower margin, refunds included",
+              "average_order_value": "Smaller orders",
+              "margin_pct": "Lower margin, refunds included",
               "refund_rate": "More refunds"}
 
 

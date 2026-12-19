@@ -65,7 +65,8 @@ def clients():
         return redirect(url_for("admin.clients"))
     rows = conn.execute("SELECT * FROM clients ORDER BY is_active DESC, name").fetchall()
     people = conn.execute("""SELECT id, full_name FROM users
-                             WHERE is_active = 1 AND is_service = 0 ORDER BY full_name""").fetchall()
+                             WHERE is_active = 1 AND is_service = 0
+                             ORDER BY full_name""").fetchall()
     return render_template("admin_clients.html", clients=rows, people=people)
 
 
