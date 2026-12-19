@@ -146,7 +146,15 @@ def events():
     conn = get_db()
     source = user["automation_name"]
     client_id = event.get("client_id")
-    if _already_accepted(conn, source, external_id):
+    held_by = conn.execute(
+        """SELECT client_id FROM automation_events
+           WHERE source = ? AND external_id = ? AND status = 'accepted'""",
+        (source, external_id),
+    ).fetchone()
+    if held_by and held_by["client_id"] != client_id:
+        # Answering "duplicate" here would hide that this client's day was never loaded.
+        raise Refused(422, "external_id already belongs to another client")
+    if held_by:
         with transaction(conn):
             conn.execute(
                 """INSERT INTO automation_events (source, client_id, event_type, external_id,
@@ -546,11 +554,26 @@ def business_days_between(start: date, end: date) -> int:
 MAX_CATCH_UP_DAYS = 31
 
 
+def _gaps(client_id: int, yesterday: date) -> list[date]:
+    """Days with no sessions between two loaded days, within one run's reach of yesterday."""
+    oldest = (yesterday - timedelta(days=MAX_CATCH_UP_DAYS - 1)).isoformat()
+    loaded = [
+        date.fromisoformat(r[0])
+        for r in get_db().execute(
+            "SELECT DISTINCT date FROM sessions WHERE client_id = ? AND date >= ? ORDER BY date",
+            (client_id, oldest),
+        )
+    ]
+    return [a + timedelta(days=1) for a, b in zip(loaded, loaded[1:]) if (b - a).days > 1]
+
+
 @bp.route("/clients", methods=["GET"])
 def clients():
     """The active clients, which month counts as 'last month' today, and for the
     intake, the next day of shop data each client needs and how many days behind
-    yesterday it is (at most 31 per run, oldest first)."""
+    yesterday it is (at most 31 per run, oldest first). A day missing between loaded
+    days, such as a refused batch, is asked for again while it fits in one run; the
+    loaded days after it are sent again too and answered as duplicates."""
     authenticate()
     yesterday = today() - timedelta(days=1)
     out = []
@@ -563,6 +586,7 @@ def clients():
             if row["last_day"]
             else yesterday
         )
+        next_day = min([next_day, *_gaps(row["id"], yesterday)])
         behind = max(0, min((yesterday - next_day).days + 1, MAX_CATCH_UP_DAYS))
         out.append(
             {

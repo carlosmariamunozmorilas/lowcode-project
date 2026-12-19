@@ -1,6 +1,6 @@
 """The signed API: spec v2 §11 tests 18–20, 27, 36."""
 
-from conftest import INTAKE, LUNA, REPORTER, signed
+from conftest import INTAKE, LUNA, OTHER, REPORTER, signed
 
 
 def batch(
@@ -159,6 +159,14 @@ def test_45_a_rejected_batch_frees_its_id_for_the_corrected_one(client, app_conn
         )
     ]
     assert statuses == ["rejected", "accepted", "duplicate"]
+
+
+def test_a_batch_under_another_stores_id_is_refused_not_called_a_duplicate(client, app_conn):
+    assert signed(client, "/api/events", batch()).status_code == 201
+    wrong = {**batch(), "client_id": OTHER}
+    answer = signed(client, "/api/events", wrong)
+    assert answer.status_code == 422
+    assert answer.get_json()["reason"] == "external_id already belongs to another client"
 
 
 def test_27b_missing_costs_stay_missing(client, app_conn):
