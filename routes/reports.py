@@ -1,6 +1,7 @@
 """The monthly client report: an AI draft that a person reviews before it is sent.
 
-It never goes straight from the automation to the client. Sending records
+It never goes straight from the automation to the client. Anyone on the client
+may save corrections; only a lead approves it for sending (item 36). Sending records
 whether the reviewer corrected it; rejecting needs a reason, keeps the draft on
 record, and frees the month for a new draft.
 """
@@ -46,7 +47,18 @@ def report(client_id, month):
             flash("There is no draft waiting for review.", "error")
             return redirect(url_for("reports.report", client_id=client_id, month=month))
         decision = request.form.get("decision")
-        if decision == "send":
+        if decision == "save":
+            # Anyone on the client may correct the draft; it stays a draft.
+            final = request.form.get("final_text", "").strip() or live["draft_text"]
+            with transaction(conn):
+                conn.execute(
+                    "UPDATE client_reports SET final_text = ? WHERE id = ? AND status = 'draft'",
+                    (final, live["id"]),
+                )
+            flash("Corrections saved; a lead approves the report for sending.", "success")
+        elif decision == "send":
+            if "lead" not in g.roles:
+                abort(403, "Only a lead approves a report for sending.")
             final = request.form.get("final_text", "").strip() or live["draft_text"]
             corrected = int(final != live["draft_text"].strip())
             with transaction(conn):
@@ -87,5 +99,6 @@ def report(client_id, month):
         live=live,
         history=history,
         label=AI_LABEL,
+        may_send="lead" in g.roles,
         quality=measure.report_quality(conn, client_id),
     )

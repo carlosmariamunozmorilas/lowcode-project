@@ -12,10 +12,15 @@
         <div class="two">
             <div><h3>AI draft</h3><div class="description draft">{{ live.draft_text }}</div></div>
             <div><label for="final_text"><h3>Final text (edit to correct)</h3></label>
-                <textarea id="final_text" name="final_text" rows="14">{{ live.draft_text }}</textarea></div>
+                <textarea id="final_text" name="final_text" rows="14">{{ live.final_text or live.draft_text }}</textarea></div>
         </div>
         <p class="label-preview">Will be sent with: <em>{{ label }}</em></p>
+        <button type="submit" name="decision" value="save">Save corrections</button>
+        {% if may_send %}
         <button type="submit" name="decision" value="send">Approve for sending</button>
+        {% else %}
+        <p class="muted">A lead approves the report for sending.</p>
+        {% endif %}
         <label for="rejection_reason">Or reject, with a reason</label>
         <input type="text" id="rejection_reason" name="rejection_reason">
         <button type="submit" name="decision" value="reject">Reject the draft</button>

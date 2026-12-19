@@ -343,7 +343,7 @@ def test_34_report_needs_a_person_and_a_reason_to_reject(client, app_conn):
 def test_35_report_quality_and_the_ai_label(client, app_conn):
     _draft(app_conn, "2026-09", 0.03)
     _draft(app_conn, "2026-10", 0.01)
-    login(client, CONSULTANT)
+    login(client, LEAD_A)  # only a lead approves a report for sending (item 36)
     post(client, "/clients/1/reports/2026-09", {"decision": "send", "final_text": "Corrected text"})
     post(client, "/clients/1/reports/2026-10", {"decision": "send", "final_text": "Draft text"})
     rows = app_conn.execute(
@@ -353,6 +353,37 @@ def test_35_report_quality_and_the_ai_label(client, app_conn):
     page = client.get("/clients/1/reports/2026-09").data.decode()
     assert "AI-assisted report: drafted with AI assistance and reviewed by a person" in page
     assert "correction rate 50%" in page and "cost per draft €0.02" in page
+
+
+def _report(app_conn):
+    return app_conn.execute("SELECT * FROM client_reports").fetchone()
+
+
+def test_item36_a_consultant_cannot_approve_a_report_for_sending(client, app_conn):
+    _draft(app_conn)
+    login(client, CONSULTANT)
+    assert b"Approve for sending" not in client.get("/clients/1/reports/2026-10").data
+    response = post(
+        client, "/clients/1/reports/2026-10", {"decision": "send", "final_text": "Mine"}
+    )
+    assert response.status_code == 403
+    assert _report(app_conn)["status"] == "draft"
+
+
+def test_item36_a_consultant_saves_corrections_and_a_lead_sends_them(client, app_conn):
+    _draft(app_conn)
+    login(client, CONSULTANT)
+    post(client, "/clients/1/reports/2026-10", {"decision": "save", "final_text": "Fixed text"})
+    row = _report(app_conn)
+    assert row["status"] == "draft" and row["final_text"] == "Fixed text"
+    assert row["reviewed_by"] is None
+    login(client, LEAD_A)
+    page = client.get("/clients/1/reports/2026-10").data.decode()
+    assert "Fixed text" in page and "Approve for sending" in page
+    post(client, "/clients/1/reports/2026-10", {"decision": "send", "final_text": "Fixed text"})
+    row = _report(app_conn)
+    assert row["status"] == "sent" and row["reviewed_by"] == LEAD_A
+    assert row["final_text"] == "Fixed text" and row["was_corrected"] == 1
 
 
 def test_dashboard_and_pages_render(client, app_conn):
