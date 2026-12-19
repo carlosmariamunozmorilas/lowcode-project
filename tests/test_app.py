@@ -140,6 +140,37 @@ def test_full_workflow_writes_history_and_outbox(client, app_conn):
     assert events == ["action.review_requested", "action.approved"]
 
 
+def title_of(conn, action_id: int) -> str:
+    return conn.execute("SELECT title FROM actions WHERE id = ?", (action_id,)).fetchone()[0]
+
+
+def test_35_a_consultant_who_is_neither_requester_nor_owner_cannot_edit(client, app_conn):
+    action = add_action(app_conn, requester_id=LEAD_B)  # the consultant is only assigned
+    app_conn.commit()
+    login(client, CONSULTANT)
+    assert client.get(f"/actions/{action}/edit").status_code == 403
+    assert post(client, f"/actions/{action}/edit", {"title": "Changed"}).status_code == 403
+    assert title_of(app_conn, action) == "Test action"
+    assert b"Edit the action" not in client.get(f"/actions/{action}").data
+
+
+@pytest.mark.parametrize(
+    "who, fields",
+    [
+        ("requester", {"requester_id": CONSULTANT}),
+        ("owner", {"requester_id": LEAD_B, "owner_id": CONSULTANT, "status": "assigned"}),
+        ("lead", {"requester_id": LEAD_B}),
+    ],
+)
+def test_35_requester_owner_and_lead_may_edit(client, app_conn, who, fields):
+    action = add_action(app_conn, **fields)
+    app_conn.commit()
+    login(client, LEAD_A if who == "lead" else CONSULTANT)
+    assert b"Edit the action" in client.get(f"/actions/{action}").data
+    assert post(client, f"/actions/{action}/edit", {"title": "Changed"}).status_code == 302
+    assert title_of(app_conn, action) == "Changed"
+
+
 def test_frozen_fields_cannot_be_edited_in_review(client, app_conn):
     action = ready_action(app_conn, status="in_review")
     app_conn.commit()

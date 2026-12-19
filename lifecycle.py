@@ -330,6 +330,14 @@ def check_edit(action: Action, changed: set[str]) -> None:
             raise TransitionError("an action can only be edited before review")
 
 
+def may_edit(action: Action, actor: User) -> bool:
+    """Only the requester, the owner or a lead may edit an action (item 35, OWASP A01).
+
+    The route has already checked that the person works on the action's client.
+    """
+    return actor.id in {action.requester_id, action.owner_id} or actor.has("lead")
+
+
 def may_record_invoice_month(
     actor: User, origin: Action | None, eligible_lead_ids: frozenset[int]
 ) -> bool:
