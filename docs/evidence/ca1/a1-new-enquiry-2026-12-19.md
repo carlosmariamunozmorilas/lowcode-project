@@ -60,4 +60,6 @@ As received: [`e9-new-enquiry-reply-in-spam.jpg`](img/e9-new-enquiry-reply-in-sp
 - **The reply went to spam.** Gmail's explanation: "similar to messages that were identified as spam in the past". A real
   prospect could miss it. Make shows the run as a success, and the team notice says the reply "has been sent": neither
   can see where it landed.
-- One message to one Gmail address does not say how often this happens, nor why.
+- One message to one Gmail address does not say how often this happens, nor why. The three replies sent later that day by
+  the copy, to the same address, went to spam too ([failure tests](a1-failure-tests-2026-12-19.md)).
+- Carlos accepted this as a known limit of A1 on 19 December. No fix was tried.
