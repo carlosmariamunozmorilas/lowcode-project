@@ -20,6 +20,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 BUILT_EXTENSIONS = {"E2"}  # built 14 Dec 2026 (to-do item 130); the others are parked
 CHECK_ONLY = "--check" in sys.argv[1:]
+
+
+def check(condition, detail) -> None:
+    """Stop the build with a clear error when a rule is broken.
+
+    Used instead of `assert`, which Python drops under `python -O` (to-do items 59
+    and 70, Bandit B101): these checks must run every time.
+    """
+    if not condition:
+        raise SystemExit(f"Check failed: {detail}")
+
+
 sys.path.insert(0, str(REPO))
 import lifecycle  # noqa: E402
 
@@ -1339,7 +1351,7 @@ for name, conv, _ in STORES:
     desktop = conv / (p["mobile"] * p["rel"] + 1 - p["mobile"])
     p["desktop_conversion"] = round(desktop, 4)
     p["mobile_conversion"] = round(desktop * p["rel"], 4)
-    assert p["completion"] < 1
+    check(p["completion"] < 1, 'p["completion"] < 1')
 
 E2 = {
     "meta": (0.011, 1.35),
@@ -1375,7 +1387,7 @@ E5 = {
     "Roble Muebles": [0.35, 0.05, 0.25, 0.20, 0.15],
 }
 for v in E5.values():
-    assert abs(sum(v) - 1) < 1e-9
+    check(abs(sum(v) - 1) < 1e-9, "abs(sum(v) - 1) < 1e-9")
 
 EXTENSIONS = [
     {
@@ -1518,46 +1530,52 @@ CORE = {
 
 # --- validation --------------------------------------------------------------------
 keys = [m["key"] for m in METRICS]
-assert len(keys) == len(set(keys)), "duplicate key"
+check(len(keys) == len(set(keys)), "duplicate key")
 by_key = {m["key"]: m for m in METRICS}
 for m in METRICS:
-    assert m["class"] in CLASSES, m["key"]
-    assert m["discipline"] in DISCIPLINES, m["key"]
-    assert m["status"] in ("built", "data_ready", "needs_data"), m["key"]
+    check(m["class"] in CLASSES, m["key"])
+    check(m["discipline"] in DISCIPLINES, m["key"])
+    check(m["status"] in ("built", "data_ready", "needs_data"), m["key"])
     # A metric that needs an extension names it; once the extension is built
     # (E2, 14 Dec 2026), the metric is "built" and keeps naming where its data came from.
     if m["status"] == "needs_data":
-        assert m["extension"] is not None, m["key"]
+        check(m["extension"] is not None, m["key"])
     elif m["extension"] is not None:
-        assert m["status"] == "built" and m["extension"] in BUILT_EXTENSIONS, m["key"]
-    assert m["primary"] in ("yes", "proposed", "no"), m["key"]
-    assert m["better"] in ("higher", "lower", "neither"), m["key"]
+        check(m["status"] == "built" and m["extension"] in BUILT_EXTENSIONS, m["key"])
+    check(m["primary"] in ("yes", "proposed", "no"), m["key"])
+    check(m["better"] in ("higher", "lower", "neither"), m["key"])
     if m["primary"] == "proposed":
-        assert m["better"] != "neither", m["key"]
-    assert all(1 <= p <= 72 for p in m["plans"]), m["key"]
-    assert m["pdf"], m["key"]
+        check(m["better"] != "neither", m["key"])
+    check(all(1 <= p <= 72 for p in m["plans"]), m["key"])
+    check(m["pdf"], m["key"])
 vocab = {m["key"] for m in METRICS if m["primary"] == "yes"}
-assert vocab == set(lifecycle.METRICS), vocab ^ set(lifecycle.METRICS)
+check(vocab == set(lifecycle.METRICS), vocab ^ set(lifecycle.METRICS))
 moves = {v for t in PLANS.values() for v in t["moves"]}
-assert moves <= set(keys), moves - set(keys)
+check(moves <= set(keys), moves - set(keys))
 for sc in SCORECARDS:
     for field in ("decides_on", "primary", "driver", "efficiency", "diagnostic", "quality_risk"):
         for k in sc[field]:
-            assert k in by_key, (sc["discipline"], k)
+            check(k in by_key, (sc["discipline"], k))
     for k in sc["primary"]:
-        assert by_key[k]["primary"] in ("yes", "proposed"), k
-    assert PLANS[sc["featured_plan"]]["featured"], sc["featured_plan"]
-    assert PLANS[sc["featured_plan"]]["discipline"] == sc["discipline"]
+        check(by_key[k]["primary"] in ("yes", "proposed"), k)
+    check(PLANS[sc["featured_plan"]]["featured"], sc["featured_plan"])
+    check(
+        PLANS[sc["featured_plan"]]["discipline"] == sc["discipline"],
+        'PLANS[sc["featured_plan"]]["discipline"] == sc["discipline"]',
+    )
 for e in EXTENSIONS:
     e["unlocks"] = [m["key"] for m in METRICS if m["extension"] == e["id"]]
-    assert e["unlocks"] or e["id"] == "E6", e["id"]
+    check(e["unlocks"] or e["id"] == "E6", e["id"])
 ext_ids = {e["id"] for e in EXTENSIONS}
-assert {m["extension"] for m in METRICS if m["extension"]} <= ext_ids
-assert set(CORE) == set(DISCIPLINES), set(CORE) ^ set(DISCIPLINES)
+check(
+    {m["extension"] for m in METRICS if m["extension"]} <= ext_ids,
+    '{m["extension"] for m in METRICS if m["extension"]} <= ext_ids',
+)
+check(set(CORE) == set(DISCIPLINES), set(CORE) ^ set(DISCIPLINES))
 core_keys = [k for ks, _ in CORE.values() for k in ks]
-assert len(core_keys) == len(set(core_keys)), "a metric is in the core set twice"
+check(len(core_keys) == len(set(core_keys)), "a metric is in the core set twice")
 for k in core_keys:
-    assert k in by_key, k
+    check(k in by_key, k)
 for m in METRICS:
     m["core"] = m["key"] in core_keys
 
