@@ -11,6 +11,8 @@ send everything to the test mailbox for now, which would have hidden that case. 
 
 **The failures were provoked.** They show how the steps react to an error, not how often one happens.
 
+Carlos decided to keep both copies after the tests. They are switched off in Make, with their log tab, `runs TEST`.
+
 ## Round 1, A4: ask the reviewer, tell the requester
 
 | # | Case | How it was provoked | Expected | Actual | Run |

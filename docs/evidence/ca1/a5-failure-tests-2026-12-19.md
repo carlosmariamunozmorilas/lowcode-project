@@ -11,6 +11,9 @@ of them, warnings included, left from the second mailbox; in the real A5 they le
 **The failures were provoked.** They show how the steps react to an error, not how often one happens. Runs marked *small* used a
 cheaper AI model, because only the steps around the AI were being tested. The real A5 uses the large one.
 
+Carlos decided to keep the copy after the tests. It is switched off in Make, with its log tab and its own list of drafted months,
+the data store `TEST 149 · drafted months (A5 copy)`.
+
 ## Before the fixes
 
 | # | Case | How it was provoked | Expected | Actual | Run |
