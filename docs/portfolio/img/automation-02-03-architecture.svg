@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1650" width="1500" height="1650" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
+<!-- Figure 2 of the CA1 document: A2 and A3 as configured in Make on 19 December 2026. Edit this file to change it. -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
+<rect width="1500" height="1650" fill="#fff"/>
+<text font-size="28" x="750" y="46">P2 · Daily shop-data intake and alerts | A2 + A3</text>
+<text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<text font-size="24" x="60" y="130" text-anchor="start">A2 · every day at 06:00</text>
+<rect x="120" y="150" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400.0" y="188">Ask the app which days each store</text>
+<text font-size="23" x="400.0" y="218">is missing, oldest first (max. 31)</text>
+<path d="M680 195H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="185" text-anchor="start">app error</text>
+<rect x="900" y="150" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="188">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180.0" y="218">→ rollback, run marked as failed</text>
+<path d="M400 240V286" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="270" text-anchor="start">one store and one day at a time</text>
+<rect x="120" y="290" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400.0" y="328">Google Sheets: find that day&#x27;s</text>
+<text font-size="23" x="400.0" y="358">export row; build the batch</text>
+<path d="M680 335H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="325" text-anchor="start">Sheet error</text>
+<rect x="900" y="290" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="328">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180.0" y="358">→ rollback, run marked as failed</text>
+<path d="M400 380V426" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="120" y="430" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400.0" y="468">Send the batch to the app (signed)</text>
+<text font-size="23" x="400.0" y="498">Accepted or refused as a whole</text>
+<path d="M680 475H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="465" text-anchor="start">send error</text>
+<rect x="900" y="430" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="468">Log + fallback Gmail; skip this day,</text>
+<text font-size="23" x="1180.0" y="498">the next run asks for it again</text>
+<path d="M400 520V566" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M400 570L580 615L400 660L220 615Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="623">App&#x27;s answer</text>
+<path d="M580 615H896" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="600" y="605" text-anchor="start">refused (or no row)</text>
+<rect x="900" y="570" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="608">Log REFUSED with store and day</text>
+<text font-size="23" x="1180.0" y="638">One summary email per run</text>
+<path d="M400 660V706" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="690" text-anchor="start">201 accepted / 200 duplicate</text>
+<rect x="120" y="710" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400.0" y="748">Log the result</text>
+<text font-size="23" x="400.0" y="778">If accepted, the app announces it</text>
+<path d="M60 835H1440" stroke="#a3adb5" stroke-width="2" stroke-dasharray="4 8"/>
+<path d="M400 800V886" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="824" text-anchor="start">data.loaded (app → Make webhook)</text>
+<text font-size="24" x="60" y="870" text-anchor="start">A3 · on each event</text>
+<rect x="120" y="890" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400.0" y="928">Ask the app what deserves an alert</text>
+<text font-size="23" x="400.0" y="958">The app applies the thresholds</text>
+<path d="M680 935H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="925" text-anchor="start">app error</text>
+<rect x="900" y="890" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="928">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180.0" y="958">→ rollback, run marked as failed</text>
+<path d="M400 980V1026" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="1010" text-anchor="start">one alert at a time</text>
+<rect x="120" y="1030" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400.0" y="1068">Record the alert in the app</text>
+<text font-size="23" x="400.0" y="1098">(signed)</text>
+<path d="M680 1075H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="1065" text-anchor="start">send error</text>
+<rect x="900" y="1030" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="1068">Log + fallback Gmail;</text>
+<text font-size="23" x="1180.0" y="1098">skip this alert, go on</text>
+<path d="M400 1120V1166" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M400 1170L580 1215L400 1260L220 1215Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="1223">App&#x27;s answer</text>
+<path d="M580 1215H896" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="600" y="1205" text-anchor="start">200 known / refused</text>
+<rect x="900" y="1170" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="1208">Log KNOWN or REFUSED</text>
+<text font-size="23" x="1180.0" y="1238">No email</text>
+<path d="M400 1260V1306" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="1290" text-anchor="start">201 new</text>
+<rect x="120" y="1310" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400.0" y="1348">Email the client&#x27;s consultants</text>
+<text font-size="23" x="400.0" y="1378">then log ALERT SENT</text>
+<path d="M680 1355H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="1345" text-anchor="start">email error</text>
+<rect x="900" y="1310" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="1348">Log + fallback Gmail: the alert itself</text>
+<text font-size="23" x="1180.0" y="1378">goes to the team; go on</text>
+<path d="M60 1470H1420L1440 1490V1590H60Z" fill="#fff" stroke="#a3adb5" stroke-width="2"/>
+<text font-size="21" x="750" y="1510">Red dashed = configured error path. No AI step in A2 or A3.</text>
+<text font-size="21" x="750" y="1541">Fallback Gmail = a second mailbox, used when a step of the main route fails.</text>
+<text font-size="21" x="750" y="1572">A missing day is asked for again for up to 30 days.</text>
+</svg>
