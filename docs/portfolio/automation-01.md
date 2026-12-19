@@ -438,7 +438,8 @@ Screenshots go in [`../evidence/ca1/img/`](../evidence/ca1/img/), captured while
 belong to to-do item 146.
 
 - [x] The Make scenario, whole, in one shot: [`a1-scenario.jpg`](../evidence/ca1/img/a1-scenario.jpg)
-- [ ] A test inquiry sent from a second address, and the reply arriving in the same thread
+- [x] A test inquiry sent from a second address, and the reply arriving in the same thread (19 December, in the spam folder):
+  [`e9-new-enquiry-reply-in-spam.jpg`](../evidence/ca1/img/e9-new-enquiry-reply-in-spam.jpg)
 - [x] A successful run in Make — the brief requires one: [`a1-masking-run.jpg`](../evidence/ca1/img/a1-masking-run.jpg)
 - [ ] The team notification received
 - [ ] A second inquiry from the same address within 30 days, stopped by the filter after step 3 — the duplicate screenshot
@@ -540,6 +541,11 @@ one within 30 days; the reply itself was shown on 14 November. The team
 emails went to Carlos's student mailbox: Make's record shows their text and that
 they arrived ([the emails](../evidence/ca1/a1-test-emails-2026-12-13.md)), but there is
 no screenshot of them in the inbox.
+
+**19 December: a new inquiry gets its reply** (item 146). More than 30 days after the last one, the same test address got the
+automatic reply in the same thread, and the team was told. **Gmail put the reply in spam**, which Make cannot see.
+Run `8218038d11a340d1a338e6c77122276c`, 8 steps:
+[the full record](../evidence/ca1/a1-new-enquiry-2026-12-19.md).
 
 ## 8 · The app's webhook handler with bad input (lab Block 2)
 
