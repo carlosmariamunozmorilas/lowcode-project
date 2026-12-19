@@ -82,6 +82,7 @@ python3 -m venv .venv
 source .venv/Scripts/activate
 pip install -r requirements-dev.txt
 python scripts/generate_shop_data.py     # the fictional demo database
+python scripts/load_shop_feed.py         # November and December: shop data and results
 flask --app app run
 ```
 
