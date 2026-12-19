@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1470" width="1500" height="1470" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
+<!-- Figure 3 of the CA1 document: A4 and A4c as configured in Make on 19 December 2026. Edit this file to change it. -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
+<rect width="1500" height="1470" fill="#fff"/>
+<text font-size="28" x="750" y="46">P3 · Action approvals and reminders | A4 + A4c</text>
+<text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<text font-size="24" x="60" y="130" text-anchor="start">A4 · on each action event</text>
+<rect x="120" y="150" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="188">The app announces an action event</text>
+<text font-size="23" x="400" y="218">ids only, to Make&#x27;s webhook</text>
+<path d="M400 240V286" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="120" y="290" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="328">Read the action&#x27;s current state</text>
+<text font-size="23" x="400" y="358">from the app (signed)</text>
+<path d="M680 335H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="325" text-anchor="start">app error</text>
+<rect x="900" y="290" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="328">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180" y="358">→ rollback, run marked as failed</text>
+<path d="M400 380V426" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M400 430L580 475L400 520L220 475Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/><text font-size="23" x="400" y="483">Event and state?</text>
+<path d="M580 475H896" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="600" y="465" text-anchor="start">they do not match</text>
+<rect x="900" y="430" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="1180" y="468">Log SKIPPED with the reason</text>
+<text font-size="23" x="1180" y="498">No email</text>
+<path d="M400 520V566" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="550" text-anchor="start">review requested, still in review</text>
+<rect x="120" y="570" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="608">Email the named reviewer</text>
+<text font-size="23" x="400" y="638">then log ASKED</text>
+<path d="M680 615H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="605" text-anchor="start">email error</text>
+<rect x="900" y="570" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="608">Log + fallback Gmail: the team</text>
+<text font-size="23" x="1180" y="638">contacts the reviewer; go on</text>
+<path d="M400 660V706" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="120" y="710" width="560" height="90" rx="26" fill="#e6f4e6" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="748">PERSON: the named reviewer approves</text>
+<text font-size="23" x="400" y="778">or rejects, signed in to the app</text>
+<path d="M680 755H1480V195H684" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="700" y="745" text-anchor="start">new event: approved or rejected</text>
+<path d="M220 475H90V895H116" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="75" y="440" text-anchor="start">approved or</text>
+<text font-size="19" x="75" y="462" text-anchor="start">rejected</text>
+<rect x="120" y="850" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="888">Email the requester the outcome</text>
+<text font-size="23" x="400" y="918">and the note, then log ANSWERED</text>
+<path d="M680 895H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="885" text-anchor="start">email error</text>
+<rect x="900" y="850" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="888">Log + fallback Gmail: the team</text>
+<text font-size="23" x="1180" y="918">tells the requester; go on</text>
+<path d="M60 980H1440" stroke="#a3adb5" stroke-width="2" stroke-dasharray="4 8"/>
+<text font-size="24" x="60" y="1020" text-anchor="start">A4c · weekdays at 09:00</text>
+<rect x="120" y="1040" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="1078">Ask the app which reviews have</text>
+<text font-size="23" x="400" y="1108">waited 2 business days or more</text>
+<path d="M680 1085H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="1075" text-anchor="start">app error</text>
+<rect x="900" y="1040" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="1078">Log + fallback Gmail to the team</text>
+<text font-size="23" x="1180" y="1108">→ rollback, run marked as failed</text>
+<path d="M400 1130V1176" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="412" y="1160" text-anchor="start">one action at a time; none = no email</text>
+<rect x="120" y="1180" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="400" y="1218">Remind the named reviewer by email</text>
+<text font-size="23" x="400" y="1248">then log REMINDED</text>
+<path d="M680 1225H896" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="700" y="1215" text-anchor="start">email error</text>
+<rect x="900" y="1180" width="560" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180" y="1218">Log + fallback Gmail: the team contacts</text>
+<text font-size="23" x="1180" y="1248">the reviewer; go on to the next action</text>
+<path d="M60 1310H1420L1440 1330V1430H60Z" fill="#fff" stroke="#a3adb5" stroke-width="2"/>
+<text font-size="21" x="750" y="1350">Red dashed = configured error path. No AI step in A4 or A4c.</text>
+<text font-size="21" x="750" y="1381">Fallback Gmail = a second mailbox, used for every warning to the team.</text>
+<text font-size="21" x="750" y="1412">Known limit: the same event received twice sends the same email twice.</text>
+</svg>

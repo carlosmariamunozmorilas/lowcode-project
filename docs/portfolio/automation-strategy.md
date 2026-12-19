@@ -119,8 +119,8 @@ flowchart LR
 | **A1** | Reply to a new inquiry | Mailhook | Gmail, AI (classify), Google Sheets | CA1: AI step + branching | **Built, active**. Error routes on the AI, log, search, reply and team notices since 19 Dec |
 | **A2** | Daily shop-data intake | Schedule 06:00 | Google Sheets, app | CA2: **scheduled** | Built, **tested since 13 Dec**, inactive until the app has a fixed address. Error route on the Sheet since 19 Dec |
 | **A3** | Below-target / window-ended alert | App event `data.loaded` | app, Gmail | CA2: **event-triggered** | Built, **tested since 13 Dec**, active. Error route on the alert email since 19 Dec |
-| **A4** | Approval routing: ask the reviewer, tell the requester | App events `action.review_requested`, `action.approved`, `action.rejected` | app, Gmail | CA2: **human approval** | Built, **tested since 13 Dec**, active |
-| **A4c** | Approval reminders | Schedule weekdays 09:00 | app, Gmail | part of A4 | Built, **tested since 13 Dec**, inactive |
+| **A4** | Approval routing: ask the reviewer, tell the requester | App events `action.review_requested`, `action.approved`, `action.rejected` | app, Gmail | CA2: **human approval** | Built, **tested since 13 Dec**, active. Error routes on both emails since 19 Dec |
+| **A4c** | Approval reminders | Schedule weekdays 09:00 | app, Gmail | part of A4 | Built, **tested since 13 Dec**, inactive. Error route on the reminder since 19 Dec |
 | **A5** | Monthly AI client report draft | Schedule day 1, 07:00 | app, AI, Make data store, Gmail | CA1: second AI step | Built, **tested since 13 Dec**, inactive |
 
 ### One paragraph each
