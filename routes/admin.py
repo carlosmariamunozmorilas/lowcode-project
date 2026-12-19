@@ -7,9 +7,8 @@ never closes an action.
 import sqlite3
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from werkzeug.security import generate_password_hash
 
-from auth import role_required
+from auth import hash_password, role_required
 from db import get_db, transaction
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -91,7 +90,7 @@ def users():
             with transaction(conn):
                 cur = conn.execute(
                     "INSERT INTO users (email, full_name, password_hash) VALUES (?, ?, ?)",
-                    (email, name, generate_password_hash(password)),
+                    (email, name, hash_password(password)),
                 )
                 for role in roles:
                     conn.execute(

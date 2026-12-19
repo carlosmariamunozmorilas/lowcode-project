@@ -21,6 +21,7 @@ SCHEMA_FILES = (
     ROOT / "schema" / "003_assignments_primary_key.sql",
     ROOT / "schema" / "004_rules_as_triggers.sql",
     ROOT / "schema" / "005_ad_delivery.sql",
+    ROOT / "schema" / "006_login_limits.sql",
 )
 TEMPLATES = ROOT / "data" / "plan_templates.json"
 

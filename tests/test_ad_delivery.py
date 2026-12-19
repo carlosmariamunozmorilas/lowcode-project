@@ -64,8 +64,8 @@ def test_005_upgrades_an_older_database_once(tmp_path, password_hash, monkeypatc
     )
     old.commit()
     monkeypatch.undo()
-    assert db.upgrade(old) == ["005_ad_delivery.sql"]
-    assert old.execute("PRAGMA user_version").fetchone()[0] == 5
+    assert db.upgrade(old)[0] == "005_ad_delivery.sql"  # then 006 and later files
+    assert old.execute("PRAGMA user_version").fetchone()[0] >= 5
     kept = old.execute("SELECT spend_eur, clicks FROM ad_spend").fetchone()
     assert tuple(kept) == (20, None)  # the old row stays, its new figures missing
     with pytest.raises(sqlite3.IntegrityError, match="CHECK"):
