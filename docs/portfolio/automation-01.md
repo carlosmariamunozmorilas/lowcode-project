@@ -446,8 +446,8 @@ translation.)*
 
 ## 5 · Evidence
 
-Screenshots go in [`../evidence/ca1/img/`](../evidence/ca1/img/), captured while they are on screen. The unticked ones
-belong to to-do item 146.
+Screenshots go in [`../evidence/ca1/img/`](../evidence/ca1/img/), captured while they are on screen. The list was
+completed on 19 December (to-do item 146).
 
 - [x] The Make scenario, whole, in one shot: [`a1-scenario-after-fixes.jpg`](../evidence/ca1/img/a1-scenario-after-fixes.jpg)
 - [x] A test inquiry sent from a second address, and the reply arriving in the same thread (19 December, in the spam folder):
@@ -569,6 +569,7 @@ no screenshot of them in the inbox.
 
 **19 December: a new inquiry gets its reply** (item 146). More than 30 days after the last one, the same test address got the
 automatic reply in the same thread, and the team was told. **Gmail put the reply in spam**, which Make cannot see.
+The three replies sent by the copy that day went there too. Carlos accepted it as a known limit; no fix was tried.
 Run `8218038d11a340d1a338e6c77122276c`, 8 steps:
 [the full record](../evidence/ca1/a1-new-enquiry-2026-12-19.md).
 

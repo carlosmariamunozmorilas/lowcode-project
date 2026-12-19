@@ -7,6 +7,7 @@ the copy. Then the same fixes went into **the real A1**, which was tested once.
 address and its own tab in the log. The real A1 stayed on, and was changed only after round 2. The copy had the same steps, filters and
 instructions, with three differences: a shorter reply, `[TEST]` in the team emails, and the test changes listed below.
 All emails were invented and went only between Carlos's own mailboxes. Email addresses are left out. Times are UTC.
+Carlos decided to keep the copy after the tests. It is switched off in Make, with its log tab.
 
 **The failures were provoked.** For tests 2, 4 and 6 to 10 the copy was changed on purpose. They show how the steps react to
 an error, not how often a real service fails.
