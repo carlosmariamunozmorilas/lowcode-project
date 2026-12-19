@@ -7,7 +7,7 @@
     {% for p in people %}
     <tr {% if not p.is_active %}class="muted"{% endif %}>
         <td>{{ p.full_name }}{% if p.is_service %} <span class="badge">automation: {{ p.automation_name }}</span>{% endif %}</td>
-        <td>{{ p.email }}</td><td>{{ p.roles or '—' }}</td><td>{{ p.client_names or '—' }}</td>
+        <td class="wrap">{{ p.email }}</td><td>{{ p.roles or '—' }}</td><td>{{ p.client_names or '—' }}</td>
         <td>{{ 'active' if p.is_active else 'deactivated' }}</td>
     </tr>
     {% endfor %}
