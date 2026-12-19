@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1290" width="1500" height="1290" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
+<!-- Figure 1 of the CA1 document: A1 as configured in Make on 19 December 2026. Edit this file to change it. -->
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
+<rect width="1500" height="1290" fill="#fff"/>
+<text font-size="28" x="750" y="46">P1 · Enquiry triage | A1</text><text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<rect x="240" y="110" width="480" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="480.0" y="148">Email → Make mailhook</text>
+<text font-size="23" x="480.0" y="178">Safe fields + automatic-mail filter</text>
+<rect x="960" y="110" width="440" height="90" rx="26" fill="#eee" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="148">Automatic mail or own address:</text>
+<text font-size="23" x="1180.0" y="178">stop before AI</text>
+<path d="M720 155H956" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="800" y="145" text-anchor="start">blocked</text>
+<path d="M480 200V246" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="492" y="230" text-anchor="start">passes filter</text>
+<rect x="240" y="250" width="480" height="90" rx="26" fill="#e9e2f7" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="480.0" y="288">Make AI: classify message</text>
+<text font-size="23" x="480.0" y="318">Normalise label (no sender = other)</text>
+<rect x="960" y="250" width="440" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="288">AI error: carry on as “other”</text>
+<text font-size="23" x="1180.0" y="318">The team notice says so</text>
+<path d="M720 295H956" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="800" y="285" text-anchor="start">AI error</text>
+<path d="M480 340V386" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="240" y="390" width="480" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="480.0" y="428">Google Sheets log:</text>
+<text font-size="23" x="480.0" y="458">label, time, run id</text>
+<rect x="960" y="390" width="440" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1180.0" y="428">Log error: fallback Gmail sends</text>
+<text font-size="23" x="1180.0" y="458">the missing row; carry on</text>
+<path d="M720 435H956" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="800" y="425" text-anchor="start">log error</text>
+<path d="M480 480V526" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M480 530L660 575L480 620L300 575Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/><text font-size="23" x="480" y="583">Label router</text>
+<path d="M390 598L280 686" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="262" y="640" text-anchor="start">inquiry</text>
+<path d="M570 598L730 686" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="665" y="640" text-anchor="start">other labels</text>
+<rect x="60" y="690" width="420" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="270.0" y="728">Inquiry: Gmail Sent search</text>
+<text font-size="23" x="270.0" y="758">Previous 30 days</text>
+<rect x="560" y="690" width="360" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="740.0" y="728">Non-spam: notify team</text>
+<text font-size="23" x="740.0" y="758">Spam: end after log</text>
+<rect x="1030" y="690" width="410" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="1235.0" y="728">Notice error: same notice</text>
+<text font-size="23" x="1235.0" y="758">from fallback Gmail</text>
+<path d="M920 735H1026" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="948" y="725" text-anchor="start">error</text>
+<path d="M270 780V856" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="282" y="825" text-anchor="start">passes reply filter</text>
+<rect x="560" y="835" width="540" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="830.0" y="873">Search error: no reply; fallback Gmail</text>
+<text font-size="23" x="830.0" y="903">asks the team to reply by hand</text>
+<path d="M440 780L580 834" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="530" y="800" text-anchor="start">search error</text>
+<rect x="60" y="860" width="420" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="270.0" y="898">Only if HTTP 200 + no messages:</text>
+<text font-size="23" x="270.0" y="928">Gmail reply to the sender</text>
+<path d="M270 950V1006" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
+<text font-size="19" x="282" y="985" text-anchor="start">reply sent</text>
+<rect x="560" y="960" width="540" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="830.0" y="998">Reply error: fallback Gmail notice</text>
+<text font-size="23" x="830.0" y="1028">→ rollback, run marked as failed</text>
+<path d="M440 950L558 985" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="452" y="1000" text-anchor="start">reply error</text>
+<rect x="60" y="1010" width="420" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
+<text font-size="23" x="270.0" y="1048">Notify the team:</text>
+<text font-size="23" x="270.0" y="1078">follow up personally</text>
+<rect x="560" y="1085" width="540" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
+<text font-size="23" x="830.0" y="1123">Notice error: same notice</text>
+<text font-size="23" x="830.0" y="1153">from fallback Gmail</text>
+<path d="M440 1100L558 1120" fill="none" stroke="#b23b36" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#r)"/>
+<text font-size="19" x="430" y="1145" text-anchor="start">notice error</text>
+<path d="M60 1195H1070L1090 1215V1270H60Z" fill="#fff" stroke="#a3adb5" stroke-width="2"/><text font-size="21" x="575" y="1226">Red dashed = configured error path. Failed reply filter stops the route.</text><text font-size="21" x="575" y="1255">Fallback Gmail = a second mailbox, used when a step of the main route fails.</text></svg>

@@ -1,7 +1,7 @@
 # Automation 1 — Reply to a new inquiry · *triggered by an event*
 
 **Week 4 · 4 November 2026** · Make, team *CCT APP* (EU zone) · **status:
-scenario built (inactive), not yet run** — see [Setup before the first
+active; last run on 19 December** — see [Runs](#7--runs) and [Setup before the first
 run](#setup-before-the-first-run). Decided on 4 November: the first automation
 answers a prospective client's email, and the shop-data intake moves to Week 5
 as automation 2 ([portfolio plan](portfolio-plan.md)).
@@ -41,6 +41,9 @@ right trigger.
 
 ## 2 · Architecture
 
+The same flow as an image, used as Figure 1 of the CA1 document:
+[`automation-01-architecture.svg`](img/automation-01-architecture.svg).
+
 ```mermaid
 flowchart LR
     P([Prospect]) -->|email| IN[Inquiry address<br/>Gmail]
@@ -48,7 +51,7 @@ flowchart LR
     MH --> V[2 · Settings and<br/>safe fields]
     V --> F{Filter<br/>auto-reply? noreply?<br/>our own address?}
     F -->|yes| X1([stop])
-    F -->|no| AI[3 · AI: one label<br/>4 · unknown = other<br/>5 · log the label]
+    F -->|no| AI[3 · AI: one label<br/>4 · unknown or no sender = other<br/>5 · log the label]
     AI --> R{6 · Route by label}
     R -->|spam| X3([log only])
     R -->|job_seeker, supplier, other| TM[10 · Tell the team<br/>no automatic reply]
@@ -58,6 +61,11 @@ flowchart LR
     F2 -->|no| S[8 · Send the reply<br/>in the same thread]
     S --> T[9 · Tell the team<br/>follow up personally]
     S -.->|error| E[E · Team: reply by hand<br/>run marked as failed]
+    AI -.->|AI error| O([label = other<br/>the run carries on])
+    AI -.->|log error| EL[E · Team: the missing row<br/>the run carries on]
+    Q -.->|error| EQ[E · Team: reply by hand<br/>no automatic reply]
+    T -.->|error| ET[E · Same notice from<br/>the fallback mailbox]
+    TM -.->|error| ET
     S -->|form link| G[Google Form<br/>intake questions]
     G -->|answers by email| TEAM([Team])
     G -->|confirmation page:<br/>booking link| C[(Calendly)]
@@ -96,6 +104,9 @@ CCT APP team, created through Make's API by Claude Code at Carlos's request,
 inactive. The mailhook's address is **kept out of this public repository**:
 anyone who has it can make the scenario send mail (see *Spoofing* below).
 
+The table is the 4 November build, numbered as it was then. The AI, log and router steps came on 13 December and the
+other error routes on 19 December: the diagram above has today's numbers.
+
 | # | Make module | Does |
 |---|---|---|
 | 1 | Gateway · Custom mailhook | receives each forwarded inquiry: sender address and name, subject, headers (`Message-ID`, `Auto-Submitted`, `Precedence`) |
@@ -106,6 +117,7 @@ anyone who has it can make the scenario send mail (see *Spoofing* below).
 | 4 | Gmail · Send an email | the reply below, as `Re: {subject}`, with `In-Reply-To` and `References` set to the inquiry's `Message-ID` so it lands in the same thread |
 | 5 | Gmail · Send an email (internal) | to the team: *"New inquiry from {name} <{address}>. The automatic reply with the intake form has been sent. Their answers will arrive from Google Forms when they submit it. Please follow up personally."* |
 | E | Error handler on 4 | to the team: *"The automatic reply to {address} failed. Please reply by hand."*, then **Rollback**, so the run shows as failed in the history instead of passing silently. Since 14 November it sends through a **second, fallback mailbox**: the first real run showed that a warning sent through the same connection fails together with the reply (see *Runs* below) |
+| E | Error routes added on 19 December | AI: carry on as `other`. Log: send the missing row to the team and carry on. Search: no reply, the team replies by hand. Team notices: the same notice from the fallback mailbox. [Tested on a copy](../evidence/ca1/a1-failure-tests-2026-12-19.md) |
 
 **Why the Sent folder and not a data store.** The first design kept each
 answered address in a Make data store. Creating one was refused — the
@@ -115,9 +127,9 @@ what was sent, so the automation keeps **no second copy** of anyone's address.
 It depends on one thing: the phrase *"considering Scaling"* must stay in the
 template, because the search looks for it.
 
-**Operations:** about five per inquiry (filters cost nothing), so the Free
-plan's 1,000 a month covers some 200 inquiries — far more than a small agency
-receives.
+**Operations:** eight for an inquiry that gets a reply (run of 19 December; filters
+cost nothing), so the Free plan's 1,000 a month would cover some 125 — far more than
+a small agency receives.
 
 **Untrusted input.** An inbound email is written by anyone. Only one piece of
 it is ever copied into the reply — the **first word of the sender's display
@@ -211,7 +223,7 @@ a real name. The first test run checks both.
 The data structure *"Inquiry replies (sender = key)"* created for the data
 store design is unused; it can stay or be deleted in Make.
 
-### The reply (the template in step 4)
+### The reply (the template in step 8)
 
 > **Subject:** Re: {subject}
 >
@@ -437,13 +449,15 @@ translation.)*
 Screenshots go in [`../evidence/ca1/img/`](../evidence/ca1/img/), captured while they are on screen. The unticked ones
 belong to to-do item 146.
 
-- [x] The Make scenario, whole, in one shot: [`a1-scenario.jpg`](../evidence/ca1/img/a1-scenario.jpg)
+- [x] The Make scenario, whole, in one shot: [`a1-scenario-after-fixes.jpg`](../evidence/ca1/img/a1-scenario-after-fixes.jpg)
 - [x] A test inquiry sent from a second address, and the reply arriving in the same thread (19 December, in the spam folder):
   [`e9-new-enquiry-reply-in-spam.jpg`](../evidence/ca1/img/e9-new-enquiry-reply-in-spam.jpg)
 - [x] A successful run in Make — the brief requires one: [`a1-masking-run.jpg`](../evidence/ca1/img/a1-masking-run.jpg)
 - [ ] The team notification received
-- [ ] A second inquiry from the same address within 30 days, stopped by the filter after step 3 — the duplicate screenshot
-- [ ] An out-of-office reply sent to the inquiry address, stopped by the first filter
+- [ ] A second inquiry from the same address within 30 days, stopped by the filter after step 7 — the duplicate screenshot
+  (tested on 19 December on a copy, [test 5](../evidence/ca1/a1-failure-tests-2026-12-19.md); the screenshot is missing)
+- [x] An out-of-office reply sent to the inquiry address, stopped by the first filter: tested on a copy on 19 December,
+  [test 3](../evidence/ca1/a1-failure-tests-2026-12-19.md)
 - [ ] The intake form opened from the link in the reply
 - [ ] The form's confirmation page with the booking link, after a test submission
 - [ ] The form-answers email the team receives
@@ -452,18 +466,24 @@ belong to to-do item 146.
 ## 6 · Three failure answers
 
 **What if it fires twice?** The same email delivered twice, or a prospect
-writing twice in a week: step 3 finds the first reply in the Sent folder and
+writing twice in a week: step 7 finds the first reply in the Sent folder and
 the run stops, so they get one reply. Two emails arriving within seconds could
 both be searched before the first reply is sent — sequential processing,
 switched on, removes that race by handling them one at a time.
 
-**What if a step fails halfway?** If sending fails (step 4), the error route
+**What if a step fails halfway?** If sending fails (step 8), the error route
 tells the team — through the fallback mailbox, so the warning does not depend on
 the connection that just failed — to reply by hand and marks the run as failed; nothing was sent,
 so the Sent folder holds no reply and a redelivery tries again. If the search
-fails (step 3), the run stops before anything is sent and shows as failed. If
-the team notification fails (step 5), the prospect still has their reply; the
-run shows the failure and the inquiry is still in the inbox.
+fails (step 7), nothing is sent to the prospect and the team is asked to reply by
+hand. If a team notification fails (steps 9 and 10), the same notice goes out from
+the fallback mailbox. If the AI fails (step 3), the email is treated as `other`; if
+the log fails (step 5), the team gets the missing row by email and the run carries on.
+
+*Tested on 19 December on a copy ([ten tests](../evidence/ca1/a1-failure-tests-2026-12-19.md)).* Before that day a failure of the AI, the log,
+the search or the team notice reached nobody in the team. The routes above close that gap. They were provoked on the copy,
+not on the real A1. Still true: after three errors in a row Make switched the copy off, and emails that arrived meanwhile
+waited in the queue.
 
 **What data crosses a third party, and is any of it personal?** Yes — this is
 the first automation in the portfolio that handles a member of the public's
@@ -546,6 +566,12 @@ no screenshot of them in the inbox.
 automatic reply in the same thread, and the team was told. **Gmail put the reply in spam**, which Make cannot see.
 Run `8218038d11a340d1a338e6c77122276c`, 8 steps:
 [the full record](../evidence/ca1/a1-new-enquiry-2026-12-19.md).
+
+**19 December: ten failure tests on a copy** (item 146, round 1). Five cases were handled well and five were not: a missing
+sender, and a failure of the AI, the log, the Gmail search or the team notice. **Round 2, same day:** the five were
+fixed on the copy and tested again. The same fixes then went into the real A1,
+which sorted one fictional supplier email correctly (run `7788103afa08486aad3eb919b6b564fd`, 6 steps):
+[results and run ids](../evidence/ca1/a1-failure-tests-2026-12-19.md).
 
 ## 8 · The app's webhook handler with bad input (lab Block 2)
 
