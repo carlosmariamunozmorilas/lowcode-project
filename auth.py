@@ -10,14 +10,37 @@ import hmac
 import secrets
 from datetime import date
 
-from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template,
-                   request, session, url_for)
-from werkzeug.security import check_password_hash
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import lifecycle
-from db import get_db
+from db import get_db, transaction
 
 bp = Blueprint("auth", __name__)
+
+# Password storage at the OWASP Password Storage Cheat Sheet minimum for scrypt:
+# N = 2^17, r = 8, p = 1 (item 132). Werkzeug's default is N = 2^15. A stored hash
+# keeps the setting it was made with, so older hashes still check.
+HASH_METHOD = "scrypt:131072:8:1"
+
+# A limit on failed sign-ins (item 125, STRIDE T9).
+MAX_FAILED_LOGINS = 5
+LOCK_MINUTES = 15
+
+
+def hash_password(password: str) -> str:
+    return generate_password_hash(password, method=HASH_METHOD)
 
 
 def today() -> date:
@@ -39,15 +62,21 @@ def load_user() -> None:
     user_id = session.get("user_id")
     if user_id is None:
         return
-    user = get_db().execute(
-        "SELECT * FROM users WHERE id = ? AND is_active = 1 AND is_service = 0", (user_id,)
-    ).fetchone()
+    user = (
+        get_db()
+        .execute(
+            "SELECT * FROM users WHERE id = ? AND is_active = 1 AND is_service = 0", (user_id,)
+        )
+        .fetchone()
+    )
     if user is None:
         session.clear()
         return
     g.user = user
-    g.roles = frozenset(r["role"] for r in get_db().execute(
-        "SELECT role FROM user_roles WHERE user_id = ?", (user_id,)))
+    g.roles = frozenset(
+        r["role"]
+        for r in get_db().execute("SELECT role FROM user_roles WHERE user_id = ?", (user_id,))
+    )
 
 
 def actor() -> lifecycle.User:
@@ -55,6 +84,7 @@ def actor() -> lifecycle.User:
 
 
 # --- CSRF ------------------------------------------------------------------------
+
 
 def csrf_token() -> str:
     if "csrf" not in session:
@@ -74,12 +104,14 @@ def check_csrf() -> None:
 
 # --- decorators and access ---------------------------------------------------------
 
+
 def login_required(view):
     @functools.wraps(view)
     def wrapped(**kwargs):
         if g.user is None:
             return redirect(url_for("auth.login", next=request.path))
         return view(**kwargs)
+
     return wrapped
 
 
@@ -91,13 +123,16 @@ def role_required(*roles):
             if not g.roles & set(roles):
                 abort(403, f"This page needs the role: {' or '.join(roles)}.")
             return view(**kwargs)
+
         return wrapped
+
     return decorator
 
 
 def assigned_client_ids() -> set[int]:
     rows = get_db().execute(
-        "SELECT client_id FROM client_assignments WHERE user_id = ?", (g.user["id"],))
+        "SELECT client_id FROM client_assignments WHERE user_id = ?", (g.user["id"],)
+    )
     return {r["client_id"] for r in rows}
 
 
@@ -107,8 +142,11 @@ def get_client(client_id: int, *, write: bool = False):
     Admin may read every client; only people assigned to a client may change
     its data.
     """
-    client = get_db().execute(
-        "SELECT * FROM clients WHERE id = ? AND is_active = 1", (client_id,)).fetchone()
+    client = (
+        get_db()
+        .execute("SELECT * FROM clients WHERE id = ? AND is_active = 1", (client_id,))
+        .fetchone()
+    )
     if client is None:
         abort(404)
     if client_id in assigned_client_ids():
@@ -131,30 +169,53 @@ def eligible_lead_ids(client_id: int) -> frozenset[int]:
 
 
 def assigned_people(client_id: int) -> list:
-    return get_db().execute(
-        """SELECT u.id, u.full_name, GROUP_CONCAT(r.role) AS roles FROM users u
+    return (
+        get_db()
+        .execute(
+            """SELECT u.id, u.full_name, GROUP_CONCAT(r.role) AS roles FROM users u
            JOIN client_assignments a ON a.user_id = u.id AND a.client_id = ?
            JOIN user_roles r ON r.user_id = u.id
            WHERE u.is_active = 1 AND u.is_service = 0
            GROUP BY u.id ORDER BY u.full_name""",
-        (client_id,),
-    ).fetchall()
+            (client_id,),
+        )
+        .fetchall()
+    )
 
 
 # --- routes --------------------------------------------------------------------------
+
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = get_db().execute(
-            "SELECT * FROM users WHERE lower(email) = ? AND is_active = 1", (email,)).fetchone()
+        conn = get_db()
+        user = conn.execute(
+            """SELECT *, locked_until > strftime('%Y-%m-%dT%H:%M:%SZ', 'now') AS is_locked
+               FROM users WHERE lower(email) = ? AND is_active = 1""",
+            (email,),
+        ).fetchone()
+        # A locked account is refused even with the right password (item 125).
+        if user is not None and user["is_locked"]:
+            flash(f"Too many failed sign-ins. Try again in {LOCK_MINUTES} minutes.", "error")
+            return render_template("login.html", email=email), 429
         # A service account has no password hash and can never sign in.
-        if user is None or user["password_hash"] is None or not check_password_hash(
-                user["password_hash"], password):
+        if (
+            user is None
+            or user["password_hash"] is None
+            or not check_password_hash(user["password_hash"], password)
+        ):
+            if user is not None and user["password_hash"] is not None:
+                _count_failure(conn, user)
             flash("Email or password is not right.", "error")
             return render_template("login.html", email=email), 401
+        with transaction(conn):
+            conn.execute(
+                "UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ?",
+                (user["id"],),
+            )
         session.clear()
         session["user_id"] = user["id"]
         target = request.args.get("next", "")
@@ -163,6 +224,21 @@ def login():
             target = url_for("clients.portfolio")
         return redirect(target)
     return render_template("login.html", email="")
+
+
+def _count_failure(conn, user) -> None:
+    """One more wrong password; the fifth in a row locks the account and restarts the count."""
+    failures = user["failed_logins"] + 1
+    with transaction(conn):
+        if failures >= MAX_FAILED_LOGINS:
+            conn.execute(
+                """UPDATE users SET failed_logins = 0,
+                       locked_until = strftime('%Y-%m-%dT%H:%M:%SZ', 'now', ?)
+                   WHERE id = ?""",
+                (f"+{LOCK_MINUTES} minutes", user["id"]),
+            )
+        else:
+            conn.execute("UPDATE users SET failed_logins = ? WHERE id = ?", (failures, user["id"]))
 
 
 @bp.route("/logout", methods=["POST"])

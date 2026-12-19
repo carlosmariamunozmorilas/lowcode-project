@@ -16,7 +16,8 @@ SHOP_TABLES = ("orders", "refunds", "sessions", "ad_spend", "assignments")
 
 def load_generator():
     spec = importlib.util.spec_from_file_location(
-        "generate_shop_data", ROOT / "scripts" / "generate_shop_data.py")
+        "generate_shop_data", ROOT / "scripts" / "generate_shop_data.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -43,10 +44,17 @@ def demo(tmp_path_factory):
 def test_22_same_seed_same_data(demo):
     one, two = demo
     for table in SHOP_TABLES:
-        rows_one = one.execute(f"SELECT * FROM {table} ORDER BY id" if table != "assignments"
-                               else "SELECT * FROM assignments ORDER BY action_id, customer_ref").fetchall()
-        rows_two = two.execute(f"SELECT * FROM {table} ORDER BY id" if table != "assignments"
-                               else "SELECT * FROM assignments ORDER BY action_id, customer_ref").fetchall()
+        # Item 37: table names from SHOP_TABLES, written in the tests; no input.
+        rows_one = one.execute(
+            f"SELECT * FROM {table} ORDER BY id"  # noqa: S608  # nosec B608
+            if table != "assignments"
+            else "SELECT * FROM assignments ORDER BY action_id, customer_ref"
+        ).fetchall()
+        rows_two = two.execute(
+            f"SELECT * FROM {table} ORDER BY id"  # noqa: S608  # nosec B608
+            if table != "assignments"
+            else "SELECT * FROM assignments ORDER BY action_id, customer_ref"
+        ).fetchall()
         assert [tuple(r) for r in rows_one] == [tuple(r) for r in rows_two], table
         assert rows_one, table
 
@@ -62,21 +70,46 @@ def test_seeded_history_obeys_the_closing_rules(demo):
     conn = demo[0]
     for row in conn.execute("""SELECT a.*, c.hourly_rate_eur FROM actions a
                                JOIN clients c ON c.id = a.client_id WHERE a.status = 'closed'"""):
-        invested = roi.action_investment(row["setup_cost_eur"], row["setup_hours"],
-                                         row["operating_cost_eur"], row["operating_hours"],
-                                         row["hourly_rate_eur"])
-        breached = any(g.breached for g in measure.window_guardrail_breach(
-            conn, row["client_id"], row["window_start"], row["window_end"]))
+        invested = roi.action_investment(
+            row["setup_cost_eur"],
+            row["setup_hours"],
+            row["operating_cost_eur"],
+            row["operating_hours"],
+            row["hourly_rate_eur"],
+        )
+        breached = any(
+            g.breached
+            for g in measure.window_guardrail_breach(
+                conn, row["client_id"], row["window_start"], row["window_end"]
+            )
+        )
         closed_on = conn.execute(
             """SELECT substr(created_at, 1, 10) FROM action_history
-               WHERE action_id = ? AND to_status = 'closed'""", (row["id"],)).fetchone()[0]
+               WHERE action_id = ? AND to_status = 'closed'""",
+            (row["id"],),
+        ).fetchone()[0]
         names = lifecycle.Action.__dataclass_fields__
         action = lifecycle.Action(**{k: row[k] for k in names if k in row.keys()})
         ctx = lifecycle.Context(
             today=__import__("datetime").date.fromisoformat(closed_on),
             net_benefit_eur=row["measured_benefit_eur"] - invested,
-            guardrail_breached=breached)
+            guardrail_breached=breached,
+        )
         lifecycle.check_close(action, ctx)
+
+
+def test_130_demo_ad_spend_carries_delivery_figures_by_the_catalogue_rule(demo):
+    """E2 in docs/metric-templates.md: clicks = the channel's paid sessions x 1.15."""
+    conn = demo[0]
+    rows = conn.execute(
+        """SELECT a.*, s.sessions FROM ad_spend a JOIN sessions s
+           ON s.client_id = a.client_id AND s.date = a.date AND s.channel = a.channel"""
+    ).fetchall()
+    assert len(rows) == conn.execute("SELECT COUNT(*) FROM ad_spend").fetchone()[0]
+    for r in rows:
+        assert r["clicks"] == round(r["sessions"] * 1.15)
+        assert r["impressions"] >= r["clicks"]
+        assert r["platform_purchases"] is not None and r["platform_revenue_eur"] is not None
 
 
 def test_50_returning_orders_go_to_recent_customers_and_the_repeat_rate_holds(demo):

@@ -2,9 +2,9 @@
 
 This file tells any AI coding agent (Cursor, GitHub Copilot, Gemini CLI, Claude Code and others) how to work on this project. Read it before making changes, and follow it every time.
 
-*Adapted from the Session 5 kit (CCT, 11 November 2026). Three kit rules were
+*Adapted from the Session 5 kit (CCT, 11 November 2026). Four kit rules were
 changed to match how this repository already works; each change is marked
-**(adapted)**.*
+**(adapted)**. The fourth, rule 4, was added on 14 December (item 37).*
 
 ## About this project
 
@@ -31,10 +31,11 @@ changed to match how this repository already works; each change is marked
 |---|---|---|
 | Name | **Scaling** for the project, the app and the fictional agency (18 Dec). The old working name, MarketingOps, stays only in historical records (Week 3 files, v1 specification, applied schema files) and in the database file name `marketingops_v2.db` | ✍️ |
 | Deleting a parent row that still has children (every relationship) | RESTRICT; clients and users are deactivated (`is_active = 0`), never deleted | ✍️ *Carlos to write, in business terms* |
-| How the schema is applied | `flask --app app init-db` from `schema/002_v2.sql`, not the kit's `migrate.py` (decision 12A, 14 Nov) | ✍️ |
+| How the schema is applied | `flask --app app init-db` from `schema/002_v2.sql` then `003_assignments_primary_key.sql`; `flask --app app upgrade-db` for an older database; not the kit's `migrate.py` (decision 12A, 14 Nov; 003 added 14 Dec, item 34) | ✍️ |
 | Password storage | Werkzeug scrypt | ✍️ (recorded in the specification, 28 Oct) |
 | Missing costs | stay missing (NULL) and mark a result incomplete; never counted as zero | ✍️ |
 | A rejected shop-data batch | frees its `external_id`; only an accepted batch holds it (4 Nov) | ✍️ |
+| Where the automations' signing keys live in Make | Team variables (readable in Make), one key per automation with its own permissions, plus the mitigations in `docs/portfolio/automation-strategy.md` (16 Nov, confirmed 17 Nov) | ✍️ |
 
 ## Technology
 
@@ -44,10 +45,10 @@ changed to match how this repository already works; each change is marked
 
 ## Database rules
 
-1. **(adapted)** **The schema lives in `schema/002_v2.sql`** (`schema/001_initial.sql` is the retired Week 3 slice). It is applied with `flask --app app init-db`. The kit's `tools/migrate.py` is kept for comparison only.
+1. **(adapted)** **The schema lives in `schema/002_v2.sql` plus the numbered files after it** (`003_assignments_primary_key.sql`, `004_rules_as_triggers.sql`, `005_ad_delivery.sql`, listed in `SCHEMA_FILES` in `db.py`; `schema/001_initial.sql` is the retired Week 3 slice). A new database gets them all with `flask --app app init-db`; an older one gets the missing ones with `flask --app app upgrade-db`. The kit's `tools/migrate.py` is kept for comparison only.
 2. **Never edit a migration that has already been applied.** To change the database, add a new numbered file. Never "fix" things by deleting the database.
 3. **(adapted)** **Every database connection must run `PRAGMA foreign_keys = ON`.** In this app that one function is `connect()` in `db.py`; every part of the app, the tests and the generator use it. SQLite ignores foreign keys without it.
-4. **Only parameterised queries.** Values always go in through `?` placeholders, for example `conn.execute("SELECT * FROM loan WHERE id = ?", (loan_id,))`. Never build SQL with f-strings, `.format()`, `%` or `+`.
+4. **(adapted)** **Only parameterised queries.** Values always go in through `?` placeholders, for example `conn.execute("SELECT * FROM loan WHERE id = ?", (loan_id,))`. Never put a value into SQL with f-strings, `.format()`, `%` or `+`. The one exception (decided 14 December, item 37): an f-string may insert **table or column names that come from a fixed list in the code**, never from a form, a URL or an API body. Every such line carries a comment saying where the names come from, plus `# noqa: S608  # nosec B608`.
 5. **Constraints belong in the database:** `NOT NULL` for required fields, `UNIQUE` for things that must never repeat, `CHECK` for allowed values and limits, `FOREIGN KEY` for every relationship.
 6. **Never choose an `ON DELETE` behaviour by yourself.** Whether deleting a parent row blocks (`RESTRICT`), deletes its children (`CASCADE`) or empties the link (`SET NULL`) is a business decision. Ask me, then record my answer and the reason in `docs/data-model.md`.
 7. **The database is the app's memory.** Do not store app data in Python lists, dictionaries or global variables. Data must still be there after the app is stopped and started again.

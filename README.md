@@ -93,7 +93,8 @@ before generating). To try another store, create it in *Admin: clients*, tick it
 and load one pair of files from `data/example-stores/` in its *Load data* tab; the
 *Action plan* tab then shows its ratings, plan and estimate, with a link to the client
 report (save it as PDF from Chrome or Edge). `flask --app app init-db` creates an empty database with
-only the plan templates instead. Run the tests with `pytest` and the linter
+only the plan templates instead; `flask --app app upgrade-db` brings a database made
+before 14 December up to date. Run the tests with `pytest` and the linter
 with `ruff check .`.
 
 `SECRET_KEY`, `DATABASE_PATH` and one `API_SECRET_<AUTOMATION>` per
@@ -102,7 +103,10 @@ makes a random one for each run and says so. For the Make automations the app
 also reads `MAKE_WEBHOOK_DATA_LOADED` and `MAKE_WEBHOOK_ACTIONS` (where its
 announcements go) and `OUTBOX_SECRET` (which signs them); without the webhook
 URLs the announcements simply wait in the outbox, and
-`flask --app app send-announcements` sends any that are waiting. What was built, and how it
+`flask --app app send-announcements` sends any that are waiting. Locally these
+values go in a `.env` file next to `app.py`, which the `flask` command loads
+(python-dotenv); [`.env.example`](.env.example) lists every name with no values.
+`.env` is never committed. What was built, and how it
 differs from the specification, is in
 [`docs/v2-build-notes.md`](docs/v2-build-notes.md).
 

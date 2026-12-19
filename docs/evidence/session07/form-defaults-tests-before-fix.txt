@@ -1,0 +1,17 @@
+Tests for the two form-default bugs, run BEFORE the fix (2 December 2026)
+$ python -m pytest tests/test_action_form_defaults.py -q
+>       assert blank_form_defaults(html)["hurdle_eur"] == "500"
+E       AssertionError: assert '' == '500'
+E         
+E         - 500
+>       assert blank_form_defaults(html)["benefit_type"] == "contribution"
+E       AssertionError: assert 'avoided_cost' == 'contribution'
+E         
+E         - contribution
+E         + avoided_cost
+>       assert row["hurdle_eur"] == 500
+E       assert 0.0 == 500
+FAILED tests/test_action_form_defaults.py::test_blank_form_proposes_the_500_hurdle
+FAILED tests/test_action_form_defaults.py::test_blank_form_preselects_contribution
+FAILED tests/test_action_form_defaults.py::test_action_saved_from_the_untouched_form_keeps_those_defaults
+3 failed in 5.89s

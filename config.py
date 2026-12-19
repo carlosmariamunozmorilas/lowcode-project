@@ -5,11 +5,13 @@ random key is used for the run (sessions end when the process stops), and an
 automation with no secret configured cannot call the API at all.
 """
 
+import logging
 import os
 import secrets
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+log = logging.getLogger(__name__)
 
 # What each automation may do through the API (spec v2 §8). An automation can
 # only write its own event types; reading /api/metrics and /api/alerts is the
@@ -32,9 +34,23 @@ WEBHOOK_SETTINGS = {
 
 
 def make_webhooks() -> dict[str, str]:
-    """Event type → Make webhook URL, for the ones configured in the environment."""
-    return {event: os.environ[name] for event, name in WEBHOOK_SETTINGS.items()
-            if os.environ.get(name)}
+    """Event type → Make webhook URL, for the ones configured in the environment.
+
+    Only https addresses are used (item 70, Bandit B9): urlopen() would also follow
+    http:// or file://, and a mistyped http:// would send the signed announcements
+    unencrypted. Any other address is left out with a warning that names the
+    setting, not the address.
+    """
+    hooks = {}
+    for event, name in WEBHOOK_SETTINGS.items():
+        url = os.environ.get(name, "").strip()
+        if not url:
+            continue
+        if not url.lower().startswith("https://"):
+            log.warning("%s is not an https address; announcements for it are not sent", name)
+            continue
+        hooks[event] = url
+    return hooks
 
 
 def automation_secrets() -> dict[str, str]:

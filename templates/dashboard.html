@@ -26,6 +26,16 @@
         <tr><td>Contribution margin</td><td class="num">{% if pnl.margin_pct.incomplete %}<span class="flag">incomplete</span>{% else %}{{ pnl.margin_pct.value|pct(1, false) }}{% endif %}</td></tr>
     </table>
     {% if pnl.product_cost.incomplete or pnl.shipping_and_fees.incomplete %}<p class="flag-text">Some orders this month have a missing cost. A missing cost is never treated as zero.</p>{% endif %}
+    {% if delivery %}
+    <h3>Ad delivery by channel, {{ month }}</h3>
+    <table class="compact">
+        <tr><th>Channel</th><th class="num">Spend</th><th class="num">CPC</th><th class="num">CPM</th><th class="num">CTR</th><th class="num">Platform over-count</th></tr>
+        {% for channel, d in delivery.items() %}
+        <tr><td>{{ channel|label }}</td><td class="num">{{ d.spend_eur|eur }}</td><td class="num">{{ d.cpc|eur(2) }}</td><td class="num">{{ d.cpm|eur(2) }}</td><td class="num">{{ d.ctr|pct(2) }}</td><td class="num">{% if d.over_count is none %}—{% else %}×{{ d.over_count|num(2) }}{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    <p class="muted">The over-count is the purchases the ad platform claims divided by the store's own orders from that channel. It is why revenue the platform reports never counts as a result. A dash means the platform did not report that figure.</p>
+    {% endif %}
 </section>
 
 <section>

@@ -1,8 +1,10 @@
 # Metric templates — what the app evaluates, and the fictional data behind it
 
-**Status:** proposal, 4 November 2026 — branch `docs/metric-templates`. Nothing
-here is loaded by the app or produced by the generator yet; the three decisions
-at the end say what would change (D1 decided: yes). **Source:** Carlos's
+**Status:** proposal, 4 November 2026 — branch `docs/metric-templates`. The
+catalogue itself is not loaded by the app (D3: no). Of the data extensions, only
+E2 is built (14 December 2026, to-do item 130): the generator produces it, the
+intake accepts it, and the app computes its four metrics. The three decisions
+at the end are all taken (D1: yes; D2: E2 only; D3: no). **Source:** Carlos's
 *Unified ROI System — variables, KPIs, levers and objects* (A4 summary, 3 pages,
 4 November 2026), read in full and kept in the repository:
 [`sources/Unified_ROI_Variables_A4_EN.pdf`](sources/Unified_ROI_Variables_A4_EN.pdf).
@@ -29,10 +31,10 @@ refunds, sessions, ad spend, messages, the app's own records — can show it.
 Everything else is listed under [Left out](#left-out-from-the-pdf), with the
 reason.
 
-**Result:** 65 metric templates — 28 the app computes today,
+**Result:** 65 metric templates — 32 the app computes today,
 18 whose data already exists (a formula in `measure.py` is
 all they need — contribution after media also needs decision D1), and
-19 that need one of six small fictional data extensions
+15 that need one of six small fictional data extensions
 (E1–E6). **Only a core set of 22 is meant for the screens and the
 presentation** — [the core set](#the-core-set); the rest is reference.
 
@@ -157,10 +159,10 @@ result, and the diagnostics that help find causes.
 | Class | Metrics |
 |---|---|
 | Driver | Ad spend · Sessions · Orders · Conversion rate · Average order value |
-| Efficiency | Cost per order (CPA) · Customer acquisition cost (CAC) · Cost per paid session *(ready)* · Cost per click (CPC) *(E2)* · Cost per thousand impressions (CPM) *(E2)* |
-| Diagnostic | ROAS · Break-even ROAS *(ready)* · Marketing efficiency ratio (MER) *(ready)* · New-customer share *(ready)* · Click-through rate (CTR) *(E2)* |
+| Efficiency | Cost per order (CPA) · Customer acquisition cost (CAC) · Cost per paid session *(ready)* · Cost per click (CPC) · Cost per thousand impressions (CPM) |
+| Diagnostic | ROAS · Break-even ROAS *(ready)* · Marketing efficiency ratio (MER) *(ready)* · New-customer share *(ready)* · Click-through rate (CTR) |
 | Guardrail | Contribution margin % · Refund rate |
-| Quality and risk | Platform overcount *(E2)* · Tracking capture rate *(E1)* |
+| Quality and risk | Platform overcount · Tracking capture rate *(E1)* |
 
 ### Digital growth
 
@@ -294,14 +296,14 @@ vocabulary metrics they come from the plans' own `moves` tags.
 | **Cost per order (CPA)** `cpa` | Efficiency | ad spend ÷ orders (by channel: channel spend ÷ channel orders) | built | 24, 27, 28, 29, 30, 31, 32, 35 |
 | **Customer acquisition cost (CAC)** `cac` | Efficiency | ad spend ÷ new customers. *Paid CAC; blended or fully loaded CAC would add agency and tool costs.* | built | 22, 24, 28, 31 |
 | **Cost per paid session** `cost_per_session` ⁺ | Efficiency | channel spend ÷ channel sessions. *Stands in for CPC until clicks exist (E2).* | data ready | 27, 29, 30, 33 |
-| **Cost per click (CPC)** `cpc` | Efficiency | spend ÷ clicks | needs E2 | 27, 29, 30 |
-| **Cost per thousand impressions (CPM)** `cpm` | Efficiency | spend ÷ impressions × 1,000 | needs E2 | 27, 32 |
-| **Click-through rate (CTR)** `ctr` | Diagnostic | clicks ÷ impressions. *A creative and feed diagnostic; never a result.* | needs E2 | 27, 32, 33 |
+| **Cost per click (CPC)** `cpc` | Efficiency | spend ÷ clicks | built | 27, 29, 30 |
+| **Cost per thousand impressions (CPM)** `cpm` | Efficiency | spend ÷ impressions × 1,000 | built | 27, 32 |
+| **Click-through rate (CTR)** `ctr` | Diagnostic | clicks ÷ impressions. *A creative and feed diagnostic; never a result.* | built | 27, 32, 33 |
 | **ROAS** `roas` | Diagnostic | channel net revenue (store orders) ÷ channel spend. *Never ROI (spec §9: the promotion with ROAS 3.0 had ROI −0.17).* | built | — |
 | **Break-even ROAS** `break_even_roas` | Diagnostic | 1 ÷ contribution margin before marketing (as a ratio). *Read beside ROAS: Luna 2.86, Brote 1.67, Roble 4.00 at their profile margins.* | data ready | 24, 26, 28 |
 | **Marketing efficiency ratio (MER)** `mer` | Diagnostic | net revenue ÷ total ad spend (cost scope: ad spend only). *MER is not ROI.* | data ready | 24, 28 |
 | **New-customer share** `new_customer_share` | Diagnostic | new-customer orders ÷ orders (by channel when scoped). *Plan 31 warns against chasing it: prospecting spend that buys back existing customers is the waste to find.* | data ready | 22, 31 |
-| **Platform overcount** `platform_overcount` | Quality and risk | platform-reported purchases ÷ store orders from the channel. *Shows on screen why platform-attributed revenue is never a result.* | needs E2 | 25, 26, 36 |
+| **Platform overcount** `platform_overcount` | Quality and risk | platform-reported purchases ÷ store orders from the channel. *Shows on screen why platform-attributed revenue is never a result.* | built | 25, 26, 36 |
 | **Tracking capture rate** `tracking_capture_rate` | Quality and risk | tagged purchases ÷ store orders. *Plan 25's acceptance criterion is capture ≥ 98%.* | needs E1 | 25, 37 |
 
 ### Digital growth (PDF 03)
@@ -344,8 +346,8 @@ vocabulary metrics they come from the plans' own `moves` tags.
 
 Today's tables — `orders`, `refunds`, `sessions`, `ad_spend`, `assignments`,
 `component_months`, `client_reports`, `automation_events` — already carry
-46 of the 65 metrics. Six extensions
-carry the other 19. All six add columns to existing tables,
+50 of the 65 metrics. Six extensions
+carry the other 15. All six add columns to existing tables,
 except E3, which is one new table.
 
 | | In plain words | Adds to the data | Unlocks | Effort | Changes the intake |
@@ -484,7 +486,12 @@ the before/after result uses that channel's orders and subtracts the change in
 that channel's ad spend. Whole-store actions (scope empty) are unchanged. One
 spec paragraph, one formula, one test.
 
-**D2 — Which data extensions to build.** ❓ The six extensions, in plain words,
+**D2 — Which data extensions to build.** ✅ *Decided 13 December 2026 (Carlos):
+build **E2 only**; E1, E3, E4, E5 and E6 are parked, because the intake
+automation (A2) was already built and tested. E2 was built on 14 December
+(to-do item 130: migration `005_ad_delivery.sql`, the intake, the generator,
+the feed, and an "Ad delivery by channel" table on the client page).* The
+original recommendation follows. The six extensions, in plain words,
 are in the [Fictional data](#fictional-data) table. *Recommendation (revised 4
 November, after the course's "judgement over volume" rule):* build **E2, E4 and
 E5** — a few columns each — before the Week 5 intake; add **E1** only if time
@@ -497,7 +504,9 @@ change the rows the shop-data intake accepts, and the intake automation
 of them before it is built: build it into the intake from the start, or leave
 it out, rather than change the intake afterwards. E3 adds a new kind of row.
 
-**D3 — Load the catalogue into the app.** ❓ *Recommendation:* after D2, load
+**D3 — Load the catalogue into the app.** ❌ *Decided 13 December 2026
+(Carlos): not loaded, for scope (the course's "judgement over volume" rule).*
+The original recommendation follows. *Recommendation:* after D2, load
 `data/metric_templates.json` as read-only reference (like the plan templates),
 let an action's primary metric be any metric marked ⁺, and let *where to grow*
 check every driver and efficiency metric whose data exists — so a weak

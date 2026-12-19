@@ -53,7 +53,7 @@
 </section>
 </div>
 
-{% if action.status in ('submitted', 'assigned') %}
+{% if may_edit and action.status in ('submitted', 'assigned') %}
 <p><a href="{{ url_for('actions.edit', action_id=action.id) }}">Edit the action</a></p>
 {% endif %}
 

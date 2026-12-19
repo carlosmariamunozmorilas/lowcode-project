@@ -144,8 +144,16 @@ type: dates and times are TEXT in ISO 8601 (`YYYY-MM-DD`, or
 | automation_name | TEXT | no | `UNIQUE` |
 | is_active | INTEGER | yes | `DEFAULT 1 CHECK (is_active IN (0, 1))` |
 | created_at | TEXT | yes | `DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))` |
+| failed_logins | INTEGER | yes | `DEFAULT 0 CHECK (failed_logins >= 0)` |
+| locked_until | TEXT | no |  |
 
 Table rules: `CHECK ((is_service = 1 AND password_hash IS NULL) OR (is_service = 0 AND password_hash IS NOT NULL))`; `CHECK ((is_service = 1) = (automation_name IS NOT NULL))`
+
+The last two columns come from `schema/006_login_limits.sql` (to-do item 125,
+STRIDE T9, built 14 December 2026): wrong passwords in a row, and when a lock
+ends. Five in a row lock the account for 15 minutes, even for the right password;
+a right password clears both. Password hashes use scrypt at the OWASP minimum,
+`scrypt:131072:8:1` (item 132); hashes made before keep their own setting.
 
 ### user_roles
 
@@ -274,7 +282,7 @@ Table rules: `CHECK (reviewer_id IS NULL OR (reviewer_id <> requester_id AND (ow
 | group | TEXT | yes | `CHECK ("group" IN ('test', 'control'))` |
 | assigned_at | TEXT | yes |  |
 
-Table rules: `UNIQUE (action_id, customer_ref)`
+Table rules: `PRIMARY KEY (action_id, customer_ref)` (from `schema/003_assignments_primary_key.sql`, item 34; in 002 it was `UNIQUE (action_id, customer_ref)`)
 
 ### components
 
@@ -385,8 +393,19 @@ Table rules: `UNIQUE (client_id, date, channel)`
 | date | TEXT | yes |  |
 | channel | TEXT | yes |  |
 | spend_eur | REAL | yes | `CHECK (spend_eur >= 0)` |
+| impressions | INTEGER | no | `CHECK (impressions >= 0)` |
+| clicks | INTEGER | no | `CHECK (clicks >= 0)` |
+| platform_purchases | INTEGER | no | `CHECK (platform_purchases >= 0)` — what the ad platform claims |
+| platform_revenue_eur | REAL | no | `CHECK (platform_revenue_eur >= 0)` — what the ad platform claims |
 
 Table rules: `UNIQUE (client_id, date, channel)`
+
+The last four columns come from `schema/005_ad_delivery.sql` (to-do item 130,
+extension E2 of `docs/metric-templates.md`, built 14 December 2026). They may be
+missing: rows loaded before 005 have none, and a missing figure leaves CPC, CPM,
+CTR or the platform over-count empty on the client page, never computed as zero.
+The platform's claimed purchases and revenue are only compared with the store's
+own orders; they are never counted as a result.
 
 ### automation_events
 
@@ -419,20 +438,23 @@ Table rules: `UNIQUE (client_id, date, channel)`
 
 ## Things to look at (found while writing this file)
 
-Not changed: each is a question for Carlos, to decide or to explain.
+Decided by Carlos on 14 December (to-do item 38). The two changes are in
+`schema/004_rules_as_triggers.sql` as triggers, because SQLite cannot add a
+CHECK to an existing table without rebuilding it.
 
-- ⚠ **`orders.external_id` and `refunds.external_id` are UNIQUE across all
-  stores, not per store.** Two stores that both have an order "1001" could not
-  both be loaded; the second batch would be rejected. A per-store rule would be
-  `UNIQUE (client_id, external_id)`.
-- ⚠ **`clients.roi_target` has no CHECK.** Any number, including a negative
-  one, is accepted.
-- ⚠ **`plan_templates.lifecycle_stage`, `components.discipline` and
-  `components.lifecycle_stage` have no CHECK**, while the same fields on
-  `actions` do. The app checks plan templates when they are loaded.
-- ⚠ **Dates are not format-checked** except `component_months.month`. The API
-  checks the shape of the dates it receives (`routes/api.py`), but the database
-  itself would accept the text "yesterday".
+- **Kept:** `orders.external_id` and `refunds.external_id` are UNIQUE across all
+  stores, not per store. Two stores that both had an order "1001" could not both
+  be loaded. The intake expects the platform's own order id, which is unique
+  across stores, not the number the shopper sees. ✍️ *Carlos: the reason in
+  your words (item 39).*
+- **Changed:** `clients.roi_target` must be greater than 0 (triggers
+  `clients_roi_target_insert` / `_update`).
+- **Changed:** `plan_templates.lifecycle_stage`, `components.discipline` and
+  `components.lifecycle_stage` must come from the same lists the `actions`
+  table checks (triggers `plan_templates_stage_*`, `components_lists_*`).
+- **Kept:** dates are not format-checked in the database, except
+  `component_months.month`. The API checks the shape of every date it receives
+  (`routes/api.py`). ✍️ *Carlos: the reason in your words (item 39).*
 
 ## Health check (`tools/check_db.py`, 14 November)
 
@@ -450,12 +472,31 @@ Run on a freshly generated demo database with `--src .`; the full output is in
   `CLIENT_TEXT`, a test's table list); the values always go in through `?`
   placeholders. ✍️ *Carlos to decide and explain: keep them, with that reason,
   or rewrite them as fixed SQL so the tool reports none.*
-- ⚠ `assignments` has **no primary key**; its rows are kept unique by
-  `UNIQUE (action_id, customer_ref)` instead.
-- ⚠ 14 tables get "no UNIQUE / no CHECK / no NOT NULL" warnings; most are link,
-  log or measurement tables. ✍️ *Each warning is a question to answer here.*
+- ✅ `assignments` had **no primary key** in 002 (its rows were kept unique by
+  `UNIQUE (action_id, customer_ref)`). Fixed 14 December (item 34) by
+  `schema/003_assignments_primary_key.sql`: `PRIMARY KEY (action_id, customer_ref)`.
+- ⚠ 14 tables got "no UNIQUE / no CHECK / no NOT NULL" warnings on 14 November.
+  Run again on 14 December (after 003), 9 tables had them; decided by Carlos the
+  same day (to-do item 129):
+  - `user_roles`, `client_assignments`, `plan_template_tags`, `assignments`:
+    **a false alarm from the tool.** Their composite primary key is unique and
+    its columns are NOT NULL; `check_db.py` does not count key columns.
+  - `action_history`: **changed** — a history row's `to_status` and
+    `from_status` must be action statuses (trigger `action_history_statuses`,
+    004). No UNIQUE: it is an append-only log.
+  - `components`: one action becoming at most one component was **not added**.
+    The app deliberately lets two components share a pilot and its benefit key
+    (test `test_review_a_second_component_sharing_a_key_records_its_cost`;
+    spec v2 §4, each benefit counted once). ❓ *Open for Carlos.*
+  - `actions`, `outbound_events`, `plan_templates`: **kept** — two actions may
+    share a title; each announcement to Make is its own row; plan templates are
+    reference data checked when loaded. ✍️ *Carlos: the reasons in your words
+    (item 39).*
 - ⚠ No `schema_migrations` table: the schema is applied with
-  `flask --app app init-db`, not the kit's `migrate.py` (decision 12A).
+  `flask --app app init-db`, not the kit's `migrate.py` (decision 12A). Since
+  003, `PRAGMA user_version` records the last file applied (6 after
+  `006_login_limits.sql`), and `flask --app app upgrade-db` brings an older
+  database up to date.
 
 **Restart test (14 November):** a client ("Restart Test Store") added through
 the app on a scratch copy of the demo database was still there after the app

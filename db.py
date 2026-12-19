@@ -14,7 +14,15 @@ import click
 from flask import current_app, g
 
 ROOT = Path(__file__).resolve().parent
-SCHEMA = ROOT / "schema" / "002_v2.sql"
+# Applied in order to a new database. 002_v2.sql is never edited; a change is a
+# new numbered file (AGENTS.md rule 2).
+SCHEMA_FILES = (
+    ROOT / "schema" / "002_v2.sql",
+    ROOT / "schema" / "003_assignments_primary_key.sql",
+    ROOT / "schema" / "004_rules_as_triggers.sql",
+    ROOT / "schema" / "005_ad_delivery.sql",
+    ROOT / "schema" / "006_login_limits.sql",
+)
 TEMPLATES = ROOT / "data" / "plan_templates.json"
 
 
@@ -36,7 +44,24 @@ def connect(path: str, *, must_exist: bool = True) -> sqlite3.Connection:
 
 
 def create_schema(conn: sqlite3.Connection) -> None:
-    conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+    for path in SCHEMA_FILES:
+        conn.executescript(path.read_text(encoding="utf-8"))
+
+
+def upgrade(conn: sqlite3.Connection) -> list[str]:
+    """Apply the numbered files an older database is missing; returns their names.
+
+    Each file from 003 on ends by setting PRAGMA user_version to its own number
+    (003 -> 3), so a file already applied is skipped and a second run applies
+    nothing.
+    """
+    applied = []
+    for path in SCHEMA_FILES[1:]:
+        number = int(path.name[:3])
+        if conn.execute("PRAGMA user_version").fetchone()[0] < number:
+            conn.executescript(path.read_text(encoding="utf-8"))
+            applied.append(path.name)
+    return applied
 
 
 def load_plan_templates(conn: sqlite3.Connection) -> int:
@@ -69,10 +94,21 @@ def load_plan_templates(conn: sqlite3.Connection) -> int:
                    default_hurdle_eur = excluded.default_hurdle_eur,
                    setup_hours = excluded.setup_hours, data_fit = excluded.data_fit,
                    featured = excluded.featured, source_file = excluded.source_file""",
-            (p["id"], p["discipline"], p["title"], p["summary"], p["benefit_type"],
-             p["lifecycle_stage"], p["default_window_days"], p["default_post_period_days"],
-             p["default_hurdle_eur"], p["setup_hours"], p["data_fit"], int(p["featured"]),
-             p["source_file"]),
+            (
+                p["id"],
+                p["discipline"],
+                p["title"],
+                p["summary"],
+                p["benefit_type"],
+                p["lifecycle_stage"],
+                p["default_window_days"],
+                p["default_post_period_days"],
+                p["default_hurdle_eur"],
+                p["setup_hours"],
+                p["data_fit"],
+                int(p["featured"]),
+                p["source_file"],
+            ),
         )
         tags = [("moves", m) for m in p["moves"]] + [(f["kind"], f["value"]) for f in p["fits"]]
         conn.execute("DELETE FROM plan_template_tags WHERE plan_template_id = ?", (p["id"],))
@@ -126,6 +162,15 @@ def init_app(app) -> None:
             count = load_plan_templates(conn)
         conn.close()
         click.echo(f"Database ready at {path} with {count} plan templates")
+
+    @app.cli.command("upgrade-db")
+    def upgrade_db_command():
+        """Apply the numbered schema files an existing database is missing."""
+        path = app.config["DATABASE"]
+        conn = connect(path)
+        applied = upgrade(conn)
+        conn.close()
+        click.echo(f"Applied to {path}: {', '.join(applied)}" if applied else "Nothing to apply")
 
     @app.cli.command("load-plans")
     def load_plans_command():
