@@ -10,6 +10,8 @@ and their data are fictional. Times are UTC.
 
 **The failures were provoked.** They show how the steps react to an error, not how often one happens.
 
+Carlos decided to keep both copies after the tests. They are switched off in Make, with their two Sheet tabs.
+
 Starting point: the three stores had data up to 15 December, so each needed 16, 17 and 18 December, nine batches in all.
 `L` is Luna Home, `B` Brote Cosmetics, `R` Roble Muebles.
 

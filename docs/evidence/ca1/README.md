@@ -16,7 +16,7 @@ emails are fictional. Times are UTC.
 |---|---|---|---|
 | P1 Inbound emails | A1 | Sorting for all five labels, reply, repeat sender, hostile email. On a copy: empty email, missing sender, out-of-office, invalid AI answer, broken format, failure of AI, Sheet and Gmail | Email with only HTML. The error routes are in the real A1, but were provoked only on the copy |
 | P2 Shop data and alerts | A2, A3 | Loading, refusal, correction, alert, repeat alert, app unavailable. On copies: missing, empty and malformed row, wrong event id, repeated batch, unreadable Sheet, unknown store, failed alert email, recovery | The fixes are in the real A2 and A3, but the error routes were provoked only on the copies |
-| P3 Approvals | A4, A4c | Ask, answer, reminder | **Every failure case** |
+| P3 Approvals | A4, A4c | Ask, answer, rejection, reminder, out-of-date event. On copies: unknown or missing action, repeated event, reviewer without an email, failed emails, nothing overdue, app unavailable | The fixes are in the real A4 and A4c, but the error routes were provoked only on the copies |
 | P4 Monthly report | A5 | Draft, incomplete month, repeat, refusal, draft after rejection | Missing figures, broken reply, AI or app unavailable |
 
 **Saved files**
@@ -95,7 +95,14 @@ correctly. Their new error routes have not been provoked.
 | Ask | Action 8 sent to review | The named reviewer is asked; the email has no approve button | As expected | `b1916dc5c5fc4c2d8c359fc429737e20`, email E6 | Complete |
 | Answer | Action 8 approved in the app | The requester is told | As expected. "Note: (none)" | `1fe23702d6dd419080cac656622ad6d8`, email E7 | Complete |
 | Reminder | Action 7, 30 working days in review | One reminder | As expected | `fda4a87ddcb04e6bb7b2daddef51399a`, email E8 | Complete |
-| Rejection, failed app, failed email, same event twice | | | | | **None** |
+| Rejection | Action 10, fictional, rejected with a reason | The requester is told | As expected | `5a97780de038491db4edaf1f6381a55c` | Complete |
+| Out-of-date event | "Review requested" for action 10, already rejected | No email, a `SKIPPED` row | As expected | `0466ff76531c431f8906d1b14b225a72` | Complete |
+
+**Sixteen tests, 19 December, on copies of A4 and A4c:** [the full table](a4-failure-tests-2026-12-19.md), with the check of who may decide. Handled well:
+unknown or missing action, app unavailable, nothing overdue, no reminder after a decision. **Found**: a request, outcome or reminder email
+that could not be sent told nobody, one reviewer without an email stopped the reminders after it, the warnings used the same
+mailbox as the normal emails, and an out-of-date event left no trace. These were fixed and tested again on the copies, and the same fixes are in
+the real A4 and A4c. Their new error routes have not been provoked. **Known limit:** the same event received twice sends the same email twice.
 
 Action 8 held values marked as test placeholders. Both actions as the application shows them:
 [action 8, approved](img/a4-app-action-8-approved.jpg) and [action 7, in review](img/a4c-app-action-7-in-review.jpg), from
@@ -165,8 +172,8 @@ shows times one hour ahead of the UTC times on this page.
 - [x] P1: put the fixes in the real A1 and test it once (19 December).
 - [x] P1: an email with a broken format (19 December, on the copy).
 - [x] P2: an empty export row, a missing row and a wrong event id. Tested on a copy, 19 December.
-- [ ] P3: rejection, app unavailable, and the same event twice.
+- [x] P3: rejection, app unavailable, failed emails and the same event twice. Tested on copies, 19 December.
 - [ ] P4: missing figures, a broken reply, AI or app unavailable.
 
-**State of the scenarios on 19 December:** A1, A3 and A4 are switched on; A2, A4c and A5 are off. The test copy of A1 is kept, off. Section 1 of the CA1
+**State of the scenarios on 19 December:** A1, A3 and A4 are switched on; A2, A4c and A5 are off. The test copies of A1, A2 and A3 are kept, off. Section 1 of the CA1
 document says the same.
