@@ -49,6 +49,7 @@ form label {
 }
 
 form input[type="text"],
+form input[type="password"],
 form input[type="number"],
 form textarea,
 form select {
@@ -268,7 +269,7 @@ h3 {
     margin-bottom: 0.75rem;
 }
 
-.tile span {
+.tile > span {
     display: block;
     font-size: 0.85rem;
     color: #616e7c;

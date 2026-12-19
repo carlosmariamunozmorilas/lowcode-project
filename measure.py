@@ -249,15 +249,27 @@ def before_after_benefit(
 def action_measured_benefit(
     conn: sqlite3.Connection, action: sqlite3.Row
 ) -> MeasuredBenefit | None:
-    """The app's own figure for a contribution action; None for other types."""
+    """The app's own figure for a contribution action; None for other types.
+
+    Days without shop data are not days without sales: with none loaded there is
+    no figure, and before/after compares only the days the data covers.
+    """
     if action["benefit_type"] != "contribution" or not action["window_end"]:
         return None
     start, end = measurement_period(action)
+    last = _data_days(conn, action["client_id"])[1]
+    if last is None or last < start:
+        detail = "no shop data"
+        if last:
+            detail = f"the shop data ends on {last}, before the window starts"
+        return MeasuredBenefit(None, action["comparison"], False, detail)
     if action["comparison"] == "holdout":
         return holdout_benefit(conn, action["client_id"], action["id"], start, end)
     if action["comparison"] == "before_after":
         channel = action["scope_channel"] if "scope_channel" in action.keys() else None
-        return before_after_benefit(conn, action["client_id"], start, end, channel=channel)
+        return before_after_benefit(
+            conn, action["client_id"], start, min(end, last), channel=channel
+        )
     return None
 
 

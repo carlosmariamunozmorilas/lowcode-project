@@ -122,7 +122,8 @@ M(
     "outcome",
     "The extra contribution an action or component caused, from the store's own orders.",
     "holdout: (contribution per assigned test customer − per assigned control customer) × test "
-    "customers; before/after: contribution in the measurement period − the equal period before. "
+    "customers; before/after: contribution in the measurement period − the equal period before, "
+    "counting only the days the shop data covers (no data in the window: no figure). "
     "Order contribution = net revenue − product cost − shipping − payment fee − refunds + restocked "
     "cost; the discount is never subtracted again",
     "eur",
