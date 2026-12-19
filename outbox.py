@@ -16,13 +16,15 @@ import urllib.request
 
 
 def post_json(url: str, body: bytes, signature: str) -> bool:
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310  (https only: see config.make_webhooks)
         url,
         data=body,
         method="POST",
         headers={"Content-Type": "application/json", "X-Signature": signature},
     )
-    with urllib.request.urlopen(request, timeout=5) as response:
+    # url is only ever an https address: config.make_webhooks() leaves out any other
+    # (item 70, Bandit B9; tests/test_webhook_addresses.py).
+    with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310  # nosec B310
         return 200 <= response.status < 300
 
 
