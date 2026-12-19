@@ -1,0 +1,63 @@
+# Predict, then prove: raw output, 2026-12-14 20:54 UTC
+# Fresh demo database from scripts/generate_shop_data.py; D runs on two separate copies of it.
+
+## A
+[plain connection, SQLite defaults]
+✗ Rejected by the UNIQUE rule. A row with the same value already exists in clients.name. Duplicates are not allowed.
+  (SQLite said: UNIQUE constraint failed: clients.name)
+
+## B
+[plain connection, SQLite defaults]
+✗ Rejected by the CHECK rule. The value broke this rule: contribution_margin > 0 AND contribution_margin <= 1
+  (SQLite said: CHECK constraint failed: contribution_margin > 0 AND contribution_margin <= 1)
+
+## C
+[plain connection, SQLite defaults]
+✓ OK (1 rows)
+
+## C --fk
+[foreign keys ON (--fk)]
+✗ Rejected by the FOREIGN KEY rule. The row points to something that does not exist, or something else still depends on the row you tried to change or delete.
+  (SQLite said: FOREIGN KEY constraint failed)
+
+## D (copy)
+[plain connection, SQLite defaults]
+✓ OK (1 rows)
+
+## D --fk (second copy)
+[foreign keys ON (--fk)]
+✗ Rejected by the FOREIGN KEY rule. The row points to something that does not exist, or something else still depends on the row you tried to change or delete.
+  (SQLite said: FOREIGN KEY constraint failed)
+
+## Afterwards
+# C: actions pointing at store 999
+[plain connection, SQLite defaults]
+id | client_id | title      
+----------------------------
+9  | 999       | Orphan test
+✓ OK (1 rows)
+# D: what is left of Luna Home in the copy
+[plain connection, SQLite defaults]
+store | actions | orders
+------------------------
+0     | 6       | 6544  
+✓ OK (1 rows)
+# D: foreign_key_check on the copy
+[plain connection, SQLite defaults]
+table              | broken_rows
+--------------------------------
+actions            | 6          
+ad_spend           | 368        
+automation_events  | 32         
+client_assignments | 4          
+component_months   | 5          
+components         | 2          
+orders             | 6544       
+sessions           | 920        
+✓ OK (8 rows)
+# D --fk: Luna Home still there
+[plain connection, SQLite defaults]
+id | name     
+--------------
+1  | Luna Home
+✓ OK (1 rows)
