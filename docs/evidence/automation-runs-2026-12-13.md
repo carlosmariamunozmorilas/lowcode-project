@@ -144,8 +144,8 @@ Temporary scenario 10335290, deleted after the runs.
   repeat; A3's router only has routes for `201` and for refusals, so the 30
   repeats left no row in the run log. No email was sent, which is correct.
 - The emails themselves (the alert, the refusal) went to Carlos's student
-  mailbox, which Claude cannot open; they are known from Make's record of the
-  email step, not seen as received.
+  mailbox. They were seen there and captured on 19 December:
+  [`ca1/img/`](ca1/img/), files `e1-…` to `e8-…`.
 - To run, the Make team variable `scaling_app_url` was set by hand to a new
   temporary tunnel address; that tunnel is closed again.
 - Action 8 now holds placeholder test values and is approved; action 7 got a

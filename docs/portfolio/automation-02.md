@@ -217,5 +217,6 @@ three stores now hold every day from 1 to 12 December.
 - The scenario during the second run: [`img/automation-02-scenario-2026-12-13.jpg`](img/automation-02-scenario-2026-12-13.jpg)
 - Its history (the three runs, each switched on and off again): [`img/automation-02-history-2026-12-13.jpg`](img/automation-02-history-2026-12-13.jpg)
 
-✍️ *Still to add: the refusal email as it arrived in the team inbox (it went to a mailbox Claude
-cannot open).*
+The refusal emails as they arrived in the team inbox (captured 19 December):
+[one batch](../evidence/ca1/img/e1-refused-batch-received.jpg) and
+[two batches](../evidence/ca1/img/e2-refused-batches-received.jpg).

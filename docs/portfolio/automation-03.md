@@ -162,4 +162,5 @@ recorded, no email`. No email went out. Luna Home and Brote Cosmetics had no fla
 **Screenshot:** the scenario after the runs, with its history:
 [`img/automation-03-scenario-2026-12-13.jpg`](img/automation-03-scenario-2026-12-13.jpg)
 
-✍️ *Still to add: the alert email as received (it went to a mailbox Claude cannot open).*
+The alert email as received (captured 19 December):
+[`e4-alert-received.jpg`](../evidence/ca1/img/e4-alert-received.jpg).

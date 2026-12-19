@@ -4,8 +4,9 @@
 database and Gmail. No scenario was run for this page. Addresses and tunnel links are removed. Stores, people and test
 emails are fictional. Times are UTC.
 
-> **Deadline.** Make keeps the content of a run for 30 days. The 13 December runs disappear about **12 January** and the
-> 14 December runs about **13 January**, before the 20 January submission. Take the screenshots in section 6 by 11 January.
+> **Why these copies exist.** Make keeps the content of a run for 30 days. The 13 December runs disappear about 12 January
+> and the 14 December runs about 13 January, before the 20 January submission. The screenshots and texts were saved on
+> 19 December.
 
 **Status words.** *Complete*: input, expected and actual result, run id, log row and output are all recorded here.
 *Partial*: the last column says what is missing. *None*: never tested.
@@ -21,9 +22,12 @@ emails are fictional. Times are UTC.
 
 - [`run-log-2026-12-13-to-14.csv`](run-log-2026-12-13-to-14.csv): the run log, 257 rows. 93 of them are the same refusal.
 - [`a1-log-2026-12-13.csv`](a1-log-2026-12-13.csv): A1's own log, 6 rows.
+- [`a1-test-emails-2026-12-13.md`](a1-test-emails-2026-12-13.md): the six emails of section 1 as the AI received them, its
+  answers, and the emails sent to the team.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
+- [`img/`](img/): 32 screenshots, listed in section 6. They are Figures 5 to 36 of the CA1 document.
 
 ## 1 · P1, inbound emails (A1)
 
@@ -56,7 +60,7 @@ emails are fictional. Times are UTC.
 | Same alert, after the change | 11 repeats | No email, `KNOWN` row | As expected, 11 rows | Example `80fbe612f3c34fb3bd64dfc2dc4a125c` | Complete |
 | App unavailable, A3 | App switched off | Error row, warning | As expected. Make then turned A3 off | `18bcde70fd70450782eca5a0b3be32da`, email E5 | Complete |
 
-The run cited in the CA1 draft (`8af3a2d0f45a492684e07a439d4608fb`) is one of these 11: it used the `KNOWN` route.
+The A3 run cited in section 3.5 of the CA1 document (`8af3a2d0f45a492684e07a439d4608fb`) is one of these 11: it used the `KNOWN` route.
 A3 was edited again on 14 December, after it.
 
 ## 3 · P3, approvals (A4, A4c)
@@ -68,7 +72,10 @@ A3 was edited again on 14 December, after it.
 | Reminder | Action 7, 30 working days in review | One reminder | As expected | `fda4a87ddcb04e6bb7b2daddef51399a`, email E8 | Complete |
 | Rejection, failed app, failed email, same event twice | | | | | **None** |
 
-Action 8 held values marked as test placeholders.
+Action 8 held values marked as test placeholders. Both actions as the application shows them:
+[action 8, approved](img/a4-app-action-8-approved.jpg) and [action 7, in review](img/a4c-app-action-7-in-review.jpg), from
+a copy of the project's database on 19 December. Their history has the dates; the result figures shown come from fictional
+shop data loaded later.
 
 ## 4 · P4, monthly report (A5)
 
@@ -101,16 +108,19 @@ confirmed in the inbox on 19 December.
 | E7 | `1fe23702…` | [Scaling] Action #8 was approved | "Diego Sanz approved Gift guide for the Christmas season for Luna Home." |
 | E8 | `fda4a87d…` | [Scaling] Reminder: action #7 has waited 30 business days | "Free-shipping threshold at €75 for Luna Home has been waiting for your review for 30 business days." |
 
-## 6 · What is missing, and who can do it
+A1's four team emails are in [`a1-test-emails-2026-12-13.md`](a1-test-emails-2026-12-13.md): text and `INBOX` label from
+Make, no screenshot.
 
-**Carlos, by 11 January (the content expires):**
+## 6 · Screenshots, and what is still missing
+
+**Screenshots, all taken on 19 December:**
 
 - [x] Screenshot of each email E1 to E8 in the inbox: `e1-…-received.jpg` to `e8-…-received.jpg`.
 - [x] Screenshot of these Make runs, opened: `a3ce5a2d…`, `398a83f9…`, `f9fdadbb…`, `b1916dc5…`, `fda4a87d…`, `b77b2d4b…`, `a0b144d7…`, `f0f763e5…`.
-- [x] Screenshots of the A1, A4, A4c and A5 scenarios. Images of A2 and A3 already exist in pull request 45.
+- [x] Screenshots of the six scenarios: `a1-scenario.jpg` to `a5-scenario.jpg`.
+- [x] Actions 7 and 8 in the application.
 
-The ticked screenshots were taken on 19 December and are in [`img/`](img/): each run has one image of the whole run and
-one of the step that proves the result. Grey boxes cover email addresses, tunnel links and the Sheet id. Make's screen
+They are in [`img/`](img/): each run has one image of the whole run and one of the step that proves the result. Grey boxes cover email addresses, tunnel links and the Sheet id. Make's screen
 shows times one hour ahead of the UTC times on this page.
 
 **New runs, only with Carlos's approval (items 146 to 149):**
@@ -120,5 +130,5 @@ shows times one hour ahead of the UTC times on this page.
 - [ ] P3: rejection, app unavailable, and the same event twice.
 - [ ] P4: missing figures, a broken reply, AI or app unavailable.
 
-**Also noted on 19 December:** A3 and A4 are switched on, while the CA1 draft describes them as off. Update the text, or switch
-them off.
+**State of the scenarios on 19 December:** A1, A3 and A4 are switched on; A2, A4c and A5 are off. Section 1 of the CA1
+document says the same.

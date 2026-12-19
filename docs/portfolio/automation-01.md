@@ -434,11 +434,12 @@ translation.)*
 
 ## 5 · Evidence
 
-Screenshots go in [`img/`](img/), captured while they are on screen.
+Screenshots go in [`../evidence/ca1/img/`](../evidence/ca1/img/), captured while they are on screen. The unticked ones
+belong to to-do item 146.
 
-- [ ] The Make scenario, whole, in one shot
+- [x] The Make scenario, whole, in one shot: [`a1-scenario.jpg`](../evidence/ca1/img/a1-scenario.jpg)
 - [ ] A test inquiry sent from a second address, and the reply arriving in the same thread
-- [ ] The successful run in Make's history — the brief requires one
+- [x] A successful run in Make — the brief requires one: [`a1-masking-run.jpg`](../evidence/ca1/img/a1-masking-run.jpg)
 - [ ] The team notification received
 - [ ] A second inquiry from the same address within 30 days, stopped by the filter after step 3 — the duplicate screenshot
 - [ ] An out-of-office reply sent to the inquiry address, stopped by the first filter
@@ -536,8 +537,9 @@ All five runs ended "Success". What this does and does not show: one email per
 label, once each, so it shows the routes work, not how often the AI is right.
 Test 1 could not show the reply going out, because the sender had already had
 one within 30 days; the reply itself was shown on 14 November. The team
-emails went to Carlos's student mailbox, which Claude cannot open: they are
-known from Make's record, not seen as received.
+emails went to Carlos's student mailbox: Make's record shows their text and that
+they arrived ([the emails](../evidence/ca1/a1-test-emails-2026-12-13.md)), but there is
+no screenshot of them in the inbox.
 
 ## 8 · The app's webhook handler with bad input (lab Block 2)
 
