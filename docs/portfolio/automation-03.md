@@ -1,8 +1,8 @@
 # Automation 3 — Below-target alert · *triggered by an app event*
 
 **Week 7 · built 16 November 2026** · Make, team *CCT APP*, folder *Scaling · course
-automations* · **status: built, inactive; first run 13 December 2026, passed** (see §6). It starts
-when automation 2 loads a day of shop data, so it is off while automation 2 is.
+automations* · **status: built, active; first run 13 December 2026, passed** (see §6). It starts
+when automation 2 loads a day of shop data, so it waits while automation 2 is off.
 
 When new data arrives for a client store, the app recalculates its numbers. If the store's growth
 system, or one of its running components, is now **below the client's ROI target**, or a test has
@@ -43,7 +43,8 @@ flowchart LR
     J --> S[6 · Record it in the app<br/>signed POST /api/events]
     S --> R{7 · App's answer}
     R -->|201 new| M[8 · Email the client's<br/>consultants, link to the page] --> L1[9 · Run log: sent]
-    R -->|200 already recorded| X([nothing: already told this month])
+    R -->|200 already recorded| X[11 · Run log: known,<br/>no email]
+    M -.->|error| E3[Log + send the alert<br/>to the team, go on]
     R -->|refused| L2[10 · Run log: refused]
     G -.->|error| E1[Log + email the team,<br/>stop the run as failed]
     S -.->|error| E2[Log + email the team,<br/>skip this flag, go on]
@@ -70,10 +71,10 @@ second time the same flag is sent, the app answers 200 instead of 201 and no ema
 | 4 | Iterator | One flag at a time |
 | 5 | Create JSON | The alert record; Make escapes the text, so a store or component name cannot break the JSON |
 | 6 | HTTP POST `/api/events` | Signed; does not stop on an HTTP error, so the router can read the answer |
-| 7 | Router | New (201) → email and log; already recorded (200) → nothing; refused → log |
+| 7 | Router | New (201) → email and log; already recorded (200) → log `KNOWN`, no email; refused → log |
 | 8 | Gmail | To the client's consultants, as listed by the app (or to the demo inbox while testing) |
-| 9–10 | Google Sheets | Run log |
-| E | Error routes on 3 and 6 | Log, email the team; at 3 the run stops as failed, at 6 that flag is skipped |
+| 9–11 | Google Sheets | Run log |
+| E | Error routes on 3, 6 and 8 | Log, email the team; at 3 the run stops as failed, at 6 that flag is skipped, at 8 the team gets the alert itself |
 
 Systems: the app (event source and rules), Make, Gmail, Google Sheets.
 
@@ -86,8 +87,8 @@ as 200, so nobody is told twice in a month.
 **What if a step fails halfway?** If reading the flags fails, nothing is sent, the team is told,
 and the flags remain visible on the client's page in the app. If recording one flag fails, that
 flag is skipped and the next `data.loaded` tries again; the others go on. If the email fails after
-the flag was recorded, the flag is not resent automatically: the run log and Make's history show
-the failure (see weak points).
+the flag was recorded, the flag is not resent automatically: the team gets the alert from the
+fallback mailbox and passes it on (since 19 December; see weak points).
 
 **What data crosses a third party, and is any of it personal?** The webhook carries only an event
 name and a client id. The flags hold fictional store, component and action names and ROI figures.
@@ -101,8 +102,10 @@ ask the app again, with its own signed request, for the real flags.
 
 ## 5 · Known weak points (facts)
 
-- **An email that fails after its flag is recorded is lost for that month:** the flag is already
-  "known", so the next run will not resend it. The run log records the failure.
+- ~~**An email that fails after its flag is recorded is lost for that month.**~~ The flag is already
+  "known", so the next run does not resend it, and the failure left no row in the run log (tested
+  19 December). **Changed the same day (to-do item 147):** log row, and the alert goes to the team
+  from the fallback mailbox. The new route was provoked on a copy, not on the real A3.
 - ~~The error emails use the same Gmail connection as the alert emails.~~ **Changed 14 December
   (to-do item 41):** the two error emails (E, modules 81 and 91) now send through the second,
   fallback Gmail connection, as automation 1's do; the alert email (step 8) stays on the main
@@ -110,7 +113,7 @@ ask the app again, with its own signed request, for the real flags.
   17:37 UTC** (Carlos: "Yes, test both"): with the app off, one test `data.loaded` for client 1
   (execution `18bcde70…`) failed at step 3 as expected — run-log ERROR row, the warning sent from
   the fallback mailbox to the team inbox.
-- **After an error, Make switches A3 off and holds the announcement in the webhook queue**
+- **After an error, Make can switch A3 off and hold the announcement in the webhook queue**
   ("Scenario has encountered an error while being processed"; seen in the same test). Further
   `data.loaded` announcements wait there until someone fixes the cause and switches A3 back on.
   The test announcement was deleted from the queue afterwards.
@@ -148,6 +151,11 @@ UTC) loaded 29 more days and each `data.loaded` started A3. For Roble Muebles A3
 flag again; the app answered `200`, and the new route wrote a `KNOWN` row each time (11 rows, for
 example execution `80fbe612f3c34fb3bd64dfc2dc4a125c`): `alert:3:action:6:window_ended: 200 already
 recorded, no email`. No email went out. Luna Home and Brote Cosmetics had no flags.
+
+**19 December 2026, failure tests and fixes.** Tested on a copy, then changed in the real A3, which
+ran three times from automation 2's batches: two stores with nothing to tell, and one alert sent
+(execution `c9ba9b0c096347f0a612edb0ed026a6b`). On the copy, one error did not switch A3 off. All cases:
+[`a2-a3-failure-tests-2026-12-19.md`](../evidence/ca1/a2-a3-failure-tests-2026-12-19.md).
 
 **Run-log rows** (Sheet "runs"):
 

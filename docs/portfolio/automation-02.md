@@ -42,6 +42,7 @@ flowchart LR
     F -->|no| X([next store])
     F -->|yes| A3[3 · One missing day at a time,<br/>oldest first, max 31]
     A3 --> A5[5 · That day's export row<br/>Google Sheet]
+    A5 -.->|error| E3[Log + email the team,<br/>stop the run as failed]
     A5 --> A6[6 · Batch body, exactly<br/>as exported + control totals]
     A6 --> A7[7 · Send the batch<br/>signed POST /api/events]
     A7 --> R{8 · App's answer}
@@ -57,8 +58,12 @@ flowchart LR
 (`days_behind`, at most 31 per run, oldest first), checks every batch against the export's own
 control totals (number of order rows and revenue) and accepts or refuses the **whole** batch. A
 refused batch frees its `external_id`, so the corrected row is resent under the same id the next
-day (decided 4 November). An accepted batch puts a `data.loaded` announcement in the app's outbox,
+day (decided 4 November). Since 19 December the app asks from the first missing day, up to 30 days
+back, so a refused day is asked for again even when later days were loaded. An accepted batch puts a `data.loaded` announcement in the app's outbox,
 which starts automation 3.
+
+The same picture for A2 and A3 together, as configured on 19 December, is Figure 2 of the CA1
+document: [`automation-02-03-architecture.svg`](img/automation-02-03-architecture.svg).
 
 ## 3 · The build
 
@@ -73,7 +78,7 @@ which starts automation 3.
 | 7 | HTTP POST `/api/events` | Signed with the shop-intake secret; does not stop on an HTTP error, so the router can read the app's answer |
 | 8 | Router | Accepted or duplicate → log; refused → log and email |
 | 9–11 | Google Sheets add row, Gmail | Run log and the team email |
-| E | Error routes on 1 and 7 | Log the failure, email the team; at 1 the run stops as failed, at 7 that day is skipped and the next run retries it |
+| E | Error routes on 1, 5 and 7 | Log the failure, email the team; at 1 and 5 the run stops as failed, at 7 that day is skipped and the next run retries it |
 
 Systems: Make, Google Sheets (feed and run log), Gmail, the app's signed API.
 
@@ -125,9 +130,17 @@ encrypt (decision of 16–17 November; the reasoning is in `automation-strategy.
   **Tested 14 December, 17:36 UTC** (Carlos: "Yes, test both"): with the app and its tunnel off,
   a run (execution `398a83f9…`) failed at step 1 as expected — run-log ERROR row, the warning sent
   from the fallback mailbox to the team inbox, run stopped as failed, nothing loaded.
-- If the Sheet has no row for a day, step 6 builds an incomplete body and the app refuses it with
-  "body is not JSON" (400), not "row missing", so the team email does not say what is actually
-  wrong.
+- ~~If the Sheet has no row for a day, the team email only says "body is not JSON".~~ **Changed
+  19 December (to-do item 147):** the log and the email give the store, the day and "NO ROW in the
+  export Sheet".
+- ~~**A refused day was never asked for again** once a later day of the same store was loaded.~~
+  **Changed 19 December, in the app:** see §2. After 30 days a missing day must be loaded by hand.
+- ~~If the feed Sheet cannot be read, nobody is told.~~ **Changed 19 December:** log row, email from
+  the fallback mailbox, and the run stops as failed.
+- ~~A row with another store's id was answered "duplicate", which hid the missing day.~~ **Changed
+  19 December, in the app:** refused, 422.
+- Until a wrong row is corrected, every run refuses it again and sends one summary email.
+- The new error route was provoked on a copy, not on the real A2.
 - ~~**One email per refused batch, with no cap.**~~ On 13 December a wrong filter made every batch
   fail and the run sent 93 emails to the team inbox, one per batch. **Changed the same day
   (decision 136):** each refusal still gets its own run-log row, but the email is now one summary
@@ -211,6 +224,10 @@ totals were raised by one by hand before the run, on the last day each store wou
 The two totals were put back (41 → 40, 21 → 20) and A2 was run once more (execution
 `e4f31a0c5f1346638915c550cb8d6438`): `L-2026-12-12` and `B-2026-12-12` were accepted, `201`. All
 three stores now hold every day from 1 to 12 December.
+
+**19 December 2026, failure tests and fixes.** Tested on a copy, then changed in the real A2, which
+ran once: three batches accepted (execution `be2df488672b42879960c53a934b8857`). All cases:
+[`a2-a3-failure-tests-2026-12-19.md`](../evidence/ca1/a2-a3-failure-tests-2026-12-19.md).
 
 **Screenshots** (Make, 13 December):
 

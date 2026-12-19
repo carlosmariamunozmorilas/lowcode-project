@@ -15,7 +15,7 @@ emails are fictional. Times are UTC.
 | Process | Automations | Tested and working | Not tested |
 |---|---|---|---|
 | P1 Inbound emails | A1 | Sorting for all five labels, reply, repeat sender, hostile email. On a copy: empty email, missing sender, out-of-office, invalid AI answer, broken format, failure of AI, Sheet and Gmail | Email with only HTML. The error routes are in the real A1, but were provoked only on the copy |
-| P2 Shop data and alerts | A2, A3 | Loading, refusal, correction, alert, repeat alert, app unavailable. On copies: missing, empty and malformed row, wrong event id, repeated batch, unreadable Sheet, unknown store, failed alert email, recovery | The fixes are tested on the copies and are not yet in the real A2 and A3 |
+| P2 Shop data and alerts | A2, A3 | Loading, refusal, correction, alert, repeat alert, app unavailable. On copies: missing, empty and malformed row, wrong event id, repeated batch, unreadable Sheet, unknown store, failed alert email, recovery | The fixes are in the real A2 and A3, but the error routes were provoked only on the copies |
 | P3 Approvals | A4, A4c | Ask, answer, reminder | **Every failure case** |
 | P4 Monthly report | A5 | Draft, incomplete month, repeat, refusal, draft after rejection | Missing figures, broken reply, AI or app unavailable |
 
@@ -30,8 +30,8 @@ emails are fictional. Times are UTC.
 - [`a1-new-enquiry-2026-12-19.md`](a1-new-enquiry-2026-12-19.md): a new enquiry, its automatic reply and the team notice.
 - [`a1-failure-tests-2026-12-19.md`](a1-failure-tests-2026-12-19.md): ten failure tests on a copy of A1, the fixes,
   the repeated tests, an email with a broken format, and the fixes in the real A1.
-- [`a2-a3-failure-tests-2026-12-19.md`](a2-a3-failure-tests-2026-12-19.md): eight failure tests on copies of A2 and A3, the fixes
-  and the repeated tests.
+- [`a2-a3-failure-tests-2026-12-19.md`](a2-a3-failure-tests-2026-12-19.md): eight failure tests on copies of A2 and A3, the fixes,
+  the repeated tests, and the fixes in the real A2 and A3.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
@@ -85,7 +85,8 @@ A3 was edited again on 14 December, after it.
 **Eight failure tests, 19 December, on copies of A2 and A3:** [the full table](a2-a3-failure-tests-2026-12-19.md). Handled well: empty row,
 malformed data, repeated batch, unknown store. **Found**: a missing row was not named, another store's id was taken for a repeat,
 an unreadable Sheet and a failed alert email told nobody, and a refused day was never asked for again once a later day was loaded.
-All were fixed and tested again on the copies; the fixes are not yet in the real A2 and A3.
+All were fixed and tested again on the copies. The same fixes are in the real A2 and A3, which then handled one normal day
+correctly. Their new error routes have not been provoked.
 
 ## 3 · P3, approvals (A4, A4c)
 

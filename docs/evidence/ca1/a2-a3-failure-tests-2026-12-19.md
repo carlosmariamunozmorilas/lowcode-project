@@ -1,7 +1,7 @@
 # A2 and A3: failure tests on copies, 19 December 2026
 
 To-do item 147. Round 1: what A2 (daily shop-data intake) and A3 (below-target alert) did when something went wrong.
-Round 2: the fixes, tested on the copies. **The fixes are not yet in the real A2 and A3**, which were not touched.
+Round 2: the fixes, tested on the copies. Then the same fixes went into **the real A2 and A3**, which ran once each.
 
 **How it was done.** Claude Code ran the tests at Carlos's request, on **separate copies of A2 and A3** in Make. They talked
 to a local copy of the app, through a temporary address, with a copy of the database. They read a copy of the feed Sheet tab and wrote to
@@ -64,6 +64,22 @@ The test database went back to 15 December and the same rows were broken again.
 After the recovery, the orders, revenue and sessions of the three stores for the three days were equal to those in the
 project's database.
 
+## The real A2 and A3, after the fixes
+
+The same changes went into the real scenarios on 19 December at 18:44, without the test texts. Then A2 ran once, with the
+three stores one day behind. For that run the app's temporary address was written in the steps that call it; afterwards the
+team variable was put back. The database was the same test copy, with the earlier record of the alert removed.
+
+| Automation | Input | Actual | Run | Log row |
+|---|---|---|---|---|
+| A2 | 18 December for three stores | 3 accepted, 201. No error, 21 operations | `be2df488672b42879960c53a934b8857` | 3 `accepted` |
+| A3, Luna Home | The app's own announcement | No alert due, no email | `a1271d02350f4b7eac4769f00d09dbd5` | None, by design |
+| A3, Brote Cosmetics | The app's own announcement | No alert due, no email | `6dcdad81c06140fe8d8ed0df2c087699` | None, by design |
+| A3, Roble Muebles | The app's own announcement | One alert, emailed to the test mailbox | `c9ba9b0c096347f0a612edb0ed026a6b` | `ALERT SENT` |
+
+**The new error routes were not provoked on the real A2 and A3.** Their evidence is round 2, on the copies. The link in the alert
+email did not work, because the team variable still held an older temporary address.
+
 ## Limits
 
 - A missing day is asked for again only while it is at most 30 days old. After that it must be loaded by hand.
@@ -75,4 +91,4 @@ project's database.
 
 ## Not tested
 
-A real outage of Google Sheets or Gmail, and the new routes on the real A2 and A3.
+A real outage of Google Sheets or Gmail, and the new error routes on the real A2 and A3.
