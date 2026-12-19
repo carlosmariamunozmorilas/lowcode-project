@@ -87,6 +87,27 @@ def test_clients_tell_the_intake_which_days_are_missing(client, app_conn):
     assert (other["next_day"], other["days_behind"]) == ("2026-11-01", 1)  # no data yet
 
 
+def add_session_days(app_conn, *days):
+    for day in days:
+        app_conn.execute(
+            "INSERT INTO sessions (client_id, date, channel, sessions) VALUES (?, ?, 'meta', 10)",
+            (LUNA, day),
+        )
+    app_conn.commit()
+
+
+def test_a_day_refused_in_the_middle_is_asked_for_again(client, app_conn):
+    add_session_days(app_conn, "2026-10-29", "2026-10-31", "2026-11-01")  # 30 Oct never got in
+    luna = read(client, "/api/clients", "shop_intake").get_json()["clients"][0]
+    assert (luna["next_day"], luna["days_behind"]) == ("2026-10-30", 3)  # up to 1 Nov
+
+
+def test_a_gap_too_old_for_one_run_does_not_block_the_new_days(client, app_conn):
+    add_session_days(app_conn, "2026-09-01", "2026-09-03")  # 2 Sep, and 4 Sep onwards, missing
+    luna = read(client, "/api/clients", "shop_intake").get_json()["clients"][0]
+    assert (luna["next_day"], luna["days_behind"]) == ("2026-09-04", 31)
+
+
 # --- /api/alerts -----------------------------------------------------------------
 
 
