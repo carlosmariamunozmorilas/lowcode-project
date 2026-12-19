@@ -22,25 +22,27 @@ acceptable is a question for the lecturer.
 
 The application is generated with an AI assistant from a written specification
 (the Session 3 method) and the automations are built in **Make**, the course's
-low-code platform. It is an own idea rather than one of the twenty listed, so
-the brief requires it to be **agreed with the lecturer before building starts**.
-The closest listed idea is project 2, IT helpdesk ticketing — the brief's own
+low-code platform. It is an own idea rather than one of the twenty listed. The
+brief asks for an own idea to be agreed with the lecturer; the lecturer offers
+ideas in sessions but does not approve or reject projects, so the v2 direction
+was put to him in the Week 4 forum post (4 November). The closest listed idea is project 2, IT helpdesk ticketing — the brief's own
 worked example — which shares its shape: requests, an owner, a manager's
 approval and an audit trail.
 
 ## The six minimum requirements
 
-For product v2. The pages for requirements 1, 3, 4, 5 and 6 still describe v1
-and are revised in the weeks shown; the v2 answer is summarised here.
+For product v2. The pages for requirements 1 and 3 describe v2 (revised
+2 December 2026); the pages for 4, 5 and 6 still describe v1 and are revised in
+the weeks shown. The v2 answer for every requirement is summarised here.
 
 | # | Requirement | Minimum | Evidence | Page |
 |---|---|---|---|---|
-| 1 | Data model | ≥ 3 related tables, PKs and FKs | v2 MVP: 18 tables — clients, plan templates and their tags, client assignments, actions, history, holdout assignments, growth-system components and their monthly records, users and roles, report drafts, automation events, and the fictional shop data | [`../specification-v2.md`](../specification-v2.md); [`erd.md`](erd.md) *v1, revised for Week 5* |
+| 1 | Data model | ≥ 3 related tables, PKs and FKs | v2 MVP: 18 tables — clients, plan templates and their tags, client assignments, actions, history, holdout assignments, growth-system components and their monthly records, users and roles, report drafts, automation events, and the fictional shop data | [`erd.md`](erd.md) (keys) · [`../data-model.md`](../data-model.md) (every field and the delete rule) |
 | 2 | Automations | ≥ 3: one scheduled, one event-triggered, one with a human approval step | 4: reply to a new inquiry (event) · shop-data intake (scheduled) · approval routing (approval) · monthly client report (scheduled, read-only AI); a below-target alert is optional | [`../portfolio/portfolio-plan.md`](../portfolio/portfolio-plan.md) |
-| 3 | Role-based access | ≥ 2 roles, enforced on the data | Consultant, lead, admin and service; each consultant sees only their assigned clients, enforced on every query; nobody approves their own work; record tables protected by database triggers | [`roles.md`](roles.md) *v1, revised for Week 5* |
-| 4 | Data flow diagram | Level 1, trust boundaries | 7 processes, 2 data stores, 4 external entities, 15 numbered flows, 11 crossing a boundary | [`dfd.md`](dfd.md) |
-| 5 | Threat analysis | STRIDE on every boundary-crossing flow | 18 threats, each with a mitigation and the test or week that proves it | [`stride.md`](stride.md) |
-| 6 | Data protection | Lawful basis, minimisation, retention, access | Staff names and emails only; no customer data by design; erasure without breaking the audit trail | [`gdpr.md`](gdpr.md) |
+| 3 | Role-based access | ≥ 2 roles, enforced on the data | Consultant, lead, admin and service; a person may hold several; each person sees only their assigned clients (404 otherwise); only the named, independent lead signs off; automations limited to their own scope; record tables protected by database triggers | [`roles.md`](roles.md) |
+| 4 | Data flow diagram | Level 1, trust boundaries | 7 processes, 2 data stores, 4 external entities, 15 numbered flows, 11 crossing a boundary | [`dfd.md`](dfd.md) *v1, revised for Week 8* |
+| 5 | Threat analysis | STRIDE on every boundary-crossing flow | 18 threats, each with a mitigation and the test or week that proves it | [`stride.md`](stride.md) *v1, revised for Week 8* |
+| 6 | Data protection | Lawful basis, minimisation, retention, access | Erasure without breaking the audit trail. *The v1 page says "no customer data by design"; in v2 that is no longer true (pseudonymous `customer_ref` on orders; prospects' names and emails in automation 1)* | [`gdpr.md`](gdpr.md) *v1, revised for Week 11* |
 
 ## The submission checklist, mapped
 
@@ -55,11 +57,12 @@ and are revised in the weeks shown; the v2 answer is summarised here.
 | GDPR write-up | [`gdpr.md`](gdpr.md) |
 | Short demo video of the main user journey | Week 12: a consultant proposes an action for one client, its named lead approves it, the result is measured from the store's data, and the client's growth-system dashboard shows its ROI |
 
-## Honest status, 30 October
+## Honest status, 2 December
 
-Designed, mostly not built. The Week 3 slice runs (one table, five routes), and
-two pure-Python modules exist — `lifecycle.py` (who may move an action where)
-and `roi.py` (the return calculation). On 30 October the product moved to v2
-([`../product-definition-v2.md`](../product-definition-v2.md)); this page and
-the portfolio plan reflect v2, while the ERD, roles, DFD, STRIDE and GDPR pages
-still describe v1 and are revised in the weeks shown above.
+Built. The v2 application runs: 18 tables (`schema/002_v2.sql`), sign-in with
+four roles, client dashboards, the action lifecycle in `lifecycle.py`, the ROI
+and measurement code in `roi.py` and `measure.py`, a signed API for the Make
+automations, and 158 passing tests on `main`. Automation 1 runs in Make;
+automations 2 to 5 are built in Make but not active. The ERD and roles pages
+describe v2; the DFD, STRIDE and GDPR pages still describe v1 and are revised
+in the weeks shown above. Not deployed yet (Weeks 9 and 10).
