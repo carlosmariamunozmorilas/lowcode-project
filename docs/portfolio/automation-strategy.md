@@ -116,7 +116,7 @@ flowchart LR
 
 | # | Automation | Trigger | Systems | Brief requirement | Status |
 |---|---|---|---|---|---|
-| **A1** | Reply to a new inquiry | Mailhook | Gmail, AI (classify), Google Sheets | CA1: AI step + branching | **Built, active** — error routes still missing on three modules |
+| **A1** | Reply to a new inquiry | Mailhook | Gmail, AI (classify), Google Sheets | CA1: AI step + branching | **Built, active**. Error routes on the AI, log, search, reply and team notices since 19 Dec |
 | **A2** | Daily shop-data intake | Schedule 06:00 | Google Sheets, app | CA2: **scheduled** | Built in Make, inactive, not yet run |
 | **A3** | Below-target / window-ended alert | App event `data.loaded` | app, Gmail | CA2: **event-triggered** | Built in Make, inactive, not yet run |
 | **A4** | Approval routing: ask the reviewer, tell the requester | App events `action.review_requested`, `action.approved`, `action.rejected` | app, Gmail | CA2: **human approval** | Built in Make, inactive, not yet run |
@@ -125,7 +125,7 @@ flowchart LR
 
 ### One paragraph each
 
-- **A1 · Inquiry reply.** A filter drops automatic and own-domain mail; the AI step sorts the email into one of five labels (`inquiry`, `job_seeker`, `supplier`, `spam`, `other`; anything unrecognised becomes `other`); the label is logged with no personal data; inquiries get a templated reply with the intake-form link (unless one was sent in the last 30 days) and the team is told; `job_seeker`, `supplier` and `other` go to the team by hand; spam is only logged. *Why AI and not a rule:* a keyword rule cannot tell a store owner's question from a supplier's pitch that uses the same words.
+- **A1 · Inquiry reply.** A filter drops automatic and own-domain mail; the AI step sorts the email into one of five labels (`inquiry`, `job_seeker`, `supplier`, `spam`, `other`; anything unrecognised becomes `other`); the label is logged with no personal data; inquiries get a templated reply with the intake-form link (unless one was sent in the last 30 days) and the team is told; `job_seeker`, `supplier` and `other` go to the team by hand; spam is only logged. An email with no sender is always `other`. *Why AI and not a rule:* a keyword rule cannot tell a store owner's question from a supplier's pitch that uses the same words.
 - **A2 · Shop-data intake.** The app says which day each store needs next; Make loads the missing days in order (at most 31 per run) from the feed Sheet and sends each one unchanged, with the export's own control totals. The app accepts or rejects the batch whole; a refusal is logged and emailed with the app's reason.
 - **A3 · Below-target alert.** On `data.loaded`, Make asks the app which flags exist (system or component below the ROI target, or a test that finished measuring with no result), records each one (`external_id` = one per item per month) and emails the client's consultants only for new ones.
 - **A4 · Approval routing.** On an action event, Make reads the action's true state and asks the named reviewer, or tells the requester the outcome. The decision is made **in the app**; the email has no approve button. **A4c** reminds reviewers of actions waiting two business days or more.
@@ -165,5 +165,5 @@ flowchart LR
 | 1 | Replace the four placeholder secrets in Make and put the same values in `.env`; add the webhook URLs and `OUTBOX_SECRET` to `.env` | Carlos |
 | 2 | Make the app reachable (deploy or tunnel) and set `scaling_app_url` | Carlos, with help |
 | 3 | Run each scenario once by hand and check the run log: confirms Make's signature matches the app's and that the Sheet search finds each day | together |
-| 4 | Add error routes to A1's AI step, Sheet log and Gmail search | Claude, on request |
+| 4 | ~~Add error routes to A1's AI step, Sheet log and Gmail search~~ Done 19 December | Claude |
 | 5 | Business-problem figures and the CA1 choice | Carlos |

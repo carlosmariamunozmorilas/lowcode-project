@@ -1,7 +1,8 @@
 # CA1 evidence map: processes P1 to P4
 
 **To-do item 145.** Compiled by Claude Code on 19 December 2026 from Make's records, the run-log Sheet, the app's
-database and Gmail. One scenario was run for this page: A1, once, for the new enquiry of 19 December. Addresses and tunnel links are removed. Stores, people and test
+database and Gmail. Two scenarios were run for this page on 19 December: A1, twice (a new enquiry, and one
+email after the fixes), and a separate copy of A1 for the failure tests. Addresses and tunnel links are removed. Stores, people and test
 emails are fictional. Times are UTC.
 
 > **Why these copies exist.** Make keeps the content of a run for 30 days. The 13 December runs disappear about 12 January
@@ -13,7 +14,7 @@ emails are fictional. Times are UTC.
 
 | Process | Automations | Tested and working | Not tested |
 |---|---|---|---|
-| P1 Inbound emails | A1 | Sorting for all five labels, reply, repeat sender, hostile email | Missing sender, empty email, failure of AI, Sheet or Gmail |
+| P1 Inbound emails | A1 | Sorting for all five labels, reply, repeat sender, hostile email. On a copy: empty email, missing sender, out-of-office, invalid AI answer, failure of AI, Sheet and Gmail | Broken format. The error routes are in the real A1, but were provoked only on the copy |
 | P2 Shop data and alerts | A2, A3 | Loading, refusal, correction, alert, repeat alert, app unavailable | Empty export row, wrong event id, missing Sheet row |
 | P3 Approvals | A4, A4c | Ask, answer, reminder | **Every failure case** |
 | P4 Monthly report | A5 | Draft, incomplete month, repeat, refusal, draft after rejection | Missing figures, broken reply, AI or app unavailable |
@@ -27,10 +28,13 @@ emails are fictional. Times are UTC.
 - [`a1-test-emails-2026-12-13.md`](a1-test-emails-2026-12-13.md): the six emails of section 1 as the AI received them, its
   answers, and the emails sent to the team.
 - [`a1-new-enquiry-2026-12-19.md`](a1-new-enquiry-2026-12-19.md): a new enquiry, its automatic reply and the team notice.
+- [`a1-failure-tests-2026-12-19.md`](a1-failure-tests-2026-12-19.md): ten failure tests on a copy of A1, the fixes,
+  the repeated tests, and the fixes in the real A1.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
-- [`img/`](img/): 33 screenshots, listed in section 6. 32 are Figures 5 to 36 of the CA1 document; `e9-…` is not in it yet.
+- [`img/`](img/): 35 screenshots, listed in section 6. 32 are Figures 5 to 36 of the CA1 document; `e9-…`,
+  `a1-new-enquiry-run.jpg` and the older `a1-scenario.jpg` are not in it.
 
 ## 1 · P1, inbound emails (A1)
 
@@ -44,10 +48,17 @@ emails are fictional. Times are UTC.
 | Masking (prompt v3) | Supplier email with a phone number and an address | Both masked before the AI | `[phone]` and `[email]` in the AI's input; the name was not masked | `f0f763e5fc814a73abe7247a0825ea42`, A1 log | Complete |
 | New inquiry gets the reply | 14 Nov, 19:25, "Growing my homeware store" | Reply sent, team told | Reported as expected | Run id not saved. The sent inquiry is in Gmail | Partial: Make's record has expired |
 | New inquiry, again | 19 Dec, "Growing our online ceramics store" | Reply sent, team told | Reply sent in the same thread and team told, **but the reply landed in spam** | `8218038d11a340d1a338e6c77122276c`, [full record](a1-new-enquiry-2026-12-19.md) | Complete; delivery problem open |
+| Normal email after the fixes | 19 Dec, "Product photography for your agency clients" | `supplier`, team told | As expected, 6 steps | `7788103afa08486aad3eb919b6b564fd`, A1 log | Complete |
 | Gmail permission lost | 14 Nov, 19:13 | Error, team warned | 403; **the warning failed too**. Fixed the same day | Run id not saved | Partial: only the description remains |
 
 **Open problem:** on 19 December Gmail put the automatic reply in the test mailbox's spam folder. Make cannot see this and
-shows the run as a success.
+shows the run as a success. It happened again with the three replies sent by the copy.
+
+**Ten failure tests, 19 December, on a copy of A1:** [the full table](a1-failure-tests-2026-12-19.md). Handled well: empty email, out-of-office reply,
+invalid AI answer, repeat sender, reply that cannot be sent. **Not handled:** a missing sender, and a failure of the AI, the
+log, the Gmail search or the team notice. In those cases the team is not told.
+**Fixed the same day**: on the copy the team is now told in all of them. The same fixes are in the real A1, which then handled
+one normal email correctly. Its new error routes have not been provoked.
 
 ## 2 · P2, shop data and alerts (A2, A3)
 
@@ -122,10 +133,12 @@ Make, no screenshot.
 
 - [x] Screenshot of each email E1 to E8 in the inbox: `e1-…-received.jpg` to `e8-…-received.jpg`.
 - [x] Screenshot of these Make runs, opened: `a3ce5a2d…`, `398a83f9…`, `f9fdadbb…`, `b1916dc5…`, `fda4a87d…`, `b77b2d4b…`, `a0b144d7…`, `f0f763e5…`.
-- [x] Screenshots of the six scenarios: `a1-scenario.jpg` to `a5-scenario.jpg`.
+- [x] Screenshots of the six scenarios: `a1-scenario.jpg` to `a5-scenario.jpg`. A1 changed later that day:
+  `a1-scenario-after-fixes.jpg` is the current one (Figure 23).
 - [x] Actions 7 and 8 in the application.
 - [x] The automatic reply of 19 December, as received in spam: `e9-new-enquiry-reply-in-spam.jpg`.
-- [ ] The Make run of that reply, `8218038d…`, and its team notice in the inbox.
+- [x] The Make run of that reply, `8218038d…`: `a1-new-enquiry-run.jpg`.
+- [ ] The team notice of that run in the inbox.
 
 They are in [`img/`](img/): each run has one image of the whole run and one of the step that proves the result. Grey boxes cover email addresses, tunnel links and the Sheet id. Make's screen
 shows times one hour ahead of the UTC times on this page.
@@ -133,7 +146,9 @@ shows times one hour ahead of the UTC times on this page.
 **New runs, only with Carlos's approval (items 146 to 149):**
 
 - [x] P1: an inquiry with no reply in the last 30 days, to record the reply (19 December).
-- [ ] P1: an empty email, a missing sender and a failed step.
+- [x] P1: an empty email, a missing sender and a failed step (19 December, on a copy).
+- [x] P1: fix the gaps found and repeat the tests that failed (19 December, on the copy).
+- [x] P1: put the fixes in the real A1 and test it once (19 December).
 - [ ] P2: an empty export row, a missing row and a wrong event id.
 - [ ] P3: rejection, app unavailable, and the same event twice.
 - [ ] P4: missing figures, a broken reply, AI or app unavailable.
