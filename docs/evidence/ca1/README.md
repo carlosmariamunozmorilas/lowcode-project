@@ -14,7 +14,7 @@ emails are fictional. Times are UTC.
 
 | Process | Automations | Tested and working | Not tested |
 |---|---|---|---|
-| P1 Inbound emails | A1 | Sorting for all five labels, reply, repeat sender, hostile email. On a copy: empty email, missing sender, out-of-office, invalid AI answer, failure of AI, Sheet and Gmail | Broken format. The error routes are in the real A1, but were provoked only on the copy |
+| P1 Inbound emails | A1 | Sorting for all five labels, reply, repeat sender, hostile email. On a copy: empty email, missing sender, out-of-office, invalid AI answer, broken format, failure of AI, Sheet and Gmail | Email with only HTML. The error routes are in the real A1, but were provoked only on the copy |
 | P2 Shop data and alerts | A2, A3 | Loading, refusal, correction, alert, repeat alert, app unavailable | Empty export row, wrong event id, missing Sheet row |
 | P3 Approvals | A4, A4c | Ask, answer, reminder | **Every failure case** |
 | P4 Monthly report | A5 | Draft, incomplete month, repeat, refusal, draft after rejection | Missing figures, broken reply, AI or app unavailable |
@@ -29,7 +29,7 @@ emails are fictional. Times are UTC.
   answers, and the emails sent to the team.
 - [`a1-new-enquiry-2026-12-19.md`](a1-new-enquiry-2026-12-19.md): a new enquiry, its automatic reply and the team notice.
 - [`a1-failure-tests-2026-12-19.md`](a1-failure-tests-2026-12-19.md): ten failure tests on a copy of A1, the fixes,
-  the repeated tests, and the fixes in the real A1.
+  the repeated tests, an email with a broken format, and the fixes in the real A1.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
@@ -58,7 +58,8 @@ shows the run as a success. It happened again with the three replies sent by the
 invalid AI answer, repeat sender, reply that cannot be sent. **Not handled:** a missing sender, and a failure of the AI, the
 log, the Gmail search or the team notice. In those cases the team is not told.
 **Fixed the same day**: on the copy the team is now told in all of them. The same fixes are in the real A1, which then handled
-one normal email correctly. Its new error routes have not been provoked.
+one normal email correctly. Its new error routes have not been provoked. An email with a broken format, sent to the copy
+afterwards, was sorted correctly, but the AI saw only part of its text.
 
 ## 2 · P2, shop data and alerts (A2, A3)
 
@@ -149,6 +150,7 @@ shows times one hour ahead of the UTC times on this page.
 - [x] P1: an empty email, a missing sender and a failed step (19 December, on a copy).
 - [x] P1: fix the gaps found and repeat the tests that failed (19 December, on the copy).
 - [x] P1: put the fixes in the real A1 and test it once (19 December).
+- [x] P1: an email with a broken format (19 December, on the copy).
 - [ ] P2: an empty export row, a missing row and a wrong event id.
 - [ ] P3: rejection, app unavailable, and the same event twice.
 - [ ] P4: missing figures, a broken reply, AI or app unavailable.

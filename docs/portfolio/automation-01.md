@@ -573,6 +573,10 @@ fixed on the copy and tested again. The same fixes then went into the real A1,
 which sorted one fictional supplier email correctly (run `7788103afa08486aad3eb919b6b564fd`, 6 steps):
 [results and run ids](../evidence/ca1/a1-failure-tests-2026-12-19.md).
 
+**19 December: an email with a broken format**, on the copy (run `4eb2fc48fdbd4cd49f5639aa53502292`, 6 steps): sorted as
+`supplier` and the team told. The AI received only the first sentence of the text:
+[test 12](../evidence/ca1/a1-failure-tests-2026-12-19.md).
+
 ## 8 · The app's webhook handler with bad input (lab Block 2)
 
 Automation 1 does not call the app. The lab's handler requirement — *"bad input

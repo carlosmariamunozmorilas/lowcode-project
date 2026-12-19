@@ -97,6 +97,23 @@ After that run only the position of the modules on Make's screen was changed. Th
 **The new error routes were not provoked on the real A1.** Their evidence is round 2, on the copy. The reply to an inquiry
 has not been sent again by the real A1 since the change.
 
+## Test 12: an email with a broken format
+
+Sent to the copy, with the fixes, on 19 December at 14:53, after the change in the real A1. One fictional supplier email
+was broken on purpose: invalid characters in the subject and the text, an unfinished encoding mark in the subject, HTML tags
+left open, no plain-text version and no closing mark.
+
+| Expected | Actual | Run | Log row |
+|---|---|---|---|
+| No crash; `supplier` or `other`, and the team told | `supplier`, team told, no automatic reply. No error, 6 operations | `4eb2fc48fdbd4cd49f5639aa53502292` | Yes |
+
+- **The AI did not see the whole email.** The plain text that A1 received had only the first sentence; "Would you like a price
+  list?" was only in the HTML version. A1 uses the plain text when there is one, so a broken email can lose words without
+  any warning. Here the label was still right.
+- The team notice showed the damaged subject as plain text: the `<b>` in it did not act as formatting.
+- **Gmail repaired part of the email on the way.** A1 received it with a new, valid structure. A broken email sent by a system
+  that repairs nothing could arrive in a worse state. That was not tested.
+
 ## Not tested
 
-A message with a broken format, an email with only HTML, and a real outage of the AI, Google Sheets or Gmail.
+An email that reaches Make with only HTML, and a real outage of the AI, Google Sheets or Gmail.
