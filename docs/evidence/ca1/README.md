@@ -87,7 +87,8 @@ record), so the path that saves a draft has not run again in its final form.
 ## 5 · Emails sent, as recorded by Make
 
 For E1, E2, E4, E6, E7 and E8, Gmail's answer to Make includes the label `INBOX`: **the message arrived in the team's
-inbox.** E3 and E5 went from the second mailbox to the team's; I saw the sent copies, not their arrival.
+inbox.** E3 and E5 went from the second mailbox to the team's; their arrival was
+confirmed in the inbox on 19 December.
 
 | | Run | Subject | Text (shortened) |
 |---|---|---|---|
@@ -104,9 +105,13 @@ inbox.** E3 and E5 went from the second mailbox to the team's; I saw the sent co
 
 **Carlos, by 11 January (the content expires):**
 
-- [ ] Screenshot of each email E1 to E8 in the inbox. Claude cannot open the team mailbox.
-- [ ] Screenshot of these Make runs, opened: `a3ce5a2d…`, `398a83f9…`, `f9fdadbb…`, `b1916dc5…`, `fda4a87d…`, `b77b2d4b…`, `a0b144d7…`, `f0f763e5…`.
-- [ ] Screenshots of the A1, A4, A4c and A5 scenarios. Images of A2 and A3 already exist in pull request 45.
+- [x] Screenshot of each email E1 to E8 in the inbox: `e1-…-received.jpg` to `e8-…-received.jpg`.
+- [x] Screenshot of these Make runs, opened: `a3ce5a2d…`, `398a83f9…`, `f9fdadbb…`, `b1916dc5…`, `fda4a87d…`, `b77b2d4b…`, `a0b144d7…`, `f0f763e5…`.
+- [x] Screenshots of the A1, A4, A4c and A5 scenarios. Images of A2 and A3 already exist in pull request 45.
+
+The ticked screenshots were taken on 19 December and are in [`img/`](img/): each run has one image of the whole run and
+one of the step that proves the result. Grey boxes cover email addresses, tunnel links and the Sheet id. Make's screen
+shows times one hour ahead of the UTC times on this page.
 
 **New runs, only with Carlos's approval (items 146 to 149):**
 
