@@ -32,19 +32,19 @@ Notes on scope:
 
 ## Summary
 
-| Tool | Before (9 Dec) | After |
+| Tool | Before (9 Dec) | After (20 Dec) |
 |---|---|---|
-| Bandit HIGH | 0 | |
-| Bandit MEDIUM | 11 | |
-| Bandit LOW | 25 | |
-| Semgrep ERROR (blocking) | 3 | |
-| Semgrep WARNING | 2 | |
-| pip-audit, `requirements.txt` (the app) | 0 | |
-| pip-audit, `requirements-dev.txt` | 1 advisory (listed twice by the tool) | |
-| pip-audit, whole `.venv` | 13 advisories in 4 packages (the tool lists 20 rows, with repeats) | |
+| Bandit HIGH | 0 | 0 |
+| Bandit MEDIUM | 11 | 2 |
+| Bandit LOW | 25 | 8 |
+| Semgrep ERROR (blocking) | 3 | 2, both false positives (S1, S2) |
+| Semgrep WARNING | 2 | 2 |
+| pip-audit, `requirements.txt` (the app) | 0 | 0, after fixing 1 new advisory (P5) |
+| pip-audit, `requirements-dev.txt` | 1 advisory (listed twice by the tool) | 0, after the same fix |
+| pip-audit, whole `.venv` | 13 advisories in 4 packages (the tool lists 20 rows, with repeats) | 0, after the same fix |
 
-The *After* column is filled when the fixes and justifications are done
-(Sheet item 70).
+The *After* column is the scan of 20 December, on the merged code; what is left
+and why is under *After the fixes* below.
 
 ## Bandit findings
 
@@ -88,8 +88,8 @@ Bandit found no HIGH. The 8 B608 lines are the same ones behind decision D3
 ## Dependency findings (pip-audit)
 
 `requirements.txt` was already pinned (`==` on all seven packages), so no
-`pip freeze > requirements.txt` was needed. The app's own dependencies have
-**no known vulnerabilities**.
+`pip freeze > requirements.txt` was needed. On 9 December the app's own dependencies had
+**no known vulnerabilities**; one appeared later (P5).
 
 | # | Package | Installed | Advisory | Aliases | Fixed in | Where it comes from | Ships with the app? | Action ✍️ |
 |---|---|---|---|---|---|---|---|---|
@@ -97,6 +97,7 @@ Bandit found no HIGH. The 8 B608 lines are the same ones behind decision D3
 | P2 | pip | 25.0.1 | PYSEC-2026-1795, -1796, -2875, -2876, -196, -3721 (6) | — | 25.3 to 26.2 (the latest fix is 26.2) | The installer inside `.venv` | No | Fixed: pip 26.3.1 in a rebuilt .venv |
 | P3 | mcp | 1.29.0 | CVE-2026-59951, -115563, -116684, -116685, -116686 (5) | — | 1.30.0 | A dependency of Semgrep | No | Fixed: removed with the rebuilt .venv (Semgrep installed on its own) |
 | P4 | wcmatch | 8.5.2 | CVE-2026-132276 | — | 11.2 | A dependency of Semgrep | No | Fixed: removed with the rebuilt .venv (Semgrep installed on its own) |
+| P5 | python-dotenv | 1.1.1 | PYSEC-2026-2270 | GHSA-mf9w-mj56-hr94, CVE-2026-28684 | 1.2.2 | `requirements.txt`; found on 20 December, not in the baseline | **Yes** | Fixed: python-dotenv 1.2.2 |
 
 What the advisory says, for P1: pytest up to 9.0.2 on Unix uses predictable
 `/tmp/pytest-of-{user}` folders, which can let another local user cause a
@@ -124,9 +125,55 @@ this branch, 225 on the code branches), and `pip-audit` found no known
 vulnerabilities in `requirements.txt`, `requirements-dev.txt` or the whole
 `.venv`.
 
+## After the fixes: scan facts (20 December 2026)
+
+Gathered by Claude Code; the discussion stays Carlos's to write.
+
+**What was scanned.** `main` at `c75c041`, with every fix merged (PRs #44, #46
+to #50, #52 to #56), using the same commands and tool versions as the baseline.
+The app has grown since then: Bandit read 7,981 lines (4,683 before) and Semgrep
+32 files (27 before). Tests on the same code: **311 passed**; Ruff: no findings.
+
+| Tool | What is left | Output |
+|---|---|---|
+| Bandit | 0 HIGH. 2 MEDIUM: B10 and B11, the Week 2 experiments. 8 LOW: B311 `random`, below. 9 lines skipped by their `# nosec B608` marker (item 37) | [`bandit-after.json`](../security/bandit-after.json), [`.txt`](../security/bandit-after.txt) |
+| Semgrep | 2 ERROR: S1, now `routes/actions.py:203`, and S2, now `routes/admin.py:53`. 2 WARNING: S4 and S5, the Week 2 experiments | [`semgrep-after.json`](../security/semgrep-after.json) |
+| pip-audit, `requirements.txt` | 1 advisory found (P5), then 0 after the update | Found: [`pip-audit-dotenv-found.json`](../security/pip-audit-dotenv-found.json) · after: [`pip-audit-after.json`](../security/pip-audit-after.json) |
+| pip-audit, `requirements-dev.txt` and the whole `.venv` | The same one, then 0 | [`pip-audit-dev-after.json`](../security/pip-audit-dev-after.json), [`pip-audit-venv-after.json`](../security/pip-audit-venv-after.json) |
+
+Gone since the baseline: B9 (`urlopen`, PR #55), B12 (the 23 `assert`, PR #56)
+and S3 (`nan-injection`, PR #54).
+
+**New: P5, a library the app ships with.** `python-dotenv` 1.1.1 reads the
+`.env` file. Its functions `set_key()` and `unset_key()`, which *write* to that
+file, could be tricked into overwriting another file. The app never calls them,
+so it was not exposed. Decided by Carlos on 20 December: update to 1.2.2, the
+version that fixes it. The 311 tests pass with it and Flask still loads `.env`.
+The earlier scans missed it because the code scanned on 9 and 15 December did
+not have this library in its `requirements.txt` yet.
+
+**The 8 `random` lines (B311).** All use a fixed seed, so the fictional data is
+the same every run; none makes a password, key or token. Decided by Carlos on
+20 December: false positives, not changed, for the same reason as B13 and B14.
+
+| File | Lines |
+|---|---|
+| `scripts/generate_shop_data.py` | 312, 534 (was B14), 736 |
+| `scripts/export_shop_feed.py` | 92 (was B13), 99 |
+| `scripts/example_stores.py` | 73, 91 |
+| `scripts/load_shop_feed.py` | 82 |
+
+**S1 and S2 are still reported.** The lines are marked for Ruff (`# noqa: S608`)
+and Bandit (`# nosec B608`), and Semgrep reads neither marker. Decided by Carlos
+on 15 December: they stay as they are, justified in writing as false positives
+(item 37), with no `# nosemgrep` marker, so Semgrep keeps counting 2 ERROR.
+
+Not scanned: the operating-system packages inside the Docker image. These three
+tools read the Python code and its libraries only.
+
 ## Triage and discussion ✍️
 
-*Carlos to write (Sheet items 70 and 71): for each finding above, real, false
+*Carlos to write (Sheet item 71): for each finding above, real, false
 positive or accepted risk, and why; what was fixed and in which commit; the
 reason for anything left. Uses decisions D3 (item 37, the SQL lines) and D4
 (item 59, the `assert` lines). Every HIGH or blocking finding is fixed or
@@ -136,12 +183,12 @@ justified in writing; `pytest` runs after each fix.*
 
 The scanners read code line by line. They do not check who is allowed to do
 what. Two such questions were raised in the Week 8 forum post as OWASP A01
-(broken access control) risks and are still open:
+(broken access control) risks. Both are decided, built and tested:
 
-- Anyone assigned to a client can edit an action before review (decision D16,
-  Sheet item 35).
-- Anyone assigned to a client can approve the monthly AI report (decision D17,
-  Sheet item 36).
+- Anyone assigned to a client could edit an action before review (decision D16,
+  Sheet item 35). Now only the requester, the owner or a lead can (PR #46).
+- Anyone assigned to a client could approve the monthly AI report (decision
+  D17, Sheet item 36). Now only a lead can approve it for sending (PR #47).
 
 The threats the design pack expects, and where each one stands, are in
 [`design/stride.md`](design/stride.md).

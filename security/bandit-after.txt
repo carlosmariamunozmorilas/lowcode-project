@@ -1,0 +1,119 @@
+Run started:2026-12-20 16:43:55.830672+00:00
+
+Test results:
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: .\experiments\week02\tool-b\run-1\app.py:22:17
+21	    # Runs on port 5000 with debug disabled, as requested
+22	    app.run(host='0.0.0.0', port=5000, debug=False)
+
+--------------------------------------------------
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: .\experiments\week02\tool-b\run-2\app.py:21:17
+20	if __name__ == '__main__':
+21	    app.run(host='0.0.0.0', port=5000, debug=False)
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\example_stores.py:73:10
+72	    gen.TODAY = date(2026, 12, 1)
+73	    rng = random.Random(seed)
+74	    with tempfile.TemporaryDirectory() as folder:
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\example_stores.py:91:53
+90	                gen.daily_traffic(conn, writer, day)
+91	            gen.spread_returning_orders(conn, s, [], random.Random(seed + 1))
+92	            orders = [list(r) for r in conn.execute(
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\export_shop_feed.py:92:14
+91	        gen.seed_clients(conn)
+92	        rng = random.Random(FEED_SEED)
+93	        writers = {s.id: continue_writer(conn, source, s, rng) for s in gen.STORES}
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\export_shop_feed.py:99:40
+98	            gen.spread_returning_orders(conn, s, first_orders(source, s),
+99	                                        random.Random(FEED_SEED + s.id))
+100	        gen.add_ad_delivery(conn, FEED_SEED + gen.DELIVERY_SEED_OFFSET)
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\generate_shop_data.py:312:10
+311	    not change any order, session or spend figure."""
+312	    rng = random.Random(seed)
+313	    aov = {s.id: s.aov for s in STORES}
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\generate_shop_data.py:534:10
+533	def generate(conn: sqlite3.Connection) -> None:
+534	    rng = random.Random(SEED)
+535	    db.load_plan_templates(conn)
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\generate_shop_data.py:736:32
+735	        spread_returning_orders(conn, s, customers_before_start(conn, s),
+736	                                random.Random(SEED + s.id))
+737	
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\scripts\load_shop_feed.py:82:10
+81	    """The month's abandoners: those who bought by email, and those who did not buy."""
+82	    rng = random.Random(RESULT_SEED + int(month.replace("-", "")))
+83	    start, end = measure.month_range(month)
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 7981
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 9
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 8
+		Medium: 2
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 2
+		High: 8
+Files skipped (0):
