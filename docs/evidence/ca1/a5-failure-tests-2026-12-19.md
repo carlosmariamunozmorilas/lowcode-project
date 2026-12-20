@@ -11,6 +11,9 @@ of them, warnings included, left from the second mailbox; in the real A5 they le
 **The failures were provoked.** They show how the steps react to an error, not how often one happens. Runs marked *small* used a
 cheaper AI model, because only the steps around the AI were being tested. The real A5 uses the large one.
 
+Carlos decided to keep the copy after the tests. It is switched off in Make, with its log tab and its own list of drafted months,
+the data store `TEST 149 · drafted months (A5 copy)`.
+
 ## Before the fixes
 
 | # | Case | How it was provoked | Expected | Actual | Run |
@@ -61,8 +64,9 @@ supplied, and all of them were there. In cases 3 and 5 the only number not found
 | 10, the app refuses the draft | `REFUSED` row, **team warned** | the same run |
 | 13, the email fails, for two stores | Two `ERROR` rows, two warnings, **both drafts saved** | the same run |
 
-Case 9 was not repeated: it takes the same path as 10. The nine warnings of both rounds are in the Sent folder of the second mailbox. **Their
-arrival in the team's inbox has not been checked yet.**
+Case 9 was not repeated: it takes the same path as 10. The nine warnings of both rounds left from the second mailbox and
+**reached the team's inbox**, not spam, and so did the warning of the real run below (checked on 20 December):
+[`a5-team-warnings-received.jpg`](img/a5-team-warnings-received.jpg).
 
 ## The real A5, after the fixes
 
