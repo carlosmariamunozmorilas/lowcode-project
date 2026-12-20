@@ -37,7 +37,9 @@ A1 does not call the app, so it has no secret.
 
 1. **A3 and A4 do not check who called them.** The app signs its announcements, but no step in either scenario
    verifies that signature. The web address is the only protection. A forged call carries ids only and Make then asks the
-   app for the real state, so it cannot invent data. It could start an alert check or send an approval email again.
+   app for the real state, so it cannot invent data. It could start an alert check, even for another client or an older
+   month, or send an approval email again. **Accepted by Carlos on 20 December 2026 while the data is fictional (item
+   127)**; before real data, both scenarios should check the signature.
 2. **The Gmail permissions were not checked.** Earlier notes say the mailbox connection can send and read mail.
 
 ## 3 · Access to the Make account and the Sheets
@@ -109,7 +111,8 @@ Item 126 accepted this for fictional data only.
 - [ ] Retention periods (item 134).
 - [ ] Make's answer on AI retention and training.
 - [ ] The model behind the "large" setting.
-- [ ] Whether A3 and A4 should check the app's signature (item 127).
+- [x] Whether A3 and A4 should check the app's signature: not for this fictional demonstration; yes before real data
+  (item 127, accepted 20 December 2026).
 - [ ] ✍️ *Carlos: why this is acceptable, in your own words (items 21, 73, 140).*
 
 ## Sources (read 19 December 2026)

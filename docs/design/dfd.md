@@ -96,7 +96,7 @@ emails on F16 carry a link to the page, and no decision travels through Make.
 | F3 | P2 Signed API | D1 (both ways) | Shop data and automation events in; aggregates, flags and routing facts out | No |
 | F4 | D1 | P3 Outbox sender | `outbound_events` rows not yet delivered | No |
 | F5 | E2 Prospect | P4 A1, through the Gmail inbox and a forwarding rule to Make's mailhook | Sender address and name, subject, headers, the email | **Yes**: internet → C → B |
-| F6 | P4 A1 | E4 AI provider (both ways) | The inquiry out; one of five labels back | **Yes**: B ↔ AI provider |
+| F6 | P4 A1 | E4 AI provider (both ways) | The inquiry's subject and text out, addresses and phone numbers in the text masked; one of five labels back | **Yes**: B ↔ AI provider |
 | F7 | P4 A1 | Gmail, then E2 (both ways) | A search of Sent for an earlier reply; the templated reply with the intake-form link; a notice to the team | **Yes**: B ↔ C, C → internet |
 | F8 | D2 Feed Sheet | P5 A2 | One store's day: orders, refunds, sessions, ad spend, with the export's control totals | **Yes**: C → B |
 | F9 | P5 A2 | P2 Signed API (both ways) | `GET /api/clients` (next day each store needs); `POST /api/events` `shop_data`, signed | **Yes**: B ↔ A |
@@ -125,7 +125,8 @@ the fields and their limits, and refuses duplicates.
 
 **The application announces; it does not push data.** F10 and F12 carry ids
 only. Make then reads what it needs over a signed call (F11, F13), so a forged
-announcement makes Make read the true state and nothing else.
+announcement can repeat a real message but cannot supply false data (T15 in
+[`stride.md`](stride.md)).
 
 **The AI provider sees aggregates, but not only numbers.** `/api/metrics`
 sends no email addresses, order rows or customer references. In v2 it does
@@ -133,12 +134,33 @@ send the client's name, the titles of the actions closed that month and the
 alert messages, which quote action titles. Those titles are text that people
 typed. In v1 that text was kept out of the prompt; in v2 it is fenced off as
 data and the output is only a draft (T20 in [`stride.md`](stride.md)). A1
-sends the prospect's email to the AI provider as well (F6).
+sends the prospect's email, partly masked, to the AI provider as well (F6).
 
-## To check
+## Checked in Make (item 127)
 
-- What exactly A1 passes to the AI step on F6 (subject only, or subject and
-  text). `automation-01.md` does not describe the AI step yet (Sheet item 23).
-- Whether the Make scenarios behind F10 and F12 check the `X-Signature` the
-  outbox sends.
-- What A2–A5 write to the run log (F17), field by field.
+Read from the live scenarios, the run-log rows and the Sheets' sharing settings
+on 20 December 2026 (Claude Code, read only; nothing was changed).
+
+- **F6, what A1 sends to the AI step:** the first 100 characters of the subject,
+  as written, and the first 2,000 characters of the text, with email addresses
+  and phone numbers masked. The sender's address is not added. Names, and
+  anything typed in the subject, are not masked.
+- **F10 and F12, the signature:** the outbox signs every announcement, but
+  neither A3 nor A4 checks `X-Signature`. What that allows, and the decision to
+  accept it, is T15 in [`stride.md`](stride.md).
+- **F17, what A2 to A5 write to the run log:** six columns, `logged_at_utc`,
+  `scenario`, `step`, `outcome`, `detail` and `execution_id`. Only `detail`
+  changes in kind:
+
+  | Automation | What `detail` holds |
+  |---|---|
+  | A2 | Store name and date, batch id, the app's answer code and reason |
+  | A3 | The alert's id, such as `alert:3:action:6:window_ended`, and the result |
+  | A4, A4c | Action number and its status, or the days it has been waiting |
+  | A5 | Client name and month, the app's answer code, or why no draft was made |
+
+  No person's name, email address or customer code was found in the 348 rows
+  logged so far. A refusal can also copy the start of an unexpected answer, such as an error
+  page.
+- **F8, who can open the feed Sheet:** only its owner, Carlos. The same is true
+  of the run log and of A1's log.
