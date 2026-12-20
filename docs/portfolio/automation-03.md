@@ -97,8 +97,11 @@ and Gmail: personal data of the team, used for their work.
 
 **Credentials.** One secret for this automation (`below_target_alert`): it may read the metrics and
 flags and record alerts, nothing else. Stored in a Make team variable (same decision as
-automation 2). The webhook itself is not signed by the app; a forged call to it can only make Make
-ask the app again, with its own signed request, for the real flags.
+automation 2). The app signs the announcement it sends to the webhook, but this scenario does not
+check that signature (read in Make on 20 December 2026). A forged call can only make Make ask the
+app, with its own signed request, for real flags: at worst it sends a real alert for another client
+or an older month. Accepted while the data is fictional (item 127; T15 in
+[`stride.md`](../design/stride.md)).
 
 ## 5 · Known weak points (facts)
 
