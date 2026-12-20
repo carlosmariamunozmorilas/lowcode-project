@@ -105,11 +105,10 @@ tests · security · running live. Optionally one line: "What the AI got wrong."
 
 **Facts to draw on:**
 
-- Tests: 225 on 15 Dec; count again on
+- Tests: 311 on 20 Dec; count again on
   the day with `python -m pytest`.
 - Security: Bandit, Semgrep and pip-audit, before and after
-  (`security/`, `docs/security-report.md`). Most of it is on unmerged PRs
-  (#44, #48–#56): merge before quoting numbers.
+  (`security/`, `docs/security-report.md`, Summary table, 20 Dec).
 - Running live: depends on Session 10 (6 Jan); success criteria B1–B3 in
   [`../success-criteria.md`](../success-criteria.md).
 - AI failures you could pick one from (✍️ say it yourself, one sentence):
