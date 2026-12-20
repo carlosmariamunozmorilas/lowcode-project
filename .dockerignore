@@ -32,4 +32,5 @@ prompts
 .claude
 Dockerfile
 docker-compose.yml
+docker-compose.prod.yml
 .dockerignore

@@ -1,0 +1,36 @@
+# Scaling v2 on the public server, on top of docker-compose.yml (item 84).
+# The server's .env sets COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml,
+# so a plain `docker compose up -d --build` uses both files.
+# The app does not start if a required value is missing: see docs/deployment.md.
+
+services:
+  web:
+    image: scaling-web
+    restart: unless-stopped
+    # Only Caddy is public; port 5000 stays inside the server.
+    ports: !override
+      - "127.0.0.1:5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set it in .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set it in .env}
+      SESSION_COOKIE_SECURE: "1"
+      OUTBOX_SECRET: ${OUTBOX_SECRET:?set it in .env}
+      API_SECRET_SHOP_INTAKE: ${API_SECRET_SHOP_INTAKE:?set it in .env}
+      API_SECRET_BELOW_TARGET_ALERT: ${API_SECRET_BELOW_TARGET_ALERT:?set it in .env}
+      API_SECRET_APPROVAL_ROUTING: ${API_SECRET_APPROVAL_ROUTING:?set it in .env}
+      API_SECRET_REPORT_DRAFT: ${API_SECRET_REPORT_DRAFT:?set it in .env}
+      MAKE_WEBHOOK_DATA_LOADED: ${MAKE_WEBHOOK_DATA_LOADED:-}
+      MAKE_WEBHOOK_ACTIONS: ${MAKE_WEBHOOK_ACTIONS:-}
+  # HTTPS: gets and renews the certificate for SITE_HOST by itself.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${SITE_HOST:?set it in .env} --to web:5000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddydata:/data
+
+volumes:
+  caddydata:
