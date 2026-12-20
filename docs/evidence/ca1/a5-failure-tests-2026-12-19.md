@@ -64,8 +64,9 @@ supplied, and all of them were there. In cases 3 and 5 the only number not found
 | 10, the app refuses the draft | `REFUSED` row, **team warned** | the same run |
 | 13, the email fails, for two stores | Two `ERROR` rows, two warnings, **both drafts saved** | the same run |
 
-Case 9 was not repeated: it takes the same path as 10. The nine warnings of both rounds are in the Sent folder of the second mailbox. **Their
-arrival in the team's inbox has not been checked yet.**
+Case 9 was not repeated: it takes the same path as 10. The nine warnings of both rounds left from the second mailbox and
+**reached the team's inbox**, not spam, and so did the warning of the real run below (checked on 20 December):
+[`a5-team-warnings-received.jpg`](img/a5-team-warnings-received.jpg).
 
 ## The real A5, after the fixes
 

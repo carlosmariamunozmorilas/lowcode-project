@@ -89,7 +89,8 @@ email did not work, because the team variable still held an older temporary addr
 - After test 8's fix, Make shows the run as "success". The team's email and the log row are the only signal.
 - If the fallback mailbox fails too, the team is not told. This was not tested.
 - **Received emails.** The refusal summaries are in the team's inbox, as Gmail's own answer in Make shows. The three warnings
-  from the fallback mailbox were sent, but their arrival in the team's inbox has not been checked yet.
+  from the fallback mailbox are there too, not in spam (checked on 20 December):
+  [`a2-a3-team-warnings-received.jpg`](img/a2-a3-team-warnings-received.jpg).
 
 ## Not tested
 

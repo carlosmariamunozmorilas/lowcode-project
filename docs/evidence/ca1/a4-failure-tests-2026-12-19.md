@@ -86,8 +86,9 @@ announced to Make on any refusal.
 | 11, app not answering, A4 | `ERROR` row, warning from the second mailbox | `0de4a7e4447f440d87d4eae583d8b5d5` |
 | 16, app not answering, A4c | `ERROR` row, warning from the second mailbox | `01cf303231aa49138743000236566bef` |
 
-Cases 4 and 5 were not repeated: 4 takes the same path as 3, and nothing changed for 5. The nine warnings are in the Sent folder of the
-second mailbox. **Their arrival in the team's inbox has not been checked yet.**
+Cases 4 and 5 were not repeated: 4 takes the same path as 3, and nothing changed for 5. The nine warnings left from the second
+mailbox and **reached the team's inbox**, not spam (checked on 20 December):
+[`a4-team-warnings-received.jpg`](img/a4-team-warnings-received.jpg).
 
 ## The real A4 and A4c, after the fixes
 
