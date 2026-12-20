@@ -20,20 +20,34 @@ SQLite file, so the file needs a disk that outlives the container.
 **Recommended: A, the Micro instance ($7).** B would need a different database, which the project rules exclude. This changes
 the plan in `week10-forum-posts.md` (container service, Micro, $10). *Confirm with Matt on 6 January.*
 
-**✍️ Carlos's decision:** ______
+**Carlos's decision, 20 December 2026:** A, the Micro instance, with the free `sslip.io` name and a clean demo database. It
+replaces the choice of 12 December (container service), because the data must survive a new deployment.
 
 The rest of this guide is for option A.
 
 ## 2 · Before you start
 
-- [ ] The pull requests you want live are merged into `main` and the tests pass. Pull requests 53 (sign-in limits) and 55 (https-only
-      webhooks) matter most for a public address. If 49, 50 or 53 are merged, read their notes: they add schema files.
+- [ ] The pull requests you want live are merged into `main` and the tests pass.
 - [ ] AWS CLI signed in as an IAM user, never the root account (item 82).
 - [ ] The AWS account can use Lightsail. The Free plan is "Limited to select services only" [4], and I could not confirm
       that Lightsail is one of them or that the credits cover it.
 - [ ] A host name for HTTPS. Caddy needs a name that points at the server [5]. Use your own domain, or a free service such
       as `sslip.io`, which turns an IP address into a name (`3-250-1-2.sslip.io`). The free option is not tested.
 - [ ] The budget alert is on.
+
+**The IAM user**, made once by Carlos in the AWS website (IAM, then Users, then Create user): name `scaling-deploy`, with console
+access and two permissions. One is the AWS policy `SignInLocalDevelopmentAccess`, which `aws login` needs [8]. The other is an inline
+policy that allows Lightsail and nothing else:
+
+```json
+{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "lightsail:*", "Resource": "*"}]}
+```
+
+Sign out of the root user, then sign in from the laptop. The browser opens, and no permanent key is saved on the laptop:
+
+```powershell
+aws login --region eu-west-1
+```
 
 Check the account. The first command must **not** end in `:root`:
 
@@ -135,39 +149,9 @@ nano .env
 | `API_SECRET_SHOP_INTAKE`, `API_SECRET_BELOW_TARGET_ALERT`, `API_SECRET_APPROVAL_ROUTING`, `API_SECRET_REPORT_DRAFT` | The same four values that Make has |
 | `MAKE_WEBHOOK_DATA_LOADED`, `MAKE_WEBHOOK_ACTIONS` | Leave out until step 7 |
 
-**5.2 · Production file.** Create `docker-compose.prod.yml` next to `docker-compose.yml`, or commit it beforehand. The app does
-not start if a required value is missing:
-
-```yaml
-services:
-  web:
-    image: scaling-web
-    restart: unless-stopped
-    ports: !override
-      - "127.0.0.1:5000:5000"
-    environment:
-      SECRET_KEY: ${SECRET_KEY:?set it in .env}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:?set it in .env}
-      OUTBOX_SECRET: ${OUTBOX_SECRET:?set it in .env}
-      API_SECRET_SHOP_INTAKE: ${API_SECRET_SHOP_INTAKE:?set it in .env}
-      API_SECRET_BELOW_TARGET_ALERT: ${API_SECRET_BELOW_TARGET_ALERT:?set it in .env}
-      API_SECRET_APPROVAL_ROUTING: ${API_SECRET_APPROVAL_ROUTING:?set it in .env}
-      API_SECRET_REPORT_DRAFT: ${API_SECRET_REPORT_DRAFT:?set it in .env}
-      MAKE_WEBHOOK_DATA_LOADED: ${MAKE_WEBHOOK_DATA_LOADED:-}
-      MAKE_WEBHOOK_ACTIONS: ${MAKE_WEBHOOK_ACTIONS:-}
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    command: caddy reverse-proxy --from ${SITE_HOST:?set it in .env} --to web:5000
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - caddydata:/data
-
-volumes:
-  caddydata:
-```
+**5.2 · Production file.** [`docker-compose.prod.yml`](../docker-compose.prod.yml) is in the repository. It adds Caddy for
+HTTPS, closes port 5000 to the internet, restarts the containers with the server and marks the session cookie as "HTTPS
+only". The app does not start if a required value is missing.
 
 ## 6 · Start and check
 
@@ -253,11 +237,12 @@ On the laptop, 19 December 2026, in a separate Docker project that was deleted a
 | A badly signed request to the API | 401 |
 | Memory in use | About 68 MB for the app and 17 MB for Caddy |
 
+Rehearsed again on 20 December with the committed `docker-compose.prod.yml`: `http://` goes to `https://`; the session cookie is
+marked `Secure`; the new password signs in and the old default one does not (401); `/clients/999` gives 404 to a signed-in
+user; a mark in the database is still there after `--force-recreate`.
+
 **Not tested:** every AWS command, the Ubuntu installation, the real certificate, building on a 1 GB server, going back to an
 older version of the code, and Make calling the deployed app.
-
-**Known gap:** the app does not mark its session cookie as "HTTPS only" (`SESSION_COOKIE_SECURE`). Caddy sends visitors to
-HTTPS, but the setting should be added before the address is shared.
 
 ## 10 · Switch everything off
 
@@ -299,3 +284,4 @@ aws lightsail delete-instance-snapshot --region eu-west-1 --instance-snapshot-na
 5. Caddy, Automatic HTTPS: https://caddyserver.com/docs/automatic-https
 6. Docker, Install on Ubuntu: https://docs.docker.com/engine/install/ubuntu/
 7. AWS, Lightsail FAQ: https://aws.amazon.com/lightsail/faq/
+8. AWS, Sign in with console credentials: https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html (read 20 December 2026)

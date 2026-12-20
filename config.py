@@ -73,6 +73,8 @@ def load(overrides: dict | None = None) -> dict:
         "MAX_CONTENT_LENGTH": 10_000_000,       # an upload; the API has its own, lower limit
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
+        # On in docker-compose.prod.yml; off on the laptop, which has no HTTPS.
+        "SESSION_COOKIE_SECURE": os.environ.get("SESSION_COOKIE_SECURE") == "1",
     }
     if overrides:
         settings.update(overrides)
