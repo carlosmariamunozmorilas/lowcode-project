@@ -451,8 +451,12 @@ CHECK to an existing table without rebuilding it.
 - **Kept:** `orders.external_id` and `refunds.external_id` are UNIQUE across all
   stores, not per store. Two stores that both had an order "1001" could not both
   be loaded. The intake expects the platform's own order id, which is unique
-  across stores, not the number the shopper sees. ✍️ *Carlos: the reason in
-  your words (item 39).*
+  across stores, not the number the shopper sees.
+  **Carlos's reason (21 December):** one number must identify one order, also in
+  reports and integrations that bring together data from several stores. The cost
+  is that every store must share the same numbering rule. If those integrations
+  always identified an order by store and number, uniqueness inside each store
+  would be enough.
 - **Changed:** `clients.roi_target` must be greater than 0 (triggers
   `clients_roi_target_insert` / `_update`).
 - **Changed:** `plan_templates.lifecycle_stage`, `components.discipline` and
@@ -460,7 +464,17 @@ CHECK to an existing table without rebuilding it.
   table checks (triggers `plan_templates_stage_*`, `components_lists_*`).
 - **Kept:** dates are not format-checked in the database, except
   `component_months.month`. The API checks the shape of every date it receives
-  (`routes/api.py`). ✍️ *Carlos: the reason in your words (item 39).*
+  (`routes/api.py`), and since 21 December that the day exists.
+  **Carlos's reason (21 December):** checking dates in the API is enough only if
+  every write goes through it. An import, a script or a direct change to the
+  database could skip that check, so this is not a guarantee of the database. The
+  other ways in must be controlled too, or the rule added there.
+  **Tested and fixed on 21 December.** The CSV import already checked for a real
+  calendar date (`shop_import.py`). The other two ways in did not: the API
+  accepted `2026-99-99`, and the action form saved `banana` as a window date, so
+  that action's page then failed. Both now refuse a date that does not exist
+  (`routes/api.py`, `routes/actions.py`; tests named `item39`). A script or a
+  direct change to the database can still skip the check.
 
 ## Health check (`tools/check_db.py`, 14 November)
 
@@ -476,8 +490,11 @@ Run on a freshly generated demo database with `--src .`; the full output is in
   46, 48). In every one, what the f-string inserts is a **column or table
   name taken from a fixed list in the code** (`TEXT_FIELDS`, `MONEY_FIELDS`,
   `CLIENT_TEXT`, a test's table list); the values always go in through `?`
-  placeholders. ✍️ *Carlos to decide and explain: keep them, with that reason,
-  or rewrite them as fixed SQL so the tool reports none.*
+  placeholders. **Kept (Carlos, 14 December, item 37). His reason (21
+  December):** only because the column names come from a fixed list the
+  application allows; no user can enter a name of their own, and the values go in
+  as parameters. SQL parameters do not protect identifiers, so if a column name
+  could ever arrive unchecked from a request, these lines would have to change.
 - ✅ `assignments` had **no primary key** in 002 (its rows were kept unique by
   `UNIQUE (action_id, customer_ref)`). Fixed 14 December (item 34) by
   `schema/003_assignments_primary_key.sql`: `PRIMARY KEY (action_id, customer_ref)`.
@@ -493,11 +510,26 @@ Run on a freshly generated demo database with `--src .`; the full output is in
   - `components`: one action becoming at most one component was **not added**.
     The app deliberately lets two components share a pilot and its benefit key
     (test `test_review_a_second_component_sharing_a_key_records_its_cost`;
-    spec v2 §4, each benefit counted once). ❓ *Open for Carlos.*
+    spec v2 §4, each benefit counted once). **Still open (Carlos, 21
+    December):** if two components share a pilot, counting the full benefit in
+    each one would double it. Before the calculation is closed, he must decide
+    whether the benefit belongs to the pilot and is counted once, or how it is
+    split between components, and then apply that rule consistently in the ROI.
+    *What the app does today (tested 21 December):* the benefit is counted once
+    only when both components carry the same `benefit_key`. That field is
+    optional: with it empty, a €53 benefit was counted twice (€106).
   - `actions`, `outbound_events`, `plan_templates`: **kept** — two actions may
     share a title; each announcement to Make is its own row; plan templates are
-    reference data checked when loaded. ✍️ *Carlos: the reasons in your words
-    (item 39).*
+    reference data checked when loaded.
+    **Carlos's reason (21 December):** a uniqueness rule is not added only because
+    two rows may look the same; an action title can be repeated legitimately. But
+    it must be defined when an announcement to Make is a retry of the same one,
+    and when a plan template is really a duplicate. Until those business rules are
+    set, he does not claim that having no constraint on the three tables is right.
+    *What the app does today:* a retry sends the same row again with the same
+    `id` (`outbox.py`); a template is the same one when its `id` (1 to 72) is the
+    same, and loading it again updates it (`db.py`). The 72 titles are all
+    different today, but nothing enforces it.
 - ⚠ No `schema_migrations` table: the schema is applied with
   `flask --app app init-db`, not the kit's `migrate.py` (decision 12A). Since
   003, `PRAGMA user_version` records the last file applied (6 after
@@ -527,4 +559,5 @@ random key (by design, since Week 3).
 | 4 Nov | A rejected shop-data batch frees its `external_id` (partial unique index, accepted rows only) | A corrected batch could not be resent under the same id after its first copy was rejected |
 | 4 Nov | `actions.scope_channel`, with a CHECK that it goes with a before/after comparison | A media action's saving was measured on the whole store, so it showed as zero |
 | 14 Nov | The webhook rejects malformed rows before anything is written, and caps long ids and text (`routes/api.py`) | 30 bad-input tests: 11 inputs crashed the app with a 500, and 100,000-character values were accepted |
-| ✍️ | *Session 5 findings, to add after the predict-then-prove tests* | |
+| 14 Dec | Nothing in the app: it already switches foreign keys on in every connection | The predict-then-prove tests: with foreign keys off, deleting one store left 7,881 broken rows, more than Carlos expected; with them on, the same delete was refused |
+| 21 Dec | The action form and the API refuse a date that does not exist | Checking Carlos's answer on dates (item 39): an invalid window date was saved and the action's page then failed |

@@ -466,3 +466,38 @@ def test_deactivated_client_leaves_the_portfolio(client, app_conn):
     page = client.get("/").data.decode()
     assert "Other Store" not in page and "Luna Test" in page
     assert client.get(f"/clients/{OTHER}").status_code == 404
+
+
+@pytest.mark.parametrize("field", ["window_start", "window_end"])
+@pytest.mark.parametrize("value", ["banana", "2026-99-99", "2026-02-30", "20261001"])
+def test_item39_an_edit_with_a_date_that_does_not_exist_is_refused(client, app_conn, field, value):
+    action = add_action(app_conn)
+    app_conn.commit()
+    login(client, CONSULTANT)
+    before = tuple(app_conn.execute("SELECT * FROM actions WHERE id = ?", (action,)).fetchone())
+    response = post(client, f"/actions/{action}/edit", {"title": "Changed", field: value})
+    assert response.status_code == 400
+    assert b"must be a real date" in response.data
+    row = app_conn.execute("SELECT * FROM actions WHERE id = ?", (action,)).fetchone()
+    assert tuple(row) == before
+    assert client.get(f"/actions/{action}").status_code == 200
+
+
+def test_item39_a_new_action_with_a_date_that_does_not_exist_is_refused(client, app_conn):
+    login(client, CONSULTANT)
+    response = post(client, "/clients/1/actions/new", {"title": "New", "window_start": "banana"})
+    assert response.status_code == 400
+    assert app_conn.execute("SELECT COUNT(*) FROM actions").fetchone()[0] == 0
+
+
+def test_item39_real_dates_and_an_empty_window_are_saved(client, app_conn):
+    action = add_action(app_conn)
+    app_conn.commit()
+    login(client, CONSULTANT)
+    for start, end in (("2028-02-29", "2028-03-31"), ("", "")):
+        window = {"window_start": start, "window_end": end}
+        assert post(client, f"/actions/{action}/edit", window).status_code == 302
+        row = app_conn.execute(
+            "SELECT window_start, window_end FROM actions WHERE id = ?", (action,)
+        ).fetchone()
+        assert tuple(row) == (start or None, end or None)
