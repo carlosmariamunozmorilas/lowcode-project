@@ -356,7 +356,9 @@ setup cost since each component started.
 belongs to. Within a client and month, at most one `component_months` row may
 carry a `measured_benefit_eur` for a given `benefit_key` — enforced with a
 partial unique index. Two components that contribute to the same outcome share
-the key; one carries the benefit, the other records cost only.
+the key; one carries the benefit, the other records cost only. When the key is
+empty, the benefit belongs to the pilot: components from the same action share
+it (decided 21 December, item 39).
 
 **Six classes of metric**, each with a fixed role, for one client and month:
 

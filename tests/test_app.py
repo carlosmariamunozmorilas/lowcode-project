@@ -16,6 +16,7 @@ from conftest import (
     ready_action,
 )
 
+import measure
 import routes.actions
 
 
@@ -501,3 +502,32 @@ def test_item39_real_dates_and_an_empty_window_are_saved(client, app_conn):
             "SELECT window_start, window_end FROM actions WHERE id = ?", (action,)
         ).fetchone()
         assert tuple(row) == (start or None, end or None)
+
+
+def test_item39_a_pilot_without_a_benefit_key_is_counted_once(client, app_conn):
+    """The benefit belongs to the pilot, not to each component (Carlos, 21 December)."""
+    from conftest import add_order, assign_customers
+
+    pilot = add_action(app_conn, comparison="holdout", status="closed")
+    other = add_action(app_conn, comparison="holdout", status="closed")
+    for action, buyer, control in ((pilot, "T1", "C1"), (other, "T2", "C2")):
+        assign_customers(app_conn, action, [buyer], [control], day="2026-08-03")
+        add_order(app_conn, "2026-08-10", buyer)
+    components = [_component(app_conn, origin=origin) for origin in (pilot, pilot, other)]
+    app_conn.execute("UPDATE components SET benefit_key = NULL")
+    app_conn.commit()
+    login(client, CONSULTANT)
+    for component in components:
+        month = {"month": "2026-08", "operating_cost_eur": "10"}
+        post(client, f"/components/{component}/months", month)
+    rows = app_conn.execute(
+        "SELECT measured_benefit_eur AS benefit, operating_cost_eur AS cost "
+        "FROM component_months ORDER BY component_id"
+    ).fetchall()
+    assert [r["cost"] for r in rows] == [10, 10, 10]
+    assert rows[0]["benefit"] > 0 and rows[1]["benefit"] is None
+    assert rows[2]["benefit"] > 0  # a different pilot keeps its own benefit
+    store = app_conn.execute("SELECT * FROM clients WHERE id = ?", (LUNA,)).fetchone()
+    result = measure.system_month(app_conn, store, "2026-08")
+    assert result.benefit_eur == rows[0]["benefit"] + rows[2]["benefit"]
+    assert result.cost_eur == 30
