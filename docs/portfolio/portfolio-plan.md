@@ -96,8 +96,8 @@ Platform: **Make**. Free tier allows multi-step scenarios and 1,000 operations a
 **Week 4 · 4 November** · full entry: [`automation-01.md`](automation-01.md)
 
 **Replaces:** reading the inquiry inbox and writing each first reply by hand —
-who the agency is, how it works, when to meet, what to prepare. *(Who, how
-many a week, how many minutes — yours to fill.)*
+who the agency is, how it works, when to meet, what to prepare. Who, how
+often and how long: the assumptions in §1 of the full entry.
 
 **Scenario** (built 4 November, inactive): Make custom mailhook (instant) →
 settings and safe fields → filter out auto-replies, `noreply` senders and the
@@ -124,7 +124,7 @@ as marketing consent.
 ## Automation 2 — Shop data intake · *scheduled*
 **Week 5 · 11 November** *(moved from Week 4 on 4 November)*
 
-**Replaces:** every morning, for each client, exporting yesterday's orders, sessions and ad spend from the store platform, the analytics tool and the ad accounts, and pasting them into each client's reporting sheet by hand. *(Who, which platforms, how many clients, how many minutes — yours to fill.)*
+**Replaces:** every morning, for each client, exporting yesterday's orders, sessions and ad spend from the store platform, the analytics tool and the ad accounts, and pasting them into each client's reporting sheet by hand. Who, how often and how long: the assumptions in §1 of [`automation-02.md`](automation-02.md).
 
 **Where the data comes from:** the client stores are fictional. A generator script writes each store's daily rows into a Google Sheet, one tab per data type, as a store platform's export would. The automation does not know or care that the rows are generated — which is the point: replacing the Sheet with a real export later changes nothing downstream.
 
