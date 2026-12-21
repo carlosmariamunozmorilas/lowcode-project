@@ -526,12 +526,16 @@ Run on a freshly generated demo database with `--src .`; the full output is in
     **Carlos's reason (21 December):** a uniqueness rule is not added only because
     two rows may look the same; an action title can be repeated legitimately. But
     it must be defined when an announcement to Make is a retry of the same one,
-    and when a plan template is really a duplicate. Until those business rules are
-    set, he does not claim that having no constraint on the three tables is right.
-    *What the app does today:* a retry sends the same row again with the same
-    `id` (`outbox.py`); a template is the same one when its `id` (1 to 72) is the
-    same, and loading it again updates it (`db.py`). The 72 titles are all
-    different today, but nothing enforces it.
+    and when a plan template is really a duplicate.
+    **Rules confirmed by Carlos, 21 December:**
+    - An announcement is a **retry** when it carries the same `id`. A failed one
+      is sent again as the same row (`outbox.py`). Make does not check for
+      repeats, so an announcement it received twice could run twice.
+    - A plan template is **the same one** when it has the same `id` (1 to 72),
+      even if its title changes. Loading it again updates it (`db.py`).
+
+    In both tables the `id` is the primary key, so the database already refuses a
+    second row with the same one. No other constraint is needed for these rules.
 - ⚠ No `schema_migrations` table: the schema is applied with
   `flask --app app init-db`, not the kit's `migrate.py` (decision 12A). Since
   003, `PRAGMA user_version` records the last file applied (6 after
