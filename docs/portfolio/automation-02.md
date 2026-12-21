@@ -29,12 +29,14 @@ the numbers fall behind.
 | How long it takes | about 10 minutes of active work per load *(assumed)* |
 | What goes wrong today | days missed, incomplete files, and totals that do not match the export *(assumed)* |
 | How it is noticed | by comparing the number of orders and the revenue with the export's totals |
-| How it is resolved | download the export again, correct the row or file, and load the whole day again |
+| How it is resolved | download the export again, correct the row or file, and load the whole day again: about 15 more minutes *(assumed)* |
 
 **Planning assumptions, not measurements (21 December).** The agency and its stores
 are fictional, so nobody has timed this work. Carlos wrote the statement; Claude Code
-proposed the figures. On them, loading takes about 3.5 hours a week (3 stores × 7 days
-× 10 minutes). Failures and the time to resolve them will be recorded, to measure the
+proposed the figures, and he accepted them. On these figures, loading takes about 3.5
+hours a week (3 stores × 7 days × 10 minutes). That is about 70 minutes per store, which
+fits the project's assumption of about three hours a week per client for approvals, data
+and reports ([`user-group.md`](../design/user-group.md)). Failures and the time to resolve them will be recorded, to measure the
 real benefit of automating it.
 
 **Why a schedule.** The data arrives in daily batches at a known time; nothing is gained by reacting
