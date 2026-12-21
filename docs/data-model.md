@@ -510,14 +510,16 @@ Run on a freshly generated demo database with `--src .`; the full output is in
   - `components`: one action becoming at most one component was **not added**.
     The app deliberately lets two components share a pilot and its benefit key
     (test `test_review_a_second_component_sharing_a_key_records_its_cost`;
-    spec v2 §4, each benefit counted once). **Still open (Carlos, 21
-    December):** if two components share a pilot, counting the full benefit in
-    each one would double it. Before the calculation is closed, he must decide
-    whether the benefit belongs to the pilot and is counted once, or how it is
-    split between components, and then apply that rule consistently in the ROI.
-    *What the app does today (tested 21 December):* the benefit is counted once
-    only when both components carry the same `benefit_key`. That field is
-    optional: with it empty, a €53 benefit was counted twice (€106).
+    spec v2 §4, each benefit counted once). **Decided by Carlos, 21
+    December:** the benefit belongs to the pilot and is counted once; it is not
+    split between components. If two components share a pilot, counting the full
+    benefit in each one would double it.
+    **Fixed the same day:** the app counted it once only when both components
+    carried the same `benefit_key`, which is optional; with it empty, a €53
+    benefit was counted twice (€106). Now an empty key means the pilot itself,
+    stored in the month's row as `action:<id>`: the first component recorded
+    carries the benefit, the others their cost only (`routes/components.py`,
+    test `test_item39_a_pilot_without_a_benefit_key_is_counted_once`).
   - `actions`, `outbound_events`, `plan_templates`: **kept** — two actions may
     share a title; each announcement to Make is its own row; plan templates are
     reference data checked when loaded.
@@ -560,4 +562,5 @@ random key (by design, since Week 3).
 | 4 Nov | `actions.scope_channel`, with a CHECK that it goes with a before/after comparison | A media action's saving was measured on the whole store, so it showed as zero |
 | 14 Nov | The webhook rejects malformed rows before anything is written, and caps long ids and text (`routes/api.py`) | 30 bad-input tests: 11 inputs crashed the app with a 500, and 100,000-character values were accepted |
 | 14 Dec | Nothing in the app: it already switches foreign keys on in every connection | The predict-then-prove tests: with foreign keys off, deleting one store left 7,881 broken rows, more than Carlos expected; with them on, the same delete was refused |
+| 21 Dec | A pilot's benefit is counted once also when the benefit key is empty (`routes/components.py`) | Checking Carlos's answer on shared pilots (item 39): two components without a key each counted the same €53 |
 | 21 Dec | The action form and the API refuse a date that does not exist | Checking Carlos's answer on dates (item 39): an invalid window date was saved and the action's page then failed |

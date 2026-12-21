@@ -154,16 +154,17 @@ def record_month(component_id):
         # Each benefit is counted once: when another component already carries
         # this benefit for the month, this one records its cost and hours only.
         # (Found by the 2 November code review: refusing the whole month lost
-        # the cost.)
+        # the cost.) With no key, the benefit belongs to the pilot (item 39).
+        benefit_key = component["benefit_key"] or (origin and f"action:{origin['id']}")
         shared = (
             benefit is not None
-            and component["benefit_key"]
+            and benefit_key
             and conn.execute(
                 """SELECT 1 FROM component_months cm
                WHERE cm.client_id = ? AND cm.month = ? AND cm.benefit_key = ?
                  AND cm.measured_benefit_eur IS NOT NULL AND cm.component_id <> ?
                  AND NOT EXISTS (SELECT 1 FROM component_months n WHERE n.supersedes_id = cm.id)""",
-                (component["client_id"], month, component["benefit_key"], component_id),
+                (component["client_id"], month, benefit_key, component_id),
             ).fetchone()
         )
         if shared:
@@ -182,7 +183,7 @@ def record_month(component_id):
                     hours,
                     benefit,
                     confidence,
-                    component["benefit_key"],
+                    benefit_key,
                     runs,
                     failed,
                     freed,
