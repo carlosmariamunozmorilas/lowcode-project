@@ -35,7 +35,7 @@ changed to match how this repository already works; each change is marked
 | Password storage | Werkzeug scrypt (recorded in the specification, 28 Oct) | Passwords must not be stored in readable form. A slow, irreversible hash lets the app check them at sign-in without keeping the original text, and makes them harder to recover if someone gets hold of the database |
 | Missing costs | stay missing (NULL) and mark a result incomplete; never counted as zero | An empty cost means we do not know it, not that it is 0. Counted as 0, the ROI could be artificially inflated or impossible to calculate, because the cost is part of the formula |
 | A rejected shop-data batch | frees its `external_id`; only an accepted batch holds it (4 Nov) | A rejected batch never became part of the valid data, so it must not hold its identifier for good. Freeing it lets the batch be corrected and sent again under the same identifier; the rejected attempt and its cause are kept, so it can be traced |
-| Where the automations' signing keys live in Make | Team variables (readable in Make), one key per automation with its own permissions, plus the mitigations in `docs/portfolio/automation-strategy.md` (16 Nov, confirmed 17 Nov) | ✍️ |
+| Where the automations' signing keys live in Make | Team variables (readable in Make), one key per automation with its own permissions, plus the mitigations in `docs/portfolio/automation-strategy.md` (16 Nov, confirmed 17 Nov, kept with limits 21 Dec) | Variables the whole team can read are an excessive risk: anyone with access can use or copy the keys. They stay for this submission only with limits (who can see them, rotation), recorded as a limitation; the next step is a secrets mechanism with restricted access |
 
 ## Technology
 

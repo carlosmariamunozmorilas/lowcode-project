@@ -124,8 +124,8 @@ or an older month. Accepted while the data is fictional (item 127; T15 in
   the router had no route for it (seen 30 times on 13 December; see §6). **Changed the same day
   (decision 137):** a third route at step 7 (step 11, `200` → log `KNOWN`, no email). Tested the
   same night (§6).
-- Confirmed on 13 December: the signature matches (the app accepted the alert). Still unchecked:
-  whether the key shows in Make's execution log.
+- Confirmed on 13 December: the signature matches (the app accepted the alert). On 19 December
+  the key was not in the request records read in Make; the signature is ([facts](ca1-data-handling-facts.md)).
 
 ## 6 · Runs
 
