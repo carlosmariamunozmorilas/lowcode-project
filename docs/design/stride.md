@@ -75,7 +75,7 @@ boundary-crossing flow to the API.
 
 | ID | STRIDE | Where | Threat | Mitigation | Status |
 |---|---|---|---|---|---|
-| T25 | Information disclosure · Elevation of privilege | F18, then F9–F14 | Someone gets into the Make account and reads the four API secrets, which Make stores unencrypted in team variables | One secret per automation, each limited to its own scope (T13); secrets out of the repository; Carlos's decision of 16 November to keep them in team variables; 2FA on Make; only one member in the team | Scopes **built**. 2FA and team membership: **Open** (Sheet item 24) |
+| T25 | Information disclosure · Elevation of privilege | F18, then F9–F14 | Someone gets into the Make account and reads the four API secrets, which Make stores unencrypted in team variables | One secret per automation, each limited to its own scope (T13); secrets out of the repository; Carlos's decision of 16 November to keep them in team variables, reviewed 21 December: kept with limits for this submission, recorded as a limitation; 2FA on Make; only one member in the team | Scopes **built**. 2FA and team membership: **Open** (Sheet item 24) |
 
 ## What this table does not cover yet
 

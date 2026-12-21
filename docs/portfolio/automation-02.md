@@ -118,7 +118,7 @@ key, which is why the generator never creates that key (spec v2 §3).
 
 **Credentials.** One secret for this automation only (`shop_intake`), which can send shop data and
 read the client list, nothing else. It is stored in a Make team variable, which Make does not
-encrypt (decision of 16–17 November; the reasoning is in `automation-strategy.md`).
+encrypt (decision of 16–17 November, kept with limits on 21 December; the reasoning is in `automation-strategy.md`).
 
 ## 5 · Known weak points (facts)
 
@@ -147,8 +147,9 @@ encrypt (decision of 16–17 November; the reasoning is in `automation-strategy.
   per run. A text aggregator (step 12) collects the refused batch ids and reasons, and step 11
   sends one email only if there is at least one. Tested with two refusals in one run (§6).
 - Confirmed on 13 December: Make's `sha256(…; "hex"; key)` produces the same signature as the app
-  (no 401), and after the fix the Sheet search finds each day. Still unchecked: whether the key
-  shows in Make's execution log.
+  (no 401), and after the fix the Sheet search finds each day. On 19 December
+  the key was not in the request records read in Make; the signature is
+  ([facts](ca1-data-handling-facts.md)).
 
 ## 6 · Runs
 

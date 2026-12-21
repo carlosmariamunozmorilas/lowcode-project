@@ -71,7 +71,7 @@ flowchart LR
 | One Make webhook per receiving scenario (A3, A4) | Make | Created |
 | Shop-data feed Sheet — one row per store per day (1 Nov 2026 – 31 Jan 2027), with the export's own control totals | Google Sheets, from `scripts/export_shop_feed.py` | Created |
 | Run log Sheet — every scenario writes its outcomes and errors | Google Sheets | Created |
-| Team variables: app URL, team inbox, demo inbox, one HMAC secret per automation | Make | Created; the four secrets are still placeholders. **Carlos's decision (16 Nov, confirmed 17 Nov): the secrets live in Make team variables**, which Make stores unencrypted; see *Credentials* below |
+| Team variables: app URL, team inbox, demo inbox, one HMAC secret per automation | Make | Created; the four secrets were replaced with new keys on 13 Dec. **Carlos's decision (16 Nov, kept with limits 21 Dec): the secrets live in Make team variables**, which Make stores unencrypted; see *Credentials* below |
 | Reachability — Make cannot call `localhost` | hosting | **Tunnel for tests (17 Nov):** a Cloudflare quick tunnel (`cloudflared tunnel --url http://localhost:5000`) gives a public `trycloudflare.com` address, new on every start, so `scaling_app_url` must be updated each time. Checked: a correctly signed `GET /api/clients` through the tunnel returns the three stores; a wrong key gets 401. Permanent address with the Week 10 deploy |
 
 ### Credentials: where the secrets live, and the remaining risk
@@ -94,8 +94,15 @@ flowchart LR
 | RSA signature: private key in Make's keychain, public key in the app | No, for Make → app | New library and API change; Make would still need a readable key to check the app's announcements (A3, A4) |
 | Move off Make | Depends | Rebuild all five automations |
 
-**Decision (Carlos, 16 Nov, confirmed 17 Nov):** team variables, with the mitigations below.
-✍️ *Why — Carlos to write: the trade-off in his own words.*
+**Decision (Carlos, 16 Nov, confirmed 17 Nov, reviewed 21 Dec):** team variables, kept with limits for this project.
+
+**Carlos's reasoning (21 December):** keeping the keys in variables that the whole team can read is an excessive risk:
+anyone with that access can use them or copy them. We must limit who can see them, move them to a secrets mechanism with
+restricted access, and rotate the current keys.
+
+**What that means now.** Make's keychain cannot calculate the signature the app checks (table above), so moving the keys
+means changing the app and the automations and testing them again. For this submission they stay where they are, under
+the limits below, and the risk is recorded as a limitation. Moving them is the next step, not done.
 
 **Mitigations**
 
@@ -104,8 +111,8 @@ flowchart LR
 | Each automation has its own key and only its own permissions (`AUTOMATION_SCOPES` in `config.py`): a leaked A2 key can send shop data and list the stores' ids and names, but cannot read metrics or reviews | Built |
 | Only Carlos is a member of the Make team "CCT APP" | ✍️ to confirm |
 | Two-factor sign-in on Carlos's Make account (the organisation does not enforce it) | ✍️ to confirm |
-| Rotation: generate new keys, update `.env` and the four team variables, restart the app (about 10 minutes, with the local `set-secrets` script) | Procedure ready, not yet rehearsed |
-| Check on the first run whether a key appears in Make's execution logs | To check on the first A2 run |
+| Rotation: generate new keys, update `.env` and the four team variables, restart the app (about 10 minutes, with the local `set-secrets` script) | Done once, 13 December: all four keys. Next rotation agreed 21 December, **not done yet** |
+| Check whether a key appears in Make's execution logs | Checked 19 December: the signature is visible, the key is not in the request records read ([facts](ca1-data-handling-facts.md)) |
 | Secrets never in the repo; GitHub and the Week 8 scanners would flag any that slipped in | In place |
 
 ---
@@ -162,7 +169,7 @@ flowchart LR
 
 | Step | What | Who |
 |---|---|---|
-| 1 | Replace the four placeholder secrets in Make and put the same values in `.env`; add the webhook URLs and `OUTBOX_SECRET` to `.env` | Carlos |
+| 1 | ~~Replace the four placeholder secrets in Make and put the same values in `.env`; add the webhook URLs and `OUTBOX_SECRET` to `.env`~~ Done 13 December | Carlos |
 | 2 | Make the app reachable (deploy or tunnel) and set `scaling_app_url` | Carlos, with help |
 | 3 | Run each scenario once by hand and check the run log: confirms Make's signature matches the app's and that the Sheet search finds each day | together |
 | 4 | ~~Add error routes to A1's AI step, Sheet log and Gmail search~~ Done 19 December | Claude |
