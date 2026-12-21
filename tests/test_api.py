@@ -1,5 +1,6 @@
 """The signed API: spec v2 §11 tests 18–20, 27, 36."""
 
+import pytest
 from conftest import INTAKE, LUNA, OTHER, REPORTER, signed
 
 
@@ -217,3 +218,13 @@ def test_36_report_automation_scope(client, app_conn):
     metrics = signed(client, "/api/metrics?client_id=1&month=2026-10", {}, method="get")
     assert metrics.status_code == 403  # intake may not read
     assert REPORTER  # the report automation's service user exists in the fixture
+
+
+@pytest.mark.parametrize("value", ["2026-99-99", "abcd-ef-gh", "2026-02-30", "2026-10-01banana"])
+def test_item39_a_batch_with_a_date_that_does_not_exist_is_refused(client, app_conn, value):
+    wrong = batch()
+    wrong["orders"][0]["ordered_at"] = value
+    response = signed(client, "/api/events", wrong)
+    assert response.status_code == 422
+    assert response.get_json()["reason"] == "ordered_at must be an ISO date"
+    assert count(app_conn, "orders") == 0

@@ -464,16 +464,17 @@ CHECK to an existing table without rebuilding it.
   table checks (triggers `plan_templates_stage_*`, `components_lists_*`).
 - **Kept:** dates are not format-checked in the database, except
   `component_months.month`. The API checks the shape of every date it receives
-  (`routes/api.py`).
+  (`routes/api.py`), and since 21 December that the day exists.
   **Carlos's reason (21 December):** checking dates in the API is enough only if
   every write goes through it. An import, a script or a direct change to the
   database could skip that check, so this is not a guarantee of the database. The
   other ways in must be controlled too, or the rule added there.
-  **Tested on 21 December, on temporary databases. Open, not fixed yet:**
-  - The CSV import checks for a real calendar date (`shop_import.py`).
-  - The API checks only the position of the dashes: it accepted `2026-99-99`.
-  - The action form does not check: it saved `banana` as a window date, and that
-    action's page then failed with an error.
+  **Tested and fixed on 21 December.** The CSV import already checked for a real
+  calendar date (`shop_import.py`). The other two ways in did not: the API
+  accepted `2026-99-99`, and the action form saved `banana` as a window date, so
+  that action's page then failed. Both now refuse a date that does not exist
+  (`routes/api.py`, `routes/actions.py`; tests named `item39`). A script or a
+  direct change to the database can still skip the check.
 
 ## Health check (`tools/check_db.py`, 14 November)
 
@@ -559,3 +560,4 @@ random key (by design, since Week 3).
 | 4 Nov | `actions.scope_channel`, with a CHECK that it goes with a before/after comparison | A media action's saving was measured on the whole store, so it showed as zero |
 | 14 Nov | The webhook rejects malformed rows before anything is written, and caps long ids and text (`routes/api.py`) | 30 bad-input tests: 11 inputs crashed the app with a 500, and 100,000-character values were accepted |
 | 14 Dec | Nothing in the app: it already switches foreign keys on in every connection | The predict-then-prove tests: with foreign keys off, deleting one store left 7,881 broken rows, more than Carlos expected; with them on, the same delete was refused |
+| 21 Dec | The action form and the API refuse a date that does not exist | Checking Carlos's answer on dates (item 39): an invalid window date was saved and the action's page then failed |

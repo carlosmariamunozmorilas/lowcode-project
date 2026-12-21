@@ -17,7 +17,7 @@ import hmac
 import json
 import math
 import sqlite3
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from flask import Blueprint, current_app, g, jsonify, request
 
@@ -118,6 +118,10 @@ def iso_date(value, name: str) -> str:
     value = text(value, name)
     if len(value) < 10 or value[4] != "-" or value[7] != "-":
         raise ValueError(f"{name} must be an ISO date")
+    try:
+        datetime.fromisoformat(value)  # the day must exist, with or without a time
+    except ValueError:
+        raise ValueError(f"{name} must be an ISO date") from None
     return value
 
 

@@ -7,6 +7,7 @@ owns (status, measured result, decision) are never read from an edit form.
 
 import sqlite3
 from dataclasses import replace
+from datetime import date
 
 from flask import (
     Blueprint,
@@ -58,6 +59,7 @@ MONEY_FIELDS = (
     "hurdle_eur",
 )
 INT_FIELDS = ("post_period_days",)
+DATE_FIELDS = ("window_start", "window_end")
 NOT_NULL_NUMBERS = {
     "setup_cost_eur",
     "setup_hours",
@@ -94,6 +96,14 @@ def get_action(action_id: int, *, write: bool = False) -> sqlite3.Row:
     return action
 
 
+def is_real_date(value: str) -> bool:
+    """A calendar date written YYYY-MM-DD; dates are compared as text, so no other form."""
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def read_form(form) -> dict:
     """The editable fields only. Anything else posted — a status, a result, a
     decision — is ignored, never written (the mass-assignment test)."""
@@ -101,6 +111,9 @@ def read_form(form) -> dict:
     for name in TEXT_FIELDS:
         if name in form:
             values[name] = form.get(name, "").strip() or None
+    for name in DATE_FIELDS:
+        if values.get(name) and not is_real_date(values[name]):
+            raise FormError(f"{name.replace('_', ' ')} must be a real date, like 2026-10-01")
     for name in MONEY_FIELDS + INT_FIELDS:
         if name not in form:
             continue
