@@ -26,10 +26,17 @@ prepare — then repeats it for the next inquiry.
 
 | | |
 |---|---|
-| Who does it | ✍️ *yours to fill — e.g. the founder* |
-| How often | ✍️ *inquiries a week* |
-| How long each reply takes | ✍️ *minutes, including finding times for the call* |
-| How long a prospect waits today | ✍️ *hours or days before the first reply* |
+| Who does it | an account consultant |
+| How often | about 5 inquiries a week *(assumed)* |
+| How long each reply takes | about 15 minutes of active work, including finding times for the call *(assumed)* |
+| How long a prospect waits today | about 1 working day before the first reply *(assumed)* |
+| Active work left with the automation | about 5 minutes per inquiry, to read it and follow up personally *(estimated)* |
+| Wait with the automation | about 1 minute for the first reply *(estimated)* |
+
+**Planning assumptions, not measurements (21 December).** Scaling is fictional, so
+nobody has timed this work. Carlos wrote the statement; Claude Code proposed the
+figures. On them, active work falls from about 75 to 25 minutes a week. Active
+work and waiting time will be measured separately to check the estimate.
 
 **Why it matters to an ecommerce agency.** The first reply sets expectations:
 how the agency works (short, measured pilots judged on the store's own profit),

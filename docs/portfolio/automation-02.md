@@ -24,10 +24,18 @@ the numbers fall behind.
 
 | | |
 |---|---|
-| Who does it | ✍️ |
-| How often | ✍️ *daily, per store* |
-| How long it takes | ✍️ |
-| What goes wrong today | ✍️ *e.g. days missed, a half-copied file* |
+| Who does it | agency operations (the *Admin* role) |
+| How often | one load per store and day, for the 3 stores; weekend days are loaded on Monday *(assumed)* |
+| How long it takes | about 10 minutes of active work per load *(assumed)* |
+| What goes wrong today | days missed, incomplete files, and totals that do not match the export *(assumed)* |
+| How it is noticed | by comparing the number of orders and the revenue with the export's totals |
+| How it is resolved | download the export again, correct the row or file, and load the whole day again |
+
+**Planning assumptions, not measurements (21 December).** The agency and its stores
+are fictional, so nobody has timed this work. Carlos wrote the statement; Claude Code
+proposed the figures. On them, loading takes about 3.5 hours a week (3 stores × 7 days
+× 10 minutes). Failures and the time to resolve them will be recorded, to measure the
+real benefit of automating it.
 
 **Why a schedule.** The data arrives in daily batches at a known time; nothing is gained by reacting
 faster. A fixed run at 06:00 loads yesterday before anyone opens the dashboard.
