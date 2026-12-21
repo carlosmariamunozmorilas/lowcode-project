@@ -72,8 +72,14 @@ be updated or deleted at all (triggers abort the change).
 
 **I chose:** RESTRICT (decided 2 November, confirmed 14 November).
 
-**Because:** ✍️ *Carlos to write, in business terms: who would be upset if a
-deleted client took its actions, results and ROI history with it?*
+**Because:** deleting a store would harm the people who need to look up its
+actions and results. The context of that data would be lost, and orphan records
+could remain: in a test it happened with 7,881 records. So we deactivate the
+store, which prevents its future use without destroying the history.
+
+(The test, with foreign keys switched off:
+[`predict-then-prove.md`](evidence/session05/predict-then-prove.md), test D. The
+app always switches them on, and then the same delete is refused.)
 
 ## Other rules the database enforces
 
@@ -497,6 +503,13 @@ Run on a freshly generated demo database with `--src .`; the full output is in
   003, `PRAGMA user_version` records the last file applied (6 after
   `006_login_limits.sql`), and `flask --app app upgrade-db` brings an older
   database up to date.
+  **Checked on 21 December, on scratch copies:** `init-db` builds the 18 tables
+  with every numbered file applied, loads the 72 plan templates and leaves no
+  broken reference. `migrate.py` only runs the files in `schema/`; it holds no
+  schema changes of its own, so nothing is left out by not using it. It cannot
+  apply these files: with the whole folder it stops at 002 (the retired 001 has
+  already created `users`), and without 001 it stops at 003, which opens its own
+  transaction.
 
 **Restart test (14 November):** a client ("Restart Test Store") added through
 the app on a scratch copy of the demo database was still there after the app
