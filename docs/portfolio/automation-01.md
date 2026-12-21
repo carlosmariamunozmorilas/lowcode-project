@@ -35,7 +35,9 @@ prepare — then repeats it for the next inquiry.
 
 **Planning assumptions, not measurements (21 December).** Scaling is fictional, so
 nobody has timed this work. Carlos wrote the statement; Claude Code proposed the
-figures. On them, active work falls from about 75 to 25 minutes a week. Active
+figures, and he accepted them. The 5 inquiries are one per working day, for a small
+agency with three clients; the project holds no inquiry data to check them against.
+On these figures, active work falls from about 75 to 25 minutes a week. Active
 work and waiting time will be measured separately to check the estimate.
 
 **Why it matters to an ecommerce agency.** The first reply sets expectations:
