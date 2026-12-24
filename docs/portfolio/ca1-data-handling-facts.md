@@ -1,7 +1,7 @@
 # CA1 section 6: data, access and retention, checked facts
 
 **To-do item 154.** Checked by Claude Code on 19 December 2026, read only: no setting was changed and no secret value
-was read. Why each choice is acceptable is Carlos's to write (items 21, 73 and 140).
+was read. Section 3 and the secrets were checked again on 24 December (item 24). Why each choice is acceptable is Carlos's to write (items 21, 73 and 140).
 
 **How to read it.** "Checked" means seen in the Make configuration, a run record, the code or a permissions list.
 "Not verified" means I could not see it. All stores, orders and test emails are fictional.
@@ -17,7 +17,11 @@ was read. Why each choice is acceptable is Carlos's to write (items 21, 73 and 1
 
 - **Make does not encrypt team variables.** Its help page says "Variable values are not encrypted as they are stored
   in plain text" and that variables are not meant for secrets [1]. This is a known, accepted risk, not a solved one.
-- The four secrets were changed on 13 December (item 138).
+- The four secrets were changed on 13 December (item 138) and again on 24 December (item 24). After the second change each
+  automation made one signed request from Make to a temporary copy of the app, and all four were accepted (200): A2
+  `34e7b35ae1004ae5abe279e7f0a55ad0`, A4c `43b6a199d39347dab977c60999de262d`, A5 `95593b8e1a154d01a5af91884043fd4a`, A3
+  `1af113d229cf48749b96f7b1a81c64bb`. The copy was set up with nothing to act on, so these runs prove the keys, not the
+  other steps. A4 uses the same key as A4c and was not run.
 - The signature is visible in Make's run history, but the secret itself is not in the request records read today.
 
 ## 2 · What each automation may do
@@ -46,9 +50,9 @@ A1 does not call the app, so it has no secret.
 
 | Item | Finding |
 |---|---|
-| Two-step login on Carlos's own Make account | **Not verified.** Make's tools do not show it. Look in Profile, tab 2FA [2] (item 24) |
+| Two-step login on Carlos's own Make account | On. It was off until 24 December, when Carlos turned it on; seen in Profile, tab 2FA [2] |
 | Two-step login forced for members | Off (organisation setting) |
-| Team members | **Not verified.** One team exists; the member list is not available to the tools used |
+| Team members | Checked 24 December: Carlos is the only user of the organisation, and it has one team |
 | Run log, A1 log and data feed (three Google Sheets) | Private: the only person with access is the owner |
 
 ## 4 · What data goes where
@@ -107,7 +111,7 @@ Item 126 accepted this for fictional data only.
 
 ## 8 · Still open
 
-- [ ] Two-step login on the Make account (item 24) and the list of team members.
+- [x] Two-step login on the Make account and the list of team members (item 24, 24 December 2026).
 - [ ] Retention periods (item 134).
 - [ ] Make's answer on AI retention and training.
 - [ ] The model behind the "large" setting.
