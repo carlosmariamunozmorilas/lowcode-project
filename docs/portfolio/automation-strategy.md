@@ -71,7 +71,7 @@ flowchart LR
 | One Make webhook per receiving scenario (A3, A4) | Make | Created |
 | Shop-data feed Sheet — one row per store per day (1 Nov 2026 – 31 Jan 2027), with the export's own control totals | Google Sheets, from `scripts/export_shop_feed.py` | Created |
 | Run log Sheet — every scenario writes its outcomes and errors | Google Sheets | Created |
-| Team variables: app URL, team inbox, demo inbox, one HMAC secret per automation | Make | Created; the four secrets were replaced with new keys on 13 Dec. **Carlos's decision (16 Nov, kept with limits 21 Dec): the secrets live in Make team variables**, which Make stores unencrypted; see *Credentials* below |
+| Team variables: app URL, team inbox, demo inbox, one HMAC secret per automation | Make | Created; the four secrets were replaced with new keys on 13 Dec and again on 24 Dec. **Carlos's decision (16 Nov, kept with limits 21 Dec): the secrets live in Make team variables**, which Make stores unencrypted; see *Credentials* below |
 | Reachability — Make cannot call `localhost` | hosting | **Tunnel for tests (17 Nov):** a Cloudflare quick tunnel (`cloudflared tunnel --url http://localhost:5000`) gives a public `trycloudflare.com` address, new on every start, so `scaling_app_url` must be updated each time. Checked: a correctly signed `GET /api/clients` through the tunnel returns the three stores; a wrong key gets 401. Permanent address with the Week 10 deploy |
 
 ### Credentials: where the secrets live, and the remaining risk
@@ -109,9 +109,9 @@ the limits below, and the risk is recorded as a limitation. Moving them is the n
 | Mitigation | Status |
 |---|---|
 | Each automation has its own key and only its own permissions (`AUTOMATION_SCOPES` in `config.py`): a leaked A2 key can send shop data and list the stores' ids and names, but cannot read metrics or reviews | Built |
-| Only Carlos is a member of the Make team "CCT APP" | ✍️ to confirm |
-| Two-factor sign-in on Carlos's Make account (the organisation does not enforce it) | ✍️ to confirm |
-| Rotation: generate new keys, update `.env` and the four team variables, restart the app (about 10 minutes, with the local `set-secrets` script) | Done once, 13 December: all four keys. Next rotation agreed 21 December, **not done yet** |
+| Only Carlos is a member of the Make team "CCT APP" | Confirmed 24 December: Carlos is the only user of the organisation, and "CCT APP" is its only team |
+| Two-factor sign-in on Carlos's Make account (the organisation does not enforce it) | On since 24 December (it was off until then) |
+| Rotation: generate new keys, update `.env` and the four team variables, restart the app | Done twice, all four keys: 13 December and 24 December (the one agreed on 21 December). After the second, A2, A3, A4c and A5 each signed a request with its new key and the app accepted it ([record](ca1-data-handling-facts.md)) |
 | Check whether a key appears in Make's execution logs | Checked 19 December: the signature is visible, the key is not in the request records read ([facts](ca1-data-handling-facts.md)) |
 | Secrets never in the repo; GitHub and the Week 8 scanners would flag any that slipped in | In place |
 
