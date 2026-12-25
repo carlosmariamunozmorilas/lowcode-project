@@ -1,11 +1,5 @@
 # The influence models — where this application's ideas come from
 
-> ✍️ **Draft, 27 October 2026 — to be rewritten in my own voice.** Assembled
-> from two of my ChatGPT conversations (15 October and 27 October) that
-> reconstructed the history, checked against my own files. The sections marked
-> ✍️ are the ones that must sound like me, because they are my story. Delete
-> this note when done.
-
 ## In one sentence
 
 Before this application existed, I spent five months building a series of
@@ -15,20 +9,15 @@ document and becomes something software checks.
 
 ## How it started
 
-✍️ *In my words: the question, the moment, why a list of techniques was not
-enough.*
+The idea began in May 2026, while I was preparing for an interview for the SEO
+and Analytics role at Arekibo, a Dublin digital agency. I wanted to see the
+complete list of variables in a system, whether that was SEO, paid
+advertising, digital marketing or ecommerce: everything I could influence,
+optimise or change, depending on the objective.
 
-In May 2026 I was preparing for an interview for the SEO and Analytics role
-at Arekibo, a Dublin digital agency (digital strategy, UX and web design for
-its clients). Rather than memorise tools and responsibilities, I wanted
-to understand the whole system: **what influences SEO performance, how those
-factors interact, which of them a business can control, and how to turn that
-into measurable results.** On 12 May that became a seven-layer SEO model; by
-16 May it had grown into analytics, reporting and conversion.
-
-The idea that stayed with me was that a discipline is not a list of techniques
-but a set of connected levers — and that the useful question is always which
-lever moves which outcome.
+A list of techniques or tools did not give me that. The purpose of an
+influence model is to show which strategies to follow for the exact objective
+I am pursuing.
 
 ## Three generations
 
@@ -48,18 +37,14 @@ evaluate *which transformations are worth paying for*.
 
 ## Why they are in this project
 
-✍️ *In my words: why the course was the moment to build something from them.*
+My project is an application that helps an online store improve its ROI. It
+starts from the store's situation, described by ten metrics, and offers action
+plans to improve them. I already had influence models for ecommerce, digital
+marketing and growth, so I used them as the basis for those plans.
 
-I did not start by deciding to build an application. I started by trying to
-understand how digital businesses work. By the time this course began, I had a
-large body of structured research and no working software — and the course
-asks for exactly the step I had not taken: build something real, with AI
-assistance, and show that it works.
-
-The models' own advice decided the scope. A team does not need 479 layers; it
-needs the few that answer its problem, made usable. So this application takes
-**a small, deliberate subset**, and turns each piece into a rule the code
-enforces or a number it computes.
+I took only what could be applied to an online store's metrics. Using
+everything would have oversized a project that I think is already bigger than
+it should be.
 
 ## What the application takes from each generation
 
@@ -94,20 +79,15 @@ levers.
 
 ## How to read the models honestly
 
-✍️ *In my words: what I would say if a lecturer or employer asked "is this
-validated?"*
+I have reviewed the models myself, as a specialist in digital marketing and
+ecommerce, and what they say makes sense. They were created with ChatGPT,
+using one of its strongest models. That is a professional review, not a
+statistical validation: the relationships they describe are still hypotheses.
 
-The influence models are **my own research, built iteratively with AI
-assistance**. They organise established marketing and business practice, and
-they state relationships between factors — but those relationships are
-hypotheses. They have not been validated statistically, and I do not present
-them as a predictive model.
-
-That is also why the application is built the way it is. Its estimate of what an
-action could be worth is conservative and comes from the store's own data, not
-from these models. It asks the team to state an expectation before the work, measures what actually happened afterwards, and labels how sure
-anyone can be. In that sense the application is the first place where my own
-framework meets evidence.
+Their purpose here is to feed the application. An AI assistant might be able
+to do this directly, but at this stage the project needs a structured base:
+the application compares the store's data with its own rules and suggests
+plans from that base. For that, the models are useful.
 
 ## The numbers, as of 27 October 2026
 
