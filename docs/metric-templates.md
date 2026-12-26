@@ -31,8 +31,8 @@ refunds, sessions, ad spend, messages, the app's own records — can show it.
 Everything else is listed under [Left out](#left-out-from-the-pdf), with the
 reason.
 
-**Result:** 65 metric templates — 32 the app computes today,
-18 whose data already exists (a formula in `measure.py` is
+**Result:** 65 metric templates — 33 the app computes today,
+17 whose data already exists (a formula in `measure.py` is
 all they need — contribution after media also needs decision D1), and
 15 that need one of six small fictional data extensions
 (E1–E6). **Only a core set of 22 is meant for the screens and the
@@ -160,7 +160,7 @@ result, and the diagnostics that help find causes.
 |---|---|
 | Driver | Ad spend · Sessions · Orders · Conversion rate · Average order value |
 | Efficiency | Cost per order (CPA) · Customer acquisition cost (CAC) · Cost per paid session *(ready)* · Cost per click (CPC) · Cost per thousand impressions (CPM) |
-| Diagnostic | ROAS · Break-even ROAS *(ready)* · Marketing efficiency ratio (MER) *(ready)* · New-customer share *(ready)* · Click-through rate (CTR) |
+| Diagnostic | ROAS · Break-even ROAS · Marketing efficiency ratio (MER) *(ready)* · New-customer share *(ready)* · Click-through rate (CTR) |
 | Guardrail | Contribution margin % · Refund rate |
 | Quality and risk | Platform overcount · Tracking capture rate *(E1)* |
 
@@ -300,7 +300,7 @@ vocabulary metrics they come from the plans' own `moves` tags.
 | **Cost per thousand impressions (CPM)** `cpm` | Efficiency | spend ÷ impressions × 1,000 | built | 27, 32 |
 | **Click-through rate (CTR)** `ctr` | Diagnostic | clicks ÷ impressions. *A creative and feed diagnostic; never a result.* | built | 27, 32, 33 |
 | **ROAS** `roas` | Diagnostic | channel net revenue (store orders) ÷ channel spend. *Never ROI (spec §9: the promotion with ROAS 3.0 had ROI −0.17).* | built | — |
-| **Break-even ROAS** `break_even_roas` | Diagnostic | 1 ÷ contribution margin before marketing (as a ratio). *Read beside ROAS: Luna 2.86, Brote 1.67, Roble 4.00 at their profile margins.* | data ready | 24, 26, 28 |
+| **Break-even ROAS** `break_even_roas` | Diagnostic | channel net revenue ÷ what its orders leave before ads. *Read beside ROAS. From profile margins alone: Luna 2.86, Brote 1.67, Roble 4.00.* | built | 24, 26, 28 |
 | **Marketing efficiency ratio (MER)** `mer` | Diagnostic | net revenue ÷ total ad spend (cost scope: ad spend only). *MER is not ROI.* | data ready | 24, 28 |
 | **New-customer share** `new_customer_share` | Diagnostic | new-customer orders ÷ orders (by channel when scoped). *Plan 31 warns against chasing it: prospecting spend that buys back existing customers is the waste to find.* | data ready | 22, 31 |
 | **Platform overcount** `platform_overcount` | Quality and risk | platform-reported purchases ÷ store orders from the channel. *Shows on screen why platform-attributed revenue is never a result.* | built | 25, 26, 36 |
