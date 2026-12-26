@@ -40,3 +40,18 @@ def test_59c_assigning_again_is_secondary_once_the_action_can_be_sent(client, ap
     buttons = _buttons(client.get(f"/actions/{action}").data.decode())
     assert 'class="quiet"' in buttons["Assign"]
     assert "class" not in buttons["Send to the named reviewer"]
+
+
+def test_59d_the_action_form_can_be_left_without_saving(client, app_conn):
+    action = ready_action(app_conn, status="assigned")
+    client_id = app_conn.execute(
+        "SELECT client_id FROM actions WHERE id = ?", (action,)).fetchone()[0]
+    app_conn.commit()
+    login(client, CONSULTANT)
+    before = app_conn.execute("SELECT COUNT(*) FROM actions").fetchone()[0]
+    for form, back in ((f"/clients/{client_id}/actions/new", f"/clients/{client_id}"),
+                       (f"/actions/{action}/edit", f"/actions/{action}")):
+        page = client.get(form).data.decode()
+        assert f'<a class="button quiet" href="{back}">Cancel</a>' in page
+        assert client.get(back).status_code == 200
+    assert app_conn.execute("SELECT COUNT(*) FROM actions").fetchone()[0] == before

@@ -65,7 +65,8 @@ form select {
 }
 
 /* The main action of a screen is blue; the rest use .quiet or .danger. */
-button {
+button, a.button {
+    display: inline-block;
     margin-top: 1rem;
     padding: 0.5rem 1rem;
     cursor: pointer;
@@ -75,13 +76,14 @@ button {
     background: #1d4ed8;
     border: 1px solid #1d4ed8;
     border-radius: 4px;
+    text-decoration: none;
 }
 
 button:hover {
     background: #1e40af;
 }
 
-button.quiet, button.danger {
+button.quiet, button.danger, a.button.quiet {
     background: #fff;
     color: #1f2933;
     border-color: #616e7c;
@@ -92,7 +94,7 @@ button.danger {
     border-color: #9b1c1c;
 }
 
-button.quiet:hover, button.danger:hover {
+button.quiet:hover, button.danger:hover, a.button.quiet:hover {
     background: #f0f2f5;
 }
 

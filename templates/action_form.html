@@ -44,5 +44,6 @@
         <div><label for="post_period_days">Post-period (days)</label><input type="number" min="0" id="post_period_days" name="post_period_days" value="{{ action.post_period_days if action.post_period_days is not none else '' }}"></div>
     </div>
     <button type="submit">{{ 'Save' if editing else 'Create action' }}</button>
+    <a class="button quiet" href="{{ url_for('actions.show', action_id=action_id) if editing else url_for('clients.dashboard', client_id=client.id) }}">Cancel</a>
 </form>
 {% endblock %}
