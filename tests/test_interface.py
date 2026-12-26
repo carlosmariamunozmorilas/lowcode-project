@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import CONSULTANT, LEAD_A, login, ready_action
+from conftest import CONSULTANT, LEAD_A, LUNA, add_action, login, ready_action
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 
@@ -55,3 +55,21 @@ def test_59d_the_action_form_can_be_left_without_saving(client, app_conn):
         assert f'<a class="button quiet" href="{back}">Cancel</a>' in page
         assert client.get(back).status_code == 200
     assert app_conn.execute("SELECT COUNT(*) FROM actions").fetchone()[0] == before
+
+
+def test_59e_starting_an_action_looks_like_a_button_not_a_tab(client):
+    login(client, CONSULTANT)
+    page = client.get(f"/clients/{LUNA}/plans").data.decode()
+    assert re.search(r'<a class="button" href="[^"]*/actions/new">New action</a>\s*</nav>', page)
+    starts = re.findall(r"<a[^>]*actions/new\?plan=[^>]*>", page)
+    assert starts and all('class="button outline"' in link for link in starts)
+
+
+@pytest.mark.parametrize("status", ["in_review", "approved", "closed", "rejected", "cancelled"])
+def test_59f_each_status_has_a_colour_and_its_word(client, app_conn, status):
+    action = add_action(app_conn, reviewer_id=LEAD_A, status=status)
+    app_conn.commit()
+    login(client, LEAD_A)
+    page = client.get(f"/actions/{action}").data.decode()
+    assert f'<span class="status is-{status}">{status.replace("_", " ")}</span>' in page
+    assert f".is-{status} {{" in (TEMPLATES.parent / "static" / "style.css").read_text("utf-8")

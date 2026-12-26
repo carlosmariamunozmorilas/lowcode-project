@@ -71,11 +71,12 @@ main button from three options shown on the real review screen.
 | A visible focus outline of our own: blue on the page, white on the dark header | `static/style.css` | `:focus-visible` rule, seen on a button and on a header link |
 | *Plans* and *Admin: clients* no longer scroll sideways on a phone | `static/style.css` | no page wider than the window at 375 px |
 | The action form has a **Cancel** button: back to the store, or to the action when editing, without saving (Carlos's request while scoring heuristic 3) | `templates/action_form.html`, `static/style.css` | test 59d |
+| *New action* is a blue button apart from the tabs, *start an action* is an outlined button, and each action status has its own colour next to its word (Carlos found the buttons and colours monotonous while scoring heuristic 4) | `static/style.css`, five templates | tests 59e and 59f; `week06-after/14-plans-2026-12-26.png` |
 | Three empty headers in the client report (added after the first round) have text | `templates/client_report.html` | `emptyTh` = 0 |
 
 The same script was run again on 17 pages at the three widths: no failure in labels, headings,
 empty headers, table names, contrast or width (`docs/evidence/session06/checks-2026-12-26-*.txt`).
-Tab and Enter were not pressed again; the one control added, Cancel, is an ordinary link.
+Tab and Enter were not pressed again; the one control added, Cancel, is an ordinary link, and *New action* now comes last in its menu.
 
 **Creating still works (the brief's acceptance check).** After the fixes, an action was created
 through the browser on a scratch copy of the demo database, signed in as the fictional lead:

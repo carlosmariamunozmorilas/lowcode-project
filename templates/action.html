@@ -2,7 +2,7 @@
 {% block title %}{{ action.title }}{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('clients.dashboard', client_id=client.id) }}">← {{ client.name }}</a></p>
-<h1>{{ action.title }} <span class="status">{{ action.status|label }}</span></h1>
+<h1>{{ action.title }} <span class="status is-{{ action.status }}">{{ action.status|label }}</span></h1>
 {% if plan %}<p class="muted">From plan {{ '%02d'|format(plan.id) }} — {{ plan.title }}</p>{% endif %}
 {% if action.hypothesis %}<p class="description">{{ action.hypothesis }}</p>{% endif %}
 

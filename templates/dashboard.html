@@ -66,7 +66,7 @@
         <ul class="plans">
             {% for p in w.plans %}
             <li>{{ '%02d'|format(p.id) }} {{ p.title }} <span class="muted">· {{ p.discipline|label }} · data fit {{ p.data_fit }}{% if p.moves != w.metric %} · through {{ p.moves|label|lower }}{% endif %}</span>
-                {% if p.featured %}<a href="{{ url_for('actions.new', client_id=client.id, plan=p.id) }}">start an action</a>{% else %}<span class="muted">· reference only</span>{% endif %}</li>
+                {% if p.featured %}<a class="button outline" href="{{ url_for('actions.new', client_id=client.id, plan=p.id) }}">start an action</a>{% else %}<span class="muted">· reference only</span>{% endif %}</li>
             {% endfor %}
         </ul>
         {% else %}<p class="muted">No plan in the catalogue targets this metric for a store like this one.</p>{% endif %}
@@ -128,7 +128,7 @@
     <h3>Pilots in progress</h3>
     <ul>
         {% for a in pilots %}
-        <li><a href="{{ url_for('actions.show', action_id=a.id) }}">{{ a.title }}</a> <span class="status">{{ a.status|label }}</span></li>
+        <li><a href="{{ url_for('actions.show', action_id=a.id) }}">{{ a.title }}</a> <span class="status is-{{ a.status }}">{{ a.status|label }}</span></li>
         {% else %}
         <li class="muted">None.</li>
         {% endfor %}

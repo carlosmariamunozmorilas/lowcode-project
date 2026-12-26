@@ -14,7 +14,7 @@
         <td>{{ (p.moves or 'none')|label }}</td>
         <td>{{ p.benefit_type|label }}</td>
         <td>{{ p.data_fit }}</td>
-        <td>{% if p.featured %}<a href="{{ url_for('actions.new', client_id=client.id, plan=p.id) }}">start an action<span class="visually-hidden"> from plan {{ '%02d'|format(p.id) }}, {{ p.title }}</span></a>{% elif not p.suits %}does not suit this store{% else %}reference{% endif %}</td>
+        <td>{% if p.featured %}<a class="button outline" href="{{ url_for('actions.new', client_id=client.id, plan=p.id) }}">start an action<span class="visually-hidden"> from plan {{ '%02d'|format(p.id) }}, {{ p.title }}</span></a>{% elif not p.suits %}does not suit this store{% else %}reference{% endif %}</td>
     </tr>
     {% endfor %}
 </table>

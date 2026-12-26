@@ -98,6 +98,19 @@ button.quiet:hover, button.danger:hover, a.button.quiet:hover {
     background: #f0f2f5;
 }
 
+/* Repeated in lists: marked as a button without competing with the main one. */
+a.button.outline {
+    margin: 0;
+    padding: 0.2rem 0.6rem;
+    background: #fff;
+    color: #1d4ed8;
+    white-space: nowrap;
+}
+
+a.button.outline:hover {
+    background: #eff4ff;
+}
+
 .actions {
     display: flex;
     gap: 0.5rem;
@@ -135,6 +148,34 @@ button.quiet:hover, button.danger:hover, a.button.quiet:hover {
     border-radius: 999px;
     background: #e4e7eb;
     font-size: 0.85rem;
+}
+
+/* The word is always shown; colour only helps to scan. Closed is dark, not green:
+   an action can close with a bad result. */
+.is-in_review {
+    background: #fef3c7;
+    color: #7c4a03;
+}
+
+.is-approved {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+
+.is-closed {
+    background: #3e4c59;
+    color: #fff;
+}
+
+.is-rejected {
+    background: #fde8e8;
+    color: #9b1c1c;
+}
+
+.is-cancelled {
+    background: #fff;
+    color: #52606d;
+    border: 1px solid #9aa5b1;
 }
 
 .description {
@@ -252,6 +293,7 @@ h3 {
 
 .tabs {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 0.25rem;
     border-bottom: 1px solid #cbd2d9;
@@ -262,6 +304,11 @@ h3 {
     padding: 0.4rem 0.75rem;
     text-decoration: none;
     color: #1f2933;
+}
+
+.tabs a.button {
+    margin: 0 0 0.4rem auto;
+    color: #fff;
 }
 
 .tabs a[aria-current="page"] {
