@@ -3,7 +3,7 @@
 {% block content %}
 <h1>Waiting for you</h1>
 <p class="muted">Actions where you are the named reviewer — never ones you requested or own.</p>
-<table>
+<table><caption class="visually-hidden">Actions waiting for your review</caption>
     <tr><th>Client</th><th>Action</th><th>Status</th><th>Window</th></tr>
     {% for a in actions %}
     <tr><td>{{ a.client_name }}</td><td><a href="{{ url_for('actions.show', action_id=a.id) }}">{{ a.title }}</a></td>

@@ -71,7 +71,7 @@
             <select id="owner_id" name="owner_id">{% for p in choices.people %}<option value="{{ p.id }}" {% if action.owner_id == p.id %}selected{% endif %}>{{ p.full_name }} ({{ p.roles }})</option>{% endfor %}</select>
             <label for="reviewer_id">Named reviewer (a lead, neither requester nor owner)</label>
             <select id="reviewer_id" name="reviewer_id"><option value="">—</option>{% for p in choices.people if 'lead' in p.roles %}<option value="{{ p.id }}" {% if action.reviewer_id == p.id %}selected{% endif %}>{{ p.full_name }}</option>{% endfor %}</select>
-            <button type="submit">Assign</button>
+            <button type="submit"{% if action.status == 'assigned' %} class="quiet"{% endif %}>Assign</button>
         </form>
     {% endif %}
     {% if 'in_review' in allowed %}
@@ -91,7 +91,7 @@
         <form method="post" action="{{ url_for('actions.reject', action_id=action.id) }}" class="box">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <h3>Reject</h3><label for="note-r">Note</label><input type="text" id="note-r" name="note">
-            <button type="submit">Reject</button>
+            <button type="submit" class="danger">Reject</button>
         </form>
     {% endif %}
     {% if action.status == 'approved' %}
@@ -121,7 +121,7 @@
         <form method="post" action="{{ url_for('actions.cancel', action_id=action.id) }}" class="box">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <h3>Cancel</h3><label for="note-c">Reason</label><input type="text" id="note-c" name="note">
-            <button type="submit">Cancel the action</button>
+            <button type="submit" class="danger">Cancel the action</button>
         </form>
     {% endif %}
     </div>
@@ -129,7 +129,7 @@
 
 <section>
     <h2>History <span class="muted small">(append-only)</span></h2>
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">History of the action: every change, who made it and when</caption>
         <tr><th>When</th><th>Change</th><th>By</th><th>Note</th></tr>
         {% for h in history %}
         <tr><td>{{ h.created_at[:16]|replace('T', ' ') }}</td><td>{{ h.from_status or '—' }} → {{ h.to_status }}</td><td>{{ people.get(h.actor_id) }}</td><td>{{ h.note or '' }}</td></tr>

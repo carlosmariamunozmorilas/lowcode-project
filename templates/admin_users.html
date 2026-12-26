@@ -2,7 +2,7 @@
 {% block title %}Admin · people{% endblock %}
 {% block content %}
 <h1>People and automations</h1>
-<table>
+<table><caption class="visually-hidden">People and automations with their roles</caption>
     <tr><th>Name</th><th>Email</th><th>Roles</th><th>Clients</th><th>Status</th></tr>
     {% for p in people %}
     <tr {% if not p.is_active %}class="muted"{% endif %}>

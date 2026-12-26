@@ -64,10 +64,36 @@ form select {
     box-sizing: border-box;
 }
 
+/* The main action of a screen is blue; the rest use .quiet or .danger. */
 button {
     margin-top: 1rem;
     padding: 0.5rem 1rem;
     cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #1d4ed8;
+    border: 1px solid #1d4ed8;
+    border-radius: 4px;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+button.quiet, button.danger {
+    background: #fff;
+    color: #1f2933;
+    border-color: #616e7c;
+}
+
+button.danger {
+    color: #9b1c1c;
+    border-color: #9b1c1c;
+}
+
+button.quiet:hover, button.danger:hover {
+    background: #f0f2f5;
 }
 
 .actions {
@@ -151,7 +177,7 @@ form.inline {
     display: inline;
 }
 
-button.link {
+button.link, button.link:hover {
     background: none;
     border: none;
     color: inherit;
@@ -366,6 +392,7 @@ ul.plans li {
     table {
         display: block;
         overflow-x: auto;
+        position: relative;     /* keeps hidden text inside the table's own scroll */
     }
 }
 
@@ -395,6 +422,20 @@ ul.plans li {
 
 .skip-link:focus {
     top: 0.5rem;
+}
+
+/* Keyboard focus: always visible, on light pages and on the dark header. */
+:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+}
+
+header :focus-visible {
+    outline-color: #fff;
+}
+
+.skip-link:focus-visible {
+    outline-offset: -4px;
 }
 
 main:focus {

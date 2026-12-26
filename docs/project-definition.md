@@ -133,7 +133,7 @@ The brief requires one scheduled automation, one triggered by an event and one w
 | 3 | 28 Oct | `docs/specification.md` with the ROI layer · `docs/design/` against the brief · `lifecycle.py` and `roi.py` · the Week 3 slice (`docs/week03-slice.md`) generated on a branch, merged via PR · `docs/week03-review.md` · clean-clone fixes |
 | 4 | 4 Nov | `docs/portfolio/automation-01.md` — the reply to a new inquiry (re-mapped 4 November) · `docs/portfolio/img/` |
 | 5 | 11 Nov | `schema/001_initial.sql` final · `docs/design/erd.md` checked against the real schema, with the delete rule · CRUD with parameterised queries · string-formatted SQL removed · the outbox · `automation-02.md` — the shop-data intake |
-| 6 | 18 Nov | Templates: responsive, accessible, Tailwind; the project page with KPI charts · `docs/week06-ui-review.md` · before/after screenshots |
+| 6 | 18 Nov | Templates: responsive, accessible, Tailwind (planned; the app kept its own CSS, decided 26 Dec); the project page with KPI charts (not built) · `docs/week06-ui-review.md` · before/after screenshots |
 | 7 | 25 Nov | `ruff.toml` · `tests/` with the 39 tests · `docs/week07-bugs.md` · `automation-03.md` |
 | 8 | 2 Dec | `security/` scan evidence · `docs/security-report.md` with before/after table · dependencies upgraded · automation 4 built |
 | 9 | 9 Dec | `Dockerfile` multi-stage, non-root, under 250 MB · `.dockerignore` · `docker-compose.yml` with Postgres |

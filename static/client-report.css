@@ -34,6 +34,8 @@ table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
 th { text-align: left; vertical-align: bottom; color: #4b5863; font-weight: 600; border-bottom: 1.5px solid #16324f; padding: 2mm; }
 td { border-bottom: 1px solid #dde3e8; padding: 1.45mm 2mm; vertical-align: top; }
 tr, table { break-inside: avoid; }
+/* Table names for screen readers; each table already sits under a visible heading. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 p:has(+ table) { break-after: avoid; }
 td small { display: block; color: #4b5863; }
 .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

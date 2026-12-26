@@ -1,0 +1,42 @@
+"""59: the interface rules of the Week 6 review: named tables and distinct buttons."""
+
+import re
+from pathlib import Path
+
+import pytest
+from conftest import CONSULTANT, LEAD_A, login, ready_action
+
+TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
+
+
+@pytest.mark.parametrize("path", sorted(TEMPLATES.glob("*.html")), ids=lambda p: p.name)
+def test_59_every_table_has_a_caption_of_its_own(path):
+    html = path.read_text(encoding="utf-8")
+    captions = re.findall(r"<table[^>]*>\s*<caption[^>]*>(.+?)</caption>", html)
+    assert len(captions) == len(re.findall(r"<table", html))
+    assert len(set(captions)) == len(captions)
+    assert "<th></th>" not in html
+
+
+def _buttons(page):
+    return {text.strip(): attributes for attributes, text in
+            re.findall(r"<button([^>]*)>([^<]+)</button>", page)}
+
+
+def test_59b_only_approve_is_the_main_button_of_a_review(client, app_conn):
+    action = ready_action(app_conn, status="in_review")
+    app_conn.commit()
+    login(client, LEAD_A)
+    buttons = _buttons(client.get(f"/actions/{action}").data.decode())
+    assert "class" not in buttons["Approve"]
+    assert 'class="danger"' in buttons["Reject"]
+    assert 'class="danger"' in buttons["Cancel the action"]
+
+
+def test_59c_assigning_again_is_secondary_once_the_action_can_be_sent(client, app_conn):
+    action = ready_action(app_conn, status="assigned")
+    app_conn.commit()
+    login(client, CONSULTANT)
+    buttons = _buttons(client.get(f"/actions/{action}").data.decode())
+    assert 'class="quiet"' in buttons["Assign"]
+    assert "class" not in buttons["Send to the named reviewer"]

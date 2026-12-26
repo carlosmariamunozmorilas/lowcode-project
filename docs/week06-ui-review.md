@@ -47,7 +47,7 @@ The raw results are in `docs/evidence/session06/checks-before-*.txt` and `checks
 | **2. Contrast** (4.5:1 body text, 3:1 large text) | No text below the threshold on any page. Main pairs: body text 13.9:1, muted text 4.9:1 (5.2:1 on white), header links 14.8:1, status pills 11.9:1, error message 6.9:1, success message 5.6:1. | Unchanged (no colours changed). |
 | **3. Labels and landmarks** | Every input, select and textarea has a `<label for>` (no placeholder-only fields); one `<main>`, one `<h1>` per page, no skipped heading levels, `lang="en"`, active tab marked with `aria-current="page"`, messages announced with `role="status"`. **Failures:** an **empty table header** (`<th></th>`) on *Plans* and *Admin: clients*; repeated control names: six links called just "start an action" on *Plans* and one "Deactivate" button per client, which a screen-reader user hears out of context. | Both headers have text (hidden visually: "Use", "Change status"); each link and button now names its plan or client to screen readers. |
 | **4. Zoom to 200%** | No page scrolls sideways, except **Admin: people**, 14 px too wide at 683 px (long email addresses). | Fixed: the email column may wrap. |
-| Phone (375 px) | No page scrolls sideways; wide tables scroll inside themselves. | Unchanged. |
+| Phone (375 px) | No page scrolls sideways; wide tables scroll inside themselves. | *Corrected 26 December:* after these fixes, the hidden text added to *Plans* and *Admin: clients* made both pages scroll sideways (526 and 480 px). Fixed that day, see §3. |
 | Colour alone | Status pills and badges always show a word ("closed", "running", "fictional"); colour is never the only signal. | Unchanged. |
 
 ## 3. What was fixed
@@ -61,6 +61,21 @@ The raw results are in `docs/evidence/session06/checks-before-*.txt` and `checks
 
 The full test suite still passes (158 tests) and lint is clean.
 
+**Second round, 26 December 2026.** Carlos kept the app's own CSS (§4) and chose blue for the
+main button from three options shown on the real review screen.
+
+| Fix | Files | Proof |
+|---|---|---|
+| The main action of each screen is a blue button; reject and cancel are white with a red border; the rest are white with a grey border | `static/style.css`, five templates | tests 59b and 59c; `week06-after/13-buttons-2026-12-26.png`. White on blue 6.7:1, red on white 8.2:1 |
+| Every table has its own name (`<caption>`, hidden visually), in the client report too | eleven templates | test 59 reads every template; `tablesNoCaption` = 0 |
+| A visible focus outline of our own: blue on the page, white on the dark header | `static/style.css` | `:focus-visible` rule, seen on a button and on a header link |
+| *Plans* and *Admin: clients* no longer scroll sideways on a phone | `static/style.css` | no page wider than the window at 375 px |
+| Three empty headers in the client report (added after the first round) have text | `templates/client_report.html` | `emptyTh` = 0 |
+
+The same script was run again on 17 pages at the three widths: no failure in labels, headings,
+empty headers, table names, contrast or width (`docs/evidence/session06/checks-2026-12-26-*.txt`).
+Tab and Enter were not pressed again: no control was added, removed or moved.
+
 **Creating still works (the brief's acceptance check).** After the fixes, an action was created
 through the browser on a scratch copy of the demo database, signed in as the fictional lead:
 the form (`week06-after/11-create-still-works-form.jpg`) saved, and the app showed "Action
@@ -71,12 +86,11 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
 
 ## 4. Found but not changed (facts)
 
-- **Tables have no `<caption>`** (15 tables): each sits under an `<h2>` that names it, which
-  screen readers can use, but the table itself is not named.
+- **Tables had no `<caption>`** (15 tables on 2 December). **Fixed on 26 December**, see §3.
 - **On phones, tables are switched to `display: block`** so they can scroll sideways. Some screen
   readers stop treating a table restyled this way as a table. Not tested with a real screen reader.
-- **The focus ring is the browser's default**, with no `:focus-visible` style in the stylesheet.
-  It is visible in Chrome; other browsers were not tested.
+- **The focus ring was the browser's default. Fixed on 26 December**, see §3. Seen in Chrome
+  only; other browsers were not tested.
 - **Two form defaults are wrong (found by the create check, not caused by the fixes):** on a
   blank *New action* form the **Hurdle** box is empty instead of showing €500, so an action created
   without a plan is saved with a **€0 hurdle**. In `templates/action_form.html:37`, `action.hurdle_eur
@@ -86,8 +100,12 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
   (rows 24–25) and **fixed in PR #41**, with tests.
 - **No real screen reader was used** (NVDA, Narrator or VoiceOver); all checks above are automated
   or keyboard-only.
-- **The Lab 1 redesign was not done.** The lab asks to regenerate the templates with Tailwind; the
-  app keeps its own stylesheet until that decision is made.
+- **The Lab 1 redesign was not done.** The lab asks to regenerate the templates with Tailwind.
+  **Decided 26 December (Carlos): the app keeps its own stylesheet.** His
+  reason: the application is already well developed. Adding Tailwind would mean going back over
+  every screen, a change too broad and too deep for what the interface needs, which is not much.
+  Small improvements can be made in the CSS the app already has. *(Carlos's words, translated from
+  Spanish and tidied with Claude Code.)*
 
 ## 5. What I could not fix and why ✍️
 
