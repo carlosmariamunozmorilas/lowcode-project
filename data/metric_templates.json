@@ -1231,15 +1231,15 @@
       "discipline": "performance_marketing",
       "class": "diagnostic",
       "definition": "The ROAS at which a channel's orders only just pay for their own media.",
-      "formula": "1 ÷ contribution margin before marketing (as a ratio)",
+      "formula": "channel net revenue ÷ what its orders leave before ads",
       "unit": "ratio",
       "better": "neither",
-      "grain": "client·month",
+      "grain": "client·month·channel",
       "source": [
         "orders",
         "refunds"
       ],
-      "status": "data_ready",
+      "status": "built",
       "extension": null,
       "decision": null,
       "primary": "no",
@@ -1249,7 +1249,7 @@
         28
       ],
       "pdf": "T1 Decision economics — break-even CAC / ROAS",
-      "note": "Read beside ROAS: Luna 2.86, Brote 1.67, Roble 4.00 at their profile margins.",
+      "note": "Read beside ROAS. From profile margins alone: Luna 2.86, Brote 1.67, Roble 4.00.",
       "fits": null,
       "core": false
     },

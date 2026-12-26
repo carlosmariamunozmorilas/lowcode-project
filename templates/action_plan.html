@@ -26,9 +26,30 @@
     <p class="muted small">The limits of each rating are on the <a href="{{ url_for('clients.dashboard', client_id=client.id, month=month) }}">Growth system</a> page.</p>
 </section>
 
+{% if ads %}
+<section>
+    <h2>2 · Paid ads check</h2>
+    {% set losing = ads|rejectattr("left_after_ads", "none")|selectattr("left_after_ads", "lt", 0)|list %}
+    {% if losing %}
+    <p class="flag-text"><strong>{% for c in losing %}{{ c.channel|label|capitalize }}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %} did not cover the cost of {{ 'its' if losing|length == 1 else 'their' }} ads.</strong> Check before you spend more there.</p>
+    {% elif not ads|selectattr("left_after_ads", "none")|list %}
+    <p>Every paid channel covered the cost of its ads.</p>
+    {% endif %}
+    <table class="compact">
+        <tr><th>Paid channel</th><th class="num">Ad spend</th><th class="num">ROAS</th><th class="num">Break-even ROAS</th><th class="num">Left after ads</th><th>Reading</th></tr>
+        {% for c in ads %}
+        <tr><td>{{ c.channel|label|capitalize }}</td><td class="num">{{ c.spend|eur }}</td><td class="num">{{ c.roas|num(2) }}</td>
+            <td class="num">{{ c.break_even_roas|num(2) }}</td><td class="num nowrap">{{ c.left_after_ads|eur }}</td>
+            <td>{% if c.left_after_ads is none %}<span class="badge">incomplete: an order has no cost</span>{% elif c.left_after_ads < 0 %}<span class="flag">does not cover its ads</span>{% else %}<span class="ok">covers its ads</span>{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    <p class="muted small">ROAS = sales per euro of ads. Break-even = the ROAS this channel needs to pay for its ads, after product, shipping, fees and refunds. Sales are the store's own orders by channel; they do not prove the ads caused them. The agency's hours are not included. A warning only: actions are still judged on ROI.</p>
+</section>
+{% endif %}
+
 {% if steps %}
 <section>
-    <h2>2 · What to do, in this order</h2>
+    <h2>{{ 3 if ads else 2 }} · What to do, in this order</h2>
     <ol class="steps">
     {% for s in steps %}
         <li class="card">
@@ -58,7 +79,7 @@
 </section>
 
 <section>
-    <h2>3 · What it could be worth</h2>
+    <h2>{{ 4 if ads else 3 }} · What it could be worth</h2>
     {% if total %}
     <table class="compact">
         <tr><th>If the store wins back…</th><th class="num">Extra contribution a month</th></tr>

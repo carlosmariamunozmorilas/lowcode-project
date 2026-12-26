@@ -171,6 +171,7 @@ def plan(client_id):
         not_rated=measure.why_not_rated(conn, client_id, month),
         scenarios=action_plan.SCENARIOS, conservative=action_plan.CONSERVATIVE,
         point_metrics=measure.POINT_TOLERANCE, can_write=client_id in assigned_client_ids(),
+        ads=[c for c in measure.channel_metrics(conn, client_id, month) if c["spend"]],
         **action_plan.build(conn, client, month))
 
 

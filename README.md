@@ -92,7 +92,7 @@ team's test accounts listed in
 password is `DEMO_PASSWORD` in the same file, or set it in the environment
 before generating). To try another store, create it in *Admin: clients*, tick its team
 and load one pair of files from `data/example-stores/` in its *Load data* tab; the
-*Action plan* tab then shows its ratings, plan and estimate, with a link to the client
+*Action plan* tab then shows its ratings, a check of its paid ads if it has any, plan and estimate, with a link to the client
 report (save it as PDF from Chrome or Edge). `flask --app app init-db` creates an empty database with
 only the plan templates instead; `flask --app app upgrade-db` brings a database made
 before 14 December up to date. Run the tests with `pytest` and the linter

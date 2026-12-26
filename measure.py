@@ -469,7 +469,11 @@ def store_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> dict[
 
 
 def channel_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> list[dict]:
-    """CPA and ROAS by paid channel. ROAS is a diagnostic, never a result."""
+    """CPA, ROAS and what is left after ads, by paid channel: diagnostics, never a result.
+
+    ROAS is above break-even exactly when something is left. Both are None when a cost
+    is missing; break-even is also None when the sales leave nothing to pay ads with.
+    """
     start, end = month_range(month)
     spend = spend_by_channel(conn, client_id, start, end)
     out = []
@@ -481,6 +485,8 @@ def channel_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> lis
                AND substr(ordered_at, 1, 10) BETWEEN ? AND ?""",
             (client_id, channel, start, end),
         ).fetchone()
+        before_ads = contribution_between(conn, client_id, start, end, channel=channel)
+        known = not before_ads.incomplete
         out.append(
             {
                 "channel": channel,
@@ -489,6 +495,9 @@ def channel_metrics(conn: sqlite3.Connection, client_id: int, month: str) -> lis
                 "cpa": amount / row["orders"] if row["orders"] else None,
                 "cac": amount / row["new_customers"] if row["new_customers"] else None,
                 "roas": row["revenue"] / amount if amount else None,
+                "break_even_roas": (row["revenue"] / before_ads.total
+                                    if known and before_ads.total > 0 else None),
+                "left_after_ads": round(before_ads.total - amount, 2) if known else None,
             }
         )
     return out

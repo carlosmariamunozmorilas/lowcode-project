@@ -21,13 +21,18 @@
 > It was built later the same day, with limits for all ten metrics. A metric without
 > enough data is not rated and the screen says why: in November 2026, Roble's repeat
 > rate (too few repeat customers) and Brote's margin (an order with no cost).
+>
+> **26 December 2026:** A10 added. Carlos asked for ROAS to be considered beside ROI,
+> then questioned whether it fits a tool that mostly rates e-commerce metrics. The
+> answer he chose is a warning by channel, only for stores that pay for ads. Worded
+> by Claude Code; written and built the same day.
 
 ## When these were set, honestly
 
 The CA2 brief asks for success criteria set **before** the build. These were
 written down on **15 December 2026**, after most of the app was built. The
 write-up must say so. A9 was added on 18 December, before the scale it checks
-was built.
+was built, and A10 on 26 December, the day its check was built.
 
 What *was* decided before the build is the intent behind most of them. The
 column "Intent first recorded" points to the dated document where it first
@@ -61,6 +66,7 @@ trustworthy record of who approved what.
 | A7 | A **non-technical person** follows the Week 12 demo and can say, afterwards, in their own words, what the app decides and why that is better than ROAS | Ask one person after a rehearsal, and the audience in Week 12 | *new* | |
 | A8 | For each metric in which a store is **weaker than its own baseline**, the app lists the plans from the **catalogue of 72** that target that metric and suit the store's business model and purchase frequency. It shows them as options; **the consultant chooses**, and the app never calls them recommendations | Open a client's page in the demo data and check each weak metric's list against the plan tags; test 41 in `tests/test_measure.py` | `product-definition-v2.md`, 30 Oct ("where to grow"; the 72 ROI Action Plans) | |
 | A9 | Each of the ten metrics is rated on a **written five-level scale**, from very weak to very strong, against the store's own average. **Only complete months are rated**, and the screen shows the rule used | A test for each limit of the scale; in the demo data, open a complete month and an unfinished one | *new*, 18 Dec (written before the scale was built) | |
+| A10 | When a store pays for ads, the app shows **which channels do not cover their own cost**: ROAS beside its break-even point and the euros left after ads. It is a warning; **ROAS never decides** whether an action worked | Test 58 in `tests/test_paid_ads.py`; in the demo data, open the action plan of Roble Muebles for September 2026 (two channels lose) and of Luna Home for November (none does) | *new*, 26 Dec; ROAS as a diagnostic only: `product-definition-v2.md`, 30 Oct | |
 
 ### B. Does it work as a real application? (for the marker and anyone who takes it over)
 
@@ -84,7 +90,7 @@ trustworthy record of who approved what.
 
 ## For the write-up
 
-- Say plainly that these were written on 15 December (A9 on 18 December), and why: the app's scope
+- Say plainly that these were written on 15 December (A9 on 18 December, A10 on 26 December), and why: the app's scope
   was decided in October, but the criteria were never written as a list.
 - Report each criterion as met, partly met or not met, with the evidence, at
   the end. A criterion not met is reported as such, not reworded.

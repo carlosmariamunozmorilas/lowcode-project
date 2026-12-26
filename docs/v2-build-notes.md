@@ -150,6 +150,14 @@ test and for six months. Not added because the app has no such data: device, che
 steps, stock and geography. The texts of the ten plans were summarised by Claude Code
 from the originals and Carlos still has to review them.
 
+**The paid ads check, 26 December.** Carlos asked whether ROAS should be in the action
+plan. The ten ratings are mostly e-commerce metrics, and CAC and CPA are store-wide: in
+the demo data Roble's Google Search does not cover its ads in any month from August to
+November, while September's CAC and CPA are rated normal. The action plan now warns, by
+channel, when ads do not pay for themselves (spec §4). ROI still decides. The Details tab
+said its ROAS used platform-attributed revenue; it always used the store's own orders, and
+now says so.
+
 ## What went wrong while building — and was fixed
 
 1. **Seeding order.** The generator linked people to clients before the

@@ -42,6 +42,11 @@ th, td {
     text-align: right;
 }
 
+/* Keeps a minus sign next to its figure on a phone. */
+.nowrap {
+    white-space: nowrap;
+}
+
 form label {
     display: block;
     margin-top: 0.75rem;

@@ -367,7 +367,7 @@ it (decided 21 December, item 39).
 | **Outcome** | The verdict | Benefit, net benefit, system ROI against target, setup payback |
 | **Driver** | Explains the outcome | Revenue, orders, conversion (orders ÷ sessions), average order value, repeat-purchase rate (customers with two or more orders in the trailing 90 days ÷ customers with one or more) |
 | **Efficiency** | Cost of the result | CAC (paid acquisition spend ÷ new customers), CPA by channel (spend ÷ orders) |
-| **Diagnostic** | Helps find causes | ROAS by channel (channel revenue ÷ channel spend) |
+| **Diagnostic** | Helps find causes | ROAS by channel (channel revenue ÷ channel spend), beside its break-even point |
 | **Guardrail** | Stops destructive optimisation | Contribution margin % (Growth P&L) and refund rate (orders refunded in the period ÷ orders placed in the period, as the Growth P&L counts refunds — counting only the period's own orders would flatter every recent period, because refunds arrive days later) — the two fixed guardrails every action is checked on; refund value shown beside them |
 | **Quality and risk** | Watches the system itself | Rejected and duplicate intake batches (intake quality = accepted ÷ received batches), incomplete cost data, failed automation and agent runs, report correction and rejection rates and cost per draft (§8), open alerts |
 
@@ -454,6 +454,16 @@ rules, not an AI: the same data always gives the same plan.
 - Starting an action from the plan fills in its expected benefit (the 25% scenario
   over the plan's own window). The person may change it until review fixes it, and
   the measured result is shown next to it at closing.
+
+**The paid ads check** (26 December 2026, `channel_metrics` in `measure.py`). For a month
+that can be rated, the action plan shows each channel with ad spend: ROAS, break-even ROAS
+(channel revenue ÷ what its orders leave before ads) and the euros left after ads. ROAS is
+above break-even exactly when something is left. CAC and CPA are rated for the whole store
+against its own past, so they can look normal while one channel loses money. It is a
+warning: it does not rate a metric, change the order of the plan or decide an action.
+With a missing cost the channel is *incomplete*. A store without ad spend does not see it.
+It uses the store's own orders by channel, which do not prove the ads caused the sales,
+and leaves out the agency's hours. It is not in the client report.
 
 **The client report** (18 December 2026, `templates/client_report.html`). The same plan
 as a document with the agency's name, to save as PDF from the browser: summary, KPI
@@ -810,6 +820,7 @@ time; the spec keeps them so the design stays complete.
 55. Loading files: the templates load as they are, "check only" writes nothing, each kind of bad line is explained and nothing is loaded, an empty cost stays missing, Spanish Excel files work, and only the assigned team can load
 56. Four very different example stores, loaded from their files, each give the plan for the problem put into them
 57. The client report: the parts of the loss add up to the total, when to start follows the net benefit, the roadmap runs one test at a time, an adopted action is not proposed again, every plan that can start has its text, a store with nothing weak gets no actions, and only the assigned team opens it
+58. The paid ads check: ROAS reaches break-even exactly when the channel pays for its ads, a missing cost is incomplete, the page names only the channels that lose, and a store without ads has no check
 
 ## 12 · Security surface — what Week 8 should find
 
