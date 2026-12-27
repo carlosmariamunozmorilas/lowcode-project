@@ -19,16 +19,20 @@ column is the brief's own question for each heuristic.
 
 | # | Nielsen heuristic | What to check (from the brief) | Severity /5 | Evidence (one line) |
 |---|---|---|---|---|
-| 1 | Visibility of system status | Does anything confirm a task was saved? | ✍️ | ✍️ |
-| 2 | Match between system and the real world | Is the language yours or the database's? | ✍️ | ✍️ |
-| 3 | User control and freedom | Can you undo, or cancel out of a form? | ✍️ | ✍️ |
-| 4 | Consistency and standards | Do buttons look and behave alike? | ✍️ | ✍️ |
-| 5 | Error prevention | Can you submit an empty form? | ✍️ | ✍️ |
-| 6 | Recognition rather than recall | Do you have to remember ids? | ✍️ | ✍️ |
-| 7 | Flexibility and efficiency of use | Any shortcut for frequent actions? | ✍️ | ✍️ |
-| 8 | Aesthetic and minimalist design | Anything on screen earning no keep? | ✍️ | ✍️ |
-| 9 | Help users recognise, diagnose and recover from errors | Is the error message actionable? | ✍️ | ✍️ |
-| 10 | Help and documentation | Is any needed? | ✍️ | ✍️ |
+| 1 | Visibility of system status | Does anything confirm a task was saved? | 1 | The app responds to what I do: it confirms that the action was created as I intended (`week06-after/12-create-still-works-result.jpg`). |
+| 2 | Match between system and the real world | Is the language yours or the database's? | 1 | The app is in English, the language its users work in, and people in an agency understand terms such as *holdout* and *hurdle*. |
+| 3 | User control and freedom | Can you undo, or cancel out of a form? | 3 | The action form had no Cancel button (`07-new-action-form.jpg`). The only ways out were the menu or the browser's back arrow, so you had to know the interface already. |
+| 4 | Consistency and standards | Do buttons look and behave alike? | 2 | The buttons worked, but they all looked the same: only their appearance needed to change. |
+| 5 | Error prevention | Can you submit an empty form? | 3 | An action could be created with only a title. Mistakes happen, but you see them and correct them. |
+| 6 | Recognition rather than recall | Do you have to remember ids? | 1 | Almost everything is chosen from lists with names, so there is little to remember (`07-new-action-form.jpg`). |
+| 7 | Flexibility and efficiency of use | Any shortcut for frequent actions? | 1 | It does its job correctly. The app has these shortcuts: *start an action*, *Review queue*, *New action*, plans in order of fit with the store, and the month selector. |
+| 8 | Aesthetic and minimalist design | Anything on screen earning no keep? | 2 | It worked, but it looked ugly and empty: a plain background, with nothing to separate tables or paragraphs (`03-dashboard-growth-system.jpg`). |
+| 9 | Help users recognise, diagnose and recover from errors | Is the error message actionable? | 1 | The error message appears when it should and does its job. |
+| 10 | Help and documentation | Is any needed? | 2 | There was no help page or glossary. |
+
+*Scored by Carlos on 27 December, one heuristic at a time, looking at screenshots of the app before the changes,
+from 17 November and 2 December. The scores are Carlos's. Claude Code translated and tidied the reasons, added the file names
+and proposed the reason in row 6, which Carlos accepted. What changed afterwards is in section 3.*
 
 *Stretch (from the brief):* re-score after the changes. Did anything get worse?
 
