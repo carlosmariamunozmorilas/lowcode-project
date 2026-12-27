@@ -1,0 +1,84 @@
+# Deployment rehearsal on the laptop, 27 December 2026 (see docs/deployment.md, section 9)
+# //evil.test in parts 1, 5 and 6 is the sign-in fault S6 of the OLD version; main (parts 3 and 4) goes to /
+
+## 1. Old version 06a0656, 768 MB limit
+http -> 308 https://localhost/login
+new password 302 goes to //evil.test | cookie Secure True
+old default password 401
+/ 200
+/clients/999 404
+/clients/1 200
+/clients/1/action-plan 200
+/actions/1 200
+/clients/1/actions/new 200
+API good signature 200 bad 401
+schema 6 actions 8 mark 1 ok
+## 2. Backup, as in the guide
+ s10-web-1 Copied s10-web-1:/data/backup.db to <laptop>/backup.db
+2899968
+## 3. Update to main, before upgrade-db
+55098e0 Merge pull request #97 from carlosmariamunozmorilas/docs/session-09-checks
+http -> 308 https://localhost/login
+new password 302 goes to / | cookie Secure True
+old default password 401
+/ 200
+/clients/999 404
+/clients/1 200
+/clients/1/action-plan 200
+/actions/1 500
+/clients/1/actions/new 200
+API good signature 200 bad 401
+## 4. After upgrade-db
+Applied to /data/marketingops_v2.db: 007_action_costs.sql
+Nothing to apply
+schema 7 actions 8 mark 1 ok
+http -> 308 https://localhost/login
+new password 302 goes to / | cookie Secure True
+old default password 401
+/ 200
+/clients/999 404
+/clients/1 200
+/clients/1/action-plan 200
+/actions/1 200
+/clients/1/actions/new 200
+API good signature 200 bad 401
+## 5. Go back to the old code, database still upgraded
+schema 7 actions 8 mark 1 ok
+http -> 308 https://localhost/login
+new password 302 goes to //evil.test | cookie Secure True
+old default password 401
+/ 200
+/clients/999 404
+/clients/1 200
+/clients/1/action-plan 200
+/actions/1 200
+/clients/1/actions/new 200
+API good signature 200 bad 401
+## 6. Go back to the old data too
+ Container s10-web-1 Stopped
+ Container s10-web-run-342f70a058c8 Created
+ Container s10-web-1 Started
+schema 6 actions 8 mark 1 ok
+http -> 308 https://localhost/login
+new password 302 goes to //evil.test | cookie Secure True
+old default password 401
+/ 200
+/clients/999 404
+/clients/1 200
+/clients/1/action-plan 200
+/actions/1 200
+/clients/1/actions/new 200
+API good signature 200 bad 401
+
+## Memory in use
+s10-web-1 69.42MiB / 768MiB
+s10-caddy-1 20.67MiB / 128MiB
+
+## Clean Ubuntu, section 4 of the guide
+Docker version 29.10.2, build 57d3ebd
+Docker Compose version v5.8.1
+55098e0 Merge pull request #97 from carlosmariamunozmorilas/docs/session-09-checks
+compose files accepted
+error while interpolating services.web.environment.OUTBOX_SECRET: required variable OUTBOX_SECRET is missing a value: set it in .env
+
+## Image built with 768 MB of memory: exit 0 in 22 s

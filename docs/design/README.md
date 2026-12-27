@@ -41,7 +41,7 @@ For product v2. The pages for requirements 1 and 3 describe v2 (revised
 | 2 | Automations | ≥ 3: one scheduled, one event-triggered, one with a human approval step | 4: reply to a new inquiry (event) · shop-data intake (scheduled) · approval routing (approval) · monthly client report (scheduled, read-only AI); a below-target alert is optional | [`../portfolio/portfolio-plan.md`](../portfolio/portfolio-plan.md) |
 | 3 | Role-based access | ≥ 2 roles, enforced on the data | Consultant, lead, admin and service; a person may hold several; each person sees only their assigned clients (404 otherwise); only the named, independent lead signs off; automations limited to their own scope; record tables protected by database triggers | [`roles.md`](roles.md) |
 | 4 | Data flow diagram | Level 1, trust boundaries | 8 processes, 4 data stores, 4 external entities, 18 numbered flows, 14 crossing a boundary | [`dfd.md`](dfd.md) |
-| 5 | Threat analysis | STRIDE on every boundary-crossing flow | 26 threats, each with a mitigation and where it stands | [`stride.md`](stride.md) |
+| 5 | Threat analysis | STRIDE on every boundary-crossing flow | 32 threats, each with a mitigation and where it stands | [`stride.md`](stride.md) |
 | 6 | Data protection | Lawful basis, minimisation, retention, access | Three groups of people: the team, the stores' customers (a code on each order) and prospects. Erasure without breaking the audit trail. Retention periods still to be confirmed (item 134) | [`gdpr.md`](gdpr.md) |
 
 ## The submission checklist, mapped

@@ -3,8 +3,8 @@
 *Brought up to v2 by Claude Code on 9 December 2026 (Session 8). Each
 mitigation and its status was checked against the code and the test names in
 `tests/`. Where a row needs a decision, it says so and names the Sheet item;
-the decision is Carlos's. T1, T9 and T22 were brought up to date and T26 was added
-on 27 December. The v1 table is in git history.*
+the decision is Carlos's. T1, T9 and T22 were brought up to date and T26 to T32 were
+added on 27 December. The v1 table is in git history.*
 
 Brief requirement 5: *STRIDE applied to every flow that crosses a trust
 boundary, with a mitigation for each threat.* The flows are numbered in
@@ -79,11 +79,22 @@ boundary-crossing flow to the API.
 |---|---|---|---|---|---|
 | T25 | Information disclosure · Elevation of privilege | F18, then F9–F14 | Someone gets into the Make account and reads the four API secrets, which Make stores unencrypted in team variables | One secret per automation, each limited to its own scope (T13); secrets out of the repository; Carlos's decision of 16 November to keep them in team variables, reviewed 21 December: kept with limits for this submission, recorded as a limitation; 2FA on Make; only one member in the team | Scopes **built**. 2FA on, Carlos the only member, and all four secrets changed again: **in Make**, 24 December (Sheet item 24) |
 
-## What this table does not cover yet
+## The server (planned, not deployed)
 
-**The host.** Threats against the server itself (the container, the network,
-the cloud account) arrive with Docker and deployment in Weeks 9 and 10, and are
-added then.
+The app is not online yet. These rows describe the server planned in
+[`../deployment.md`](../deployment.md); *rehearsed* means tried on the laptop on 27 December.
+Rows marked ❓ need Carlos's decision before the deployment.
+
+| ID | STRIDE | Where | Threat | Mitigation | Status |
+|---|---|---|---|---|---|
+| T27 | Tampering · Information disclosure | F1, F9–F14 | Someone on the network reads or changes what travels to the app | Caddy gives HTTPS and sends `http://` to it; the session cookie is `Secure`; port 5000 is closed to the internet | **Rehearsed**, with a test certificate |
+| T28 | Spoofing | F1, F9–F14 | The free name (`sslip.io`) belongs to someone else, who could point it at another server | None of our own; a domain of Carlos's would remove it | **Open**: comes with the free name chosen on 20 December. ❓ Accept it while the data is fictional, or use an own domain |
+| T29 | Elevation of privilege | Server | Someone gets into the server and reads `.env`, with every secret, and the database | Only ports 22, 80 and 443 open; `.env` readable by its owner only; the app runs as `appuser`, not as administrator | App user **built**; the rest **planned**. ❓ Port 22 is open to every address: limit it to Lightsail's own connection window or keep it |
+| T30 | Spoofing | F1 | Someone signs in with the demo password, which is in the public repository | The server does not start without its own `DEMO_PASSWORD`; the public one is refused | **Rehearsed** |
+| T31 | Denial of service | D1 | A failed update, a mistake or a deleted server loses the data | The file is on the server's disk, outside the container; a backup before every update, and steps to go back | **Rehearsed**. ❓ Backups are made by hand: decide how often, and where a copy outside the server is kept |
+| T32 | Elevation of privilege | AWS account, server | Someone gets into the AWS account, or uses a known fault in the server's own programs | MFA on the main user (15 December); a second user limited to Lightsail | MFA **on**; second user **not created yet** (Sheet item 82). ❓ Nobody is named to update the server's programs |
+
+## What this table does not cover yet
 
 **Insiders with admin rights.** An admin can create users and clients. That
 trust is deliberate; history and monthly records still cannot be edited by

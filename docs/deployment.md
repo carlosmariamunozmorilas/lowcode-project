@@ -1,7 +1,7 @@
 # Deployment guide: Scaling on AWS Lightsail
 
 > **DRAFT, not yet deployed.** Written by Claude Code on 19 December 2026 (to-do item 85). The AWS steps have **not been
-> run**. The Docker steps were rehearsed on the laptop the same day, see section 9. After the real deployment, correct
+> run**. The Docker steps were rehearsed on the laptop that day and again on 20 and 27 December, see section 9. After the real deployment, correct
 > whatever differed and remove this notice.
 
 ## 1 · Decision needed first: where the app runs
@@ -17,8 +17,8 @@ SQLite file, so the file needs a disk that outlives the container.
 | Price per month | Nano 0.5 GB $5 · Micro 1 GB $7 [3] | Nano 0.5 GB $7 · Micro 1 GB $10 [3] |
 | Our work | More: updates, HTTPS, backups | Less, but the database would have to change |
 
-**Recommended: A, the Micro instance ($7).** B would need a different database, which the project rules exclude. This changes
-the plan in `week10-forum-posts.md` (container service, Micro, $10). *Confirm with Matt on 6 January.*
+**Recommended: A, the Micro instance ($7).** B would need a different database, which the project rules exclude. This replaced
+the first plan (container service, Micro, $10). *Confirm with Matt on 6 January.*
 
 **Carlos's decision, 20 December 2026:** A, the Micro instance, with the free `sslip.io` name and a clean demo database. It
 replaces the choice of 12 December (container service), because the data must survive a new deployment.
@@ -29,10 +29,13 @@ The rest of this guide is for option A.
 
 - [ ] The pull requests you want live are merged into `main` and the tests pass.
 - [ ] AWS CLI signed in as an IAM user, never the root account (item 82).
-- [ ] The AWS account can use Lightsail. The Free plan is "Limited to select services only" [4], and I could not confirm
-      that Lightsail is one of them or that the credits cover it.
+- [ ] The AWS account can use Lightsail. AWS lists Lightsail among the services of the new Free
+      Tier [9] and says the credits can be used for virtual servers "in both Free and Paid plans" [10] (read 27 December).
+      Not checked in this account: look at the credits in the billing page after the first day.
 - [ ] A host name for HTTPS. Caddy needs a name that points at the server [5]. Use your own domain, or a free service such
       as `sslip.io`, which turns an IP address into a name (`3-250-1-2.sslip.io`). The free option is not tested.
+      All its users share one weekly limit of Let's Encrypt certificates, which ran out in February 2026 and was raised to
+      200,000 in March [11]. If that happens, Caddy tries a second issuer, ZeroSSL, by itself [5].
 - [ ] The budget alert is on.
 
 **The IAM user**, made once by Carlos in the AWS website (IAM, then Users, then Create user): name `scaling-deploy`, with console
@@ -71,6 +74,9 @@ aws lightsail get-blueprints --region eu-west-1 --query "blueprints[?platform=='
 aws lightsail get-bundles --region eu-west-1 --query "bundles[?price<=``12``].[bundleId,price,ramSizeInGb,publicIpv4AddressCount]" --output table
 ```
 
+Choose the one that costs $7, has 1 GB and shows `1` in the last column. Another plan with 1 GB costs $5 but has no
+ordinary (IPv4) address, so many networks could not open the app.
+
 Create the instance. **Charges start here.** Put in the ids you found:
 
 ```powershell
@@ -103,11 +109,12 @@ Point your host name at the fixed address (an A record), unless you use `sslip.i
 ## 4 · Install Docker on the server
 
 In the Lightsail website, open the instance and choose **Connect using SSH**. From here to step 6, type in that window.
-These are Docker's own instructions for Ubuntu [6]:
+These are Docker's own instructions for Ubuntu [6], plus `-y`, so that you can paste the whole block: without it, the
+installer stops to ask and can swallow the lines that follow.
 
 ```bash
 sudo apt update
-sudo apt install ca-certificates curl git
+sudo apt install -y ca-certificates curl git
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
@@ -120,7 +127,7 @@ Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
 END
 sudo apt update
-sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
 Check it: `sudo docker run --rm hello-world` must print a greeting.
@@ -247,8 +254,22 @@ Rehearsed again on 20 December with the committed `docker-compose.prod.yml`: `ht
 marked `Secure`; the new password signs in and the old default one does not (401); `/clients/999` gives 404 to a signed-in
 user; a mark in the database is still there after `--force-recreate`.
 
-**Not tested:** every AWS command, the Ubuntu installation, the real certificate, building on a 1 GB server, going back to an
-older version of the code, and Make calling the deployed app.
+Rehearsed a third time on 27 December, following sections 5, 6 and 8 with a copy of the repository
+([output](evidence/session10/rehearsal-2026-12-27.txt)):
+
+| Checked | Result |
+|---|---|
+| Start the version before the costs change, back it up, update to `main` | Works; between the update and `upgrade-db`, an action's page gives an error (500), as section 8 warns |
+| `upgrade-db`, twice | "Applied", then "Nothing to apply"; the data is kept |
+| Go back to the old code, then to the old data | Works; the data is as it was in the backup |
+| Sign-in, `http://` to `https://`, `Secure` cookie, old password refused, 404, signed and badly signed API requests | As expected at every step |
+| App limited to 768 MB and Caddy to 128 MB | About 69 MB and 21 MB in use |
+| Build the image with 768 MB of memory | Works, 22 seconds on the laptop's processor |
+| Section 4 on a clean Ubuntu 24.04 | Docker and Compose install, the repository downloads, both files are accepted, and a missing secret is refused |
+| Shape of six of the AWS commands | Accepted by the AWS program, without sending them |
+
+**Not tested:** any AWS command for real, starting Docker on the real server, the real certificate, building on the server's
+slower processor, and Make calling the deployed app. With the old code on the upgraded data, pages open; saving was not tried.
 
 ## 10 · Switch everything off
 
@@ -291,3 +312,6 @@ aws lightsail delete-instance-snapshot --region eu-west-1 --instance-snapshot-na
 6. Docker, Install on Ubuntu: https://docs.docker.com/engine/install/ubuntu/
 7. AWS, Lightsail FAQ: https://aws.amazon.com/lightsail/faq/
 8. AWS, Sign in with console credentials: https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html (read 20 December 2026)
+9. AWS, Services for the new sign-up: https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html (read 27 December 2026)
+10. AWS, Free Lightsail: https://aws.amazon.com/free/compute/lightsail/ (read 27 December 2026)
+11. sslip.io, certificate limit, issue 108: https://github.com/cunnie/sslip.io/issues/108 (read 27 December 2026)
