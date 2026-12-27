@@ -35,6 +35,12 @@
 > He also set A6 to 5 minutes, said who should check A6 and A7, and changed A8: it used to
 > say the app never calls the plans recommendations, but the client report does say
 > "We recommend"; what matters is that a person decides.
+>
+> **C6 is expected to be only partly met.** Approvals, status changes, data loads and
+> automation events are recorded, but the app does not record who signed in or when. On
+> 27 December Carlos chose not to build that log, as Claude Code recommended: separating the
+> costs of an action comes first, because it changes the ROI. The criterion stays as it was,
+> so the gap is reported and not hidden.
 
 ## When these were set, honestly
 
