@@ -1,0 +1,280 @@
+{
+  "name": "A4c · Scaling — approval reminders",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "{{var.team.scaling_app_url}}/api/reviews?min_business_days=2",
+        "method": "get",
+        "headers": [
+          {
+            "name": "X-Automation",
+            "value": "approval_routing"
+          },
+          {
+            "name": "X-Signature",
+            "value": "{{sha256(\"/api/reviews?min_business_days=2\"; \"hex\"; var.team.secret_approval_routing)}}"
+          }
+        ],
+        "timeout": 120,
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "1 · Actions waiting 2+ business days"
+        }
+      },
+      "onerror": [
+        {
+          "id": 90,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A4c reminders",
+              "2": "1 · read waiting actions",
+              "3": "ERROR",
+              "4": "Module failed (network, timeout or app error); see the Make execution",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 300,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 91,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>A4c reminders failed at <b>1 · read waiting actions</b>.</p><p>Execution: {{var.scenario.executionId}}. No reminder went out today; tomorrow's run tries again.</p>",
+            "subject": "[Scaling] A4c reminders failed at: 1 · read waiting actions",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 300,
+              "y": 300,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 92,
+          "module": "builtin:Rollback",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 600,
+              "y": 300,
+              "name": "E · Stop the run as failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data.actions}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "2 · One action at a time"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "to": [
+          "{{ifempty(var.team.demo_inbox; 2.reviewer.email)}}"
+        ],
+        "content": "<p>Hi {{2.reviewer.name}},</p><p><b>{{escapeHTML(2.title)}}</b> for {{2.client.name}} has been waiting for your review for {{2.business_days_waiting}} business days.</p><p><a href=\"{{var.team.scaling_app_url}}{{2.path}}\">Open it in the app</a></p>",
+        "subject": "[Scaling] Reminder: action #{{2.id}} has waited {{2.business_days_waiting}} business days",
+        "bodyType": "rawHtml"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "3 · Remind the named reviewer"
+        }
+      },
+      "onerror": [
+        {
+          "id": 93,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A4c reminders",
+              "2": "3 · remind",
+              "3": "ERROR",
+              "4": "action {{2.id}}: the reminder to the reviewer failed",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 900,
+              "y": 150,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 94,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>The reviewer was <b>not reminded</b>: the email could not be sent.</p><p>Action #{{2.id}}, {{escapeHTML(2.title)}}, for {{escapeHTML(2.client.name)}}, has waited {{2.business_days_waiting}} business days. Reviewer: {{escapeHTML(ifempty(2.reviewer.name; \"no active reviewer\"))}}.</p><p>Please contact the reviewer yourself. The other reminders go on. Execution: {{var.scenario.executionId}}.</p>",
+            "subject": "[Scaling] A4c reminder NOT sent: action #{{2.id}}",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 1200,
+              "y": 150,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 95,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 1500,
+              "y": 150,
+              "name": "E · Next action"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "from": "drive",
+        "mode": "select",
+        "values": {
+          "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+          "1": "A4c reminders",
+          "2": "3 · remind",
+          "3": "REMINDED",
+          "4": "action {{2.id}} ({{2.business_days_waiting}} days)",
+          "5": "{{var.scenario.executionId}}"
+        },
+        "sheetId": "runs",
+        "spreadsheetId": "REDACTED_SHEET_ID",
+        "includesHeaders": true,
+        "insertDataOption": "INSERT_ROWS",
+        "useColumnHeaders": false,
+        "valueInputOption": "RAW",
+        "insertUnformatted": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "4 · Log: reminded"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu2.make.com",
+    "notes": []
+  }
+}

@@ -39,6 +39,7 @@ emails are fictional. Times are UTC.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
+- [`scenario-exports/`](scenario-exports/README.md): the six scenarios as exported from Make on 27 December, cleaned.
 - [`img/`](img/): 50 screenshots, listed in section 6, and the diagrams of Figures 2 to 4. 35 screenshots are Figures 5 to 39 of the CA1 document. Not in it: the older
   `a1-scenario.jpg` to `a5-scenario.jpg`, taken before the fixes, the three `…-team-warnings-received.jpg` of A2 to A5, and six more of A1 (`a1-new-enquiry-team-notice`, `a1-repeat-enquiry-run`, `a1-intake-form`, `a1-form-confirmation`, `a1-form-notice` and `a1-booking-page`).
 

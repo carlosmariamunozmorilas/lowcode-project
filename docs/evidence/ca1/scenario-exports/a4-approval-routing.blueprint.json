@@ -1,0 +1,551 @@
+{
+  "name": "A4 · Scaling — approval routing (ask and answer)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": 0,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "1 · App announces an action event (ids only)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "path",
+            "value": "/api/actions/{{1.entity_id}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "2 · Path to read"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "{{var.team.scaling_app_url}}{{2.path}}",
+        "method": "get",
+        "headers": [
+          {
+            "name": "X-Automation",
+            "value": "approval_routing"
+          },
+          {
+            "name": "X-Signature",
+            "value": "{{sha256(2.path; \"hex\"; var.team.secret_approval_routing)}}"
+          }
+        ],
+        "timeout": 120,
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "3 · Read the action's true state"
+        }
+      },
+      "onerror": [
+        {
+          "id": 90,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A4 approval routing",
+              "2": "3 · read the action",
+              "3": "ERROR",
+              "4": "Module failed (network, timeout or app error); see the Make execution",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 600,
+              "y": 300,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 91,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>A4 approval routing failed at <b>3 · read the action</b>.</p><p>Event: {{escapeHTML(1.event_type)}}, action {{escapeHTML(1.entity_id)}}. Execution: {{var.scenario.executionId}}.</p><p>Nobody was asked or told. An action still in review is picked up by the weekday reminder (A4c). A decision is not announced again: tell the requester yourself.</p>",
+            "subject": "[Scaling] A4 approval routing failed at: 3 · read the action",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 900,
+              "y": 300,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 92,
+          "module": "builtin:Rollback",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 1200,
+              "y": 300,
+              "name": "E · Stop the run as failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "4 · Ask, or answer?"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "Review requested, and still in review",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.event_type}}",
+                      "b": "action.review_requested",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{3.data.status}}",
+                      "b": "in_review",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "to": [
+                  "{{ifempty(var.team.demo_inbox; 3.data.reviewer.email)}}"
+                ],
+                "content": "<p>Hi {{3.data.reviewer.name}},</p><p>{{3.data.requester.name}} asks you to review <b>{{escapeHTML(3.data.title)}}</b> for {{3.data.client.name}}.</p><p><a href=\"{{var.team.scaling_app_url}}{{3.data.path}}\">Open action #{{3.data.id}} in the app</a></p><p>Approve or reject it signed in to the app. This email has no approve button on purpose: only you, as the named reviewer, can decide.</p>",
+                "subject": "[Scaling] Action #{{3.data.id}} is waiting for your approval",
+                "bodyType": "rawHtml"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150,
+                  "name": "5 · Ask the named reviewer"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 93,
+                  "module": "google-sheets:addRow",
+                  "version": 2,
+                  "parameters": {
+                    "__IMTCONN__": 0
+                  },
+                  "mapper": {
+                    "from": "drive",
+                    "mode": "select",
+                    "values": {
+                      "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                      "1": "A4 approval routing",
+                      "2": "5 · ask",
+                      "3": "ERROR",
+                      "4": "action {{3.data.id}}: the email to the reviewer failed, nobody was asked",
+                      "5": "{{var.scenario.executionId}}"
+                    },
+                    "sheetId": "runs",
+                    "spreadsheetId": "REDACTED_SHEET_ID",
+                    "includesHeaders": true,
+                    "insertDataOption": "INSERT_ROWS",
+                    "useColumnHeaders": false,
+                    "valueInputOption": "RAW",
+                    "insertUnformatted": false
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 1500,
+                      "y": 0,
+                      "name": "Log: ERROR"
+                    }
+                  }
+                },
+                {
+                  "id": 96,
+                  "module": "google-email:sendAnEmail",
+                  "version": 4,
+                  "parameters": {
+                    "__IMTCONN__": 0
+                  },
+                  "mapper": {
+                    "to": [
+                      "{{var.team.team_inbox}}"
+                    ],
+                    "content": "<p>The reviewer was <b>not asked</b>: the email could not be sent.</p><p>Action #{{3.data.id}}, {{escapeHTML(3.data.title)}}, for {{escapeHTML(3.data.client.name)}}. Reviewer: {{escapeHTML(ifempty(3.data.reviewer.name; \"no active reviewer\"))}}.</p><p>Please contact the reviewer yourself. Execution: {{var.scenario.executionId}}.</p>",
+                    "subject": "[Scaling] A4 reviewer NOT asked: action #{{3.data.id}}",
+                    "bodyType": "rawHtml"
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 1800,
+                      "y": 0,
+                      "name": "E · Tell the team"
+                    }
+                  }
+                },
+                {
+                  "id": 98,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 2100,
+                      "y": 0,
+                      "name": "E · Carry on"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 6,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A4 approval routing",
+                  "2": "5 · ask",
+                  "3": "ASKED",
+                  "4": "action {{3.data.id}}",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -150,
+                  "name": "6 · Log: asked"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "Decided (approved or rejected)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.event_type}}",
+                      "b": "action.approved",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{3.data.status}}",
+                      "b": "approved",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{1.event_type}}",
+                      "b": "action.rejected",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{3.data.status}}",
+                      "b": "rejected",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "to": [
+                  "{{ifempty(var.team.demo_inbox; 3.data.requester.email)}}"
+                ],
+                "content": "<p>Hi {{3.data.requester.name}},</p><p>{{3.data.reviewer.name}} {{3.data.status}} <b>{{escapeHTML(3.data.title)}}</b> for {{3.data.client.name}}.</p><p>Note: {{escapeHTML(ifempty(3.data.last_change.note; \"(none)\"))}}</p><p><a href=\"{{var.team.scaling_app_url}}{{3.data.path}}\">Open action #{{3.data.id}} in the app</a></p>",
+                "subject": "[Scaling] Action #{{3.data.id}} was {{3.data.status}}",
+                "bodyType": "rawHtml"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 150,
+                  "name": "7 · Tell the requester the outcome"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 94,
+                  "module": "google-sheets:addRow",
+                  "version": 2,
+                  "parameters": {
+                    "__IMTCONN__": 0
+                  },
+                  "mapper": {
+                    "from": "drive",
+                    "mode": "select",
+                    "values": {
+                      "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                      "1": "A4 approval routing",
+                      "2": "7 · answer",
+                      "3": "ERROR",
+                      "4": "action {{3.data.id}}: {{3.data.status}}, but the email to the requester failed",
+                      "5": "{{var.scenario.executionId}}"
+                    },
+                    "sheetId": "runs",
+                    "spreadsheetId": "REDACTED_SHEET_ID",
+                    "includesHeaders": true,
+                    "insertDataOption": "INSERT_ROWS",
+                    "useColumnHeaders": false,
+                    "valueInputOption": "RAW",
+                    "insertUnformatted": false
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 1500,
+                      "y": 300,
+                      "name": "Log: ERROR"
+                    }
+                  }
+                },
+                {
+                  "id": 97,
+                  "module": "google-email:sendAnEmail",
+                  "version": 4,
+                  "parameters": {
+                    "__IMTCONN__": 0
+                  },
+                  "mapper": {
+                    "to": [
+                      "{{var.team.team_inbox}}"
+                    ],
+                    "content": "<p>The requester was <b>not told</b> the outcome: the email could not be sent.</p><p>Action #{{3.data.id}}, {{escapeHTML(3.data.title)}}, for {{escapeHTML(3.data.client.name)}}, was {{3.data.status}}. Requester: {{escapeHTML(ifempty(3.data.requester.name; \"no active requester\"))}}. Note: {{escapeHTML(ifempty(3.data.last_change.note; \"(none)\"))}}</p><p>Please tell the requester yourself; this is not sent again. Execution: {{var.scenario.executionId}}.</p>",
+                    "subject": "[Scaling] A4 requester NOT told: action #{{3.data.id}} was {{3.data.status}}",
+                    "bodyType": "rawHtml"
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 1800,
+                      "y": 300,
+                      "name": "E · Tell the team"
+                    }
+                  }
+                },
+                {
+                  "id": 99,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 2100,
+                      "y": 300,
+                      "name": "E · Carry on"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A4 approval routing",
+                  "2": "7 · answer",
+                  "3": "ANSWERED",
+                  "4": "action {{3.data.id}}: {{3.data.status}}",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 150,
+                  "name": "8 · Log: answered"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 95,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "Event and state do not match",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{switch(1.event_type; \"action.review_requested\"; \"in_review\"; \"action.approved\"; \"approved\"; \"action.rejected\"; \"rejected\"; \"not handled\")}}",
+                      "b": "{{3.data.status}}",
+                      "o": "text:notequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A4 approval routing",
+                  "2": "4 · ask, or answer?",
+                  "3": "SKIPPED",
+                  "4": "action {{3.data.id}} is {{3.data.status}}, the event was {{1.event_type}}: no email",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 600,
+                  "name": "9 · Log: skipped"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu2.make.com",
+    "notes": []
+  }
+}
