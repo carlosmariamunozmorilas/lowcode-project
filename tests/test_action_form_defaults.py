@@ -111,6 +111,7 @@ def test_the_field_that_fails_is_marked_with_its_message(client, app_conn, field
         html = post(client, url, {**REQUIRED, field: value}).get_data(as_text=True)
         invalid = re.findall(r'<[^>]*aria-invalid="true"[^>]*>', html)
         assert len(invalid) == 1 and f'name="{field}"' in invalid[0]
+        assert html.count(" autofocus") == 1 and " autofocus" in invalid[0]
         assert f"{field}_error" in re.search(r'aria-describedby="([^"]*)"', invalid[0])[1].split()
         assert message in re.search(rf'<p class="field-error" id="{field}_error">([^<]*)', html)[1]
 

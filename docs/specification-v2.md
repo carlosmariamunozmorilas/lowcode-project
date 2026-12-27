@@ -826,7 +826,7 @@ time; the spec keeps them so the design stays complete.
 59. The interface: every table has its own name and no empty header, only the main action of a review is a main button, assigning again is secondary once the action can be sent, the action form can be left without saving, starting an action looks like a button, and each status has its own colour and always its word
 60. The action form: title, hypothesis, discipline, benefit type and hurdle are required to create an action; the action page lists what review still needs, and that list agrees with the review check
 61. The plan library offers a plan only in the stores the person is assigned to and that it suits; the store's menu stays on action and component pages; the top bar marks the section
-62. When the action form is refused, the field that fails is marked and carries its message, also for a screen reader
+62. When the action form is refused, the field that fails is marked, receives the cursor and carries its message, also for a screen reader
 63. The help page needs a sign-in, is linked from every page and explains the app's own words
 
 ## 12 · Security surface — what Week 8 should find

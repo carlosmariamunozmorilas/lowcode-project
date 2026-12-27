@@ -2,7 +2,7 @@
 {% block title %}{{ 'Edit action' if editing else 'New action' }}{% endblock %}
 {% block content %}
 {# The field a refused save points at: a red border, and its message read with it. #}
-{% macro bad(name, help='') %}{% set wrong = error_field == name %}{% if wrong %} aria-invalid="true"{% endif %}{% if wrong or help %} aria-describedby="{{ ((name ~ '_error ') if wrong else '') ~ help }}"{% endif %}{% endmacro %}
+{% macro bad(name, help='') %}{% set wrong = error_field == name %}{% if wrong %} aria-invalid="true" autofocus{% endif %}{% if wrong or help %} aria-describedby="{{ ((name ~ '_error ') if wrong else '') ~ help }}"{% endif %}{% endmacro %}
 {% macro why(name) %}{% if error_field == name %}<p class="field-error" id="{{ name }}_error">{{ error_text }}</p>{% endif %}{% endmacro %}
 <h1>{{ 'Edit action' if editing else 'New action' }} · {{ client.name }}</h1>
 {% set tab = none %}{% set month = none %}

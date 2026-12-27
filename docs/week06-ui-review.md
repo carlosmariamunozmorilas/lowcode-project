@@ -81,6 +81,7 @@ main button from three options shown on the real review screen.
 | The action page lists what is still missing before review, instead of saying it only when the review is refused | `lifecycle.py`, `templates/action.html` | `tests/test_lifecycle.py`; `week06-after/17-missing-before-review-2026-12-27.png` |
 | A **Plan library** in the top bar, the store's menu kept on action and component pages, and the current section marked | `templates/plan_library.html`, `templates/_client_tabs.html`, `templates/base.html`, `routes/clients.py` | `tests/test_interface.py` 61a to 61d; `week06-after/18-plan-library-2026-12-27.png` |
 | When the action form is refused, the field that fails is marked in red with the message beside it, not only at the top | `templates/action_form.html`, `routes/actions.py` | `tests/test_action_form_defaults.py`; `week06-after/19-field-error-2026-12-27.png` |
+| After a refused action form, the cursor goes to the field that fails, so a screen reader says the error at once (found with NVDA) | `templates/action_form.html` | `tests/test_action_form_defaults.py`; NVDA says "invalid entry" and the message |
 | A **Help** page in the top bar: how an action works in seven steps, and a glossary | `templates/help.html`, `routes/clients.py` | `tests/test_interface.py` 63; `week06-after/20-help-2026-12-27.png` |
 | Three empty headers in the client report (added after the first round) have text | `templates/client_report.html` | `emptyTh` = 0 |
 
@@ -102,8 +103,9 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
 - **On phones, tables are switched to `display: block`** so they can scroll sideways. A table
   restyled this way may stop being announced as a table. **Checked on 27 December in Chrome 159:** at
   phone width it still hands all 33 tables on the 21 pages to a screen reader as named tables, with every row,
-  heading and cell (`docs/evidence/session06/table-tree-2026-12-27.txt`). Not checked in Safari (iPhone),
-  nor by listening with a real screen reader.
+  heading and cell (`docs/evidence/session06/table-tree-2026-12-27.txt`). NVDA, a real
+  screen reader, announces the store dashboard's tables word for word the same at 375 px as on a desktop.
+  Not checked in Safari (iPhone).
 - **The focus ring was the browser's default. Fixed on 26 December**, see §3. Seen in Chrome
   only; other browsers were not tested.
 - **Two form defaults are wrong (found by the create check, not caused by the fixes):** on a
@@ -113,8 +115,11 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
   **Benefit type** shows "avoided cost" first (the options are sorted alphabetically), although the
   route's own default for a blank form is "contribution". Recorded in `docs/week07-bugs.md`
   (rows 24–25) and **fixed in PR #41**, with tests.
-- **No real screen reader was used** (NVDA, Narrator or VoiceOver); all checks above are automated
-  or keyboard-only.
+- **A real screen reader was used on 27 December:** Claude Code ran NVDA 2026.3.3 on six pages in Chrome and
+  read its record of what it said (`docs/evidence/session06/screen-reader-nvda-2026-12-27.txt`). Tables, headings,
+  fields and menus were announced properly. It found one fault the automated checks had missed: after a
+  refused action form, nothing said that it had failed. **Fixed the same day**, see §3. **Still not done:** no person
+  has listened to it, no blind user has tried it, and VoiceOver (iPhone, Mac) was not used.
 - **The Lab 1 redesign was not done.** The lab asks to regenerate the templates with Tailwind.
   **Decided 26 December (Carlos): the app keeps its own stylesheet.** His
   reason: the application is already well developed. Adding Tailwind would mean going back over
