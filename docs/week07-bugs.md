@@ -35,7 +35,7 @@ records: `docs/week03-review.md`, `docs/v2-build-notes.md`, `docs/v2-code-review
 | 19 | **11 kinds of bad webhook input crashed `/api/events` with a 500** (a list or text instead of an object, `event_type` not text, row lists of the wrong shape, report month as a number) | v2 build | Bad-input tests written for the Session 4 lab (14 Nov) | `d2957d3`, PR #34: 400 or 422 with a reason | `tests/test_api_bad_input.py` (30 cases) |
 | 20 | Values of any length were accepted (a 100,000-character id) | v2 build | The same bad-input tests | Length caps (100 for ids, 200 for text, 20,000 for report drafts) | Boundary test: 100 accepted, 101 refused |
 | 21 | Automation 1's first-name formula: Make refused it on save, "Invalid IML" | Week 4 (4 Nov, Make blueprint) | Make's editor | Regex rewritten as a string | Saved with no warnings |
-| 22 | **Silent failure in automation 1:** the mailbox lost its Gmail permissions, the reply failed with `[403]`, and the warning failed too because it used the same connection | Week 4 design | The first real run (14 Nov) | Warning sent through a second, fallback mailbox | Not yet tested with a forced failure |
+| 22 | **Silent failure in automation 1:** the mailbox lost its Gmail permissions, the reply failed with `[403]`, and the warning failed too because it used the same connection | Week 4 design | The first real run (14 Nov) | Warning sent through a second, fallback mailbox | Forced failure tested on a copy, 19 December: the warnings arrived ([record](evidence/ca1/a1-failure-tests-2026-12-19.md)) |
 | 23 | Re-authorising a Make connection only restored its basic scopes; the Gmail scopes come back only when requested from inside a module | Week 4 setup | Same run | Permissions re-granted from the module | — |
 | 24 | A blank *New action* form shows an empty **Hurdle** box instead of €500, so an action created without a plan is saved with a €0 hurdle: `action.hurdle_eur is not none` is true when the value is missing, so the template's `else 500` never applies (`templates/action_form.html:37`) | v2 build | The Week 6 acceptance check: creating an action in the browser (2 Dec) | Template falls back to 500 when the value is missing, not only when it is empty | `tests/test_action_form_defaults.py` (3 tests, seen failing first) |
 | 25 | The same blank form preselects **Benefit type: avoided cost** (options sorted alphabetically), while the route's default for a blank form is "contribution" | v2 build | Same check | Template preselects "contribution" when no benefit type is given | Same tests |
@@ -66,6 +66,9 @@ plan template still takes the plan's own values. The tests and the fix were writ
   `scripts/build_metric_templates.py`, 13 import-order (fixable with `--fix`), 12 SQL built from
   strings (S608), 2 binding to all interfaces, 3 hard-coded passwords, 2 `urlopen`, 2 non-secure
   `random`, 1 `raise` without `from`. ✍️ *The triage is the Lab 1 work.*
+- **Today (27 December):** 437 tests pass and Ruff reports nothing. The facts for the ✍️ parts, with
+  what happened to each kind of finding, are in
+  [`facts-2026-12-27.md`](evidence/session07/facts-2026-12-27.md).
 
 ## 3. What this list says ✍️
 
