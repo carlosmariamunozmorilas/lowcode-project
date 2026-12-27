@@ -192,11 +192,17 @@ above; the other 19:
 
 | # | Rule | Count | Where | What was found | Real? ✍️ | Action ✍️ |
 |---|---|---|---|---|---|---|
-| S6 | `open-redirect` | 1 | `auth.py:221` | After sign-in the app goes to the page named in `?next=`. It refuses `//other-site`, but not the same address with a tab between the two slashes (`/%09/other-site`): tried in a test, the app answered with a redirect to `//other-site`. Someone must first open such a link and then sign in; the link does not reveal the password | | |
+| S6 | `open-redirect` | 1 | `auth.py:221` | After sign-in the app goes to the page named in `?next=`. It refused `//other-site`, but not the same address with a tab between the two slashes (`/%09/other-site`): tried in a test, the app answered with a redirect to `//other-site`. Someone must first open such a link and then sign in; the link does not reveal the password | | |
 | S7 | `open-redirect` | 1 | `routes/clients.py:184` | The address is built by `url_for`, so it is always a page of this app; only the month comes from the request | | |
 | S8 | `dynamic-urllib-use-detected` | 1 | `outbox.py:27` | The same line as B9: only `https` addresses from the configuration are used | | |
 | S9 | `unquoted-attribute-var` | 15 | `templates/action_form.html` | The `bad()` macro writes whole attributes, with their quotes. The field names and help ids in it are fixed in the template | | |
 | S10 | `react-insecure-request` | 1 | `docs/evidence/session06/table-tree-check.mjs:4` | A Session 6 check that talks to a browser on the same computer (`127.0.0.1`); not part of the app | | |
+
+**S6 is fixed.** Carlos decided on 27 December to fix it. The app now also refuses
+an address with a tab, a line break or a backslash, and goes to the home page
+instead. The test was written first: `tests/test_login_redirect.py`, where three of its six
+cases failed before the change. Semgrep still reports the line: it sees a redirect
+to a value from the request, not the check before it.
 
 ## Triage and discussion ✍️
 
