@@ -1,8 +1,10 @@
-# Success criteria — DRAFT
+# Success criteria
+
+**Reviewed and approved by Carlos on 27 December 2026: all 21 criteria.**
 
 > **Who wrote what.** Drafted by Claude Code on 15 December 2026 at Carlos's
-> request, from what the repository already records. Carlos reviews, changes or
-> removes any criterion before it counts. The success criteria are not one of the
+> request, from what the repository already records. Carlos reviewed them on
+> 27 December (see below). The success criteria are not one of the
 > sections the CA2 brief reserves for the student; the judgement on whether each
 > one was met, at the end, is Carlos's.
 >
@@ -27,7 +29,7 @@
 > answer he chose is a warning by channel, only for stores that pay for ads. Worded
 > by Claude Code; written and built the same day.
 >
-> **27 December 2026:** Carlos's review started. He chose who the app is for first and
+> **27 December 2026:** Carlos's review. He chose who the app is for first and
 > said what would make him call it a failure: finding that it does not cover some
 > aspect of e-commerce. A11 comes from that; Claude Code worded it as a gap the app
 > does not admit, and Carlos accepted it. The most important decision was proposed by
