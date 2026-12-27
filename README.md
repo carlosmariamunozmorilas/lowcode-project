@@ -95,7 +95,7 @@ and load one pair of files from `data/example-stores/` in its *Load data* tab; t
 *Action plan* tab then shows its ratings, a check of its paid ads if it has any, plan and estimate, with a link to the client
 report (save it as PDF from Chrome or Edge). `flask --app app init-db` creates an empty database with
 only the plan templates instead; `flask --app app upgrade-db` brings a database made
-before 14 December up to date. Run the tests with `pytest` and the linter
+before 27 December 2026 up to date (item 163). Run the tests with `pytest` and the linter
 with `ruff check .`.
 
 `SECRET_KEY`, `DATABASE_PATH` and one `API_SECRET_<AUTOMATION>` per
