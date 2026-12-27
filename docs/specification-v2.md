@@ -162,8 +162,9 @@ with no `business_model` or `purchase_frequency` row suits any store.
 | `primary_metric` | TEXT | exactly one, required before review except for an `enabler` (NULL): CHECK in the metric vocabulary (§4) — what the action is expected to move; adoption is still decided on net benefit. Every action is also checked on the two fixed guardrails, margin % and refund rate (§4) |
 | `benefit_type` | TEXT | CHECK in (`contribution`, `avoided_cost`, `enabler`) — see §4 |
 | `expected_benefit_eur` | REAL | required before review, except for `enabler` |
-| `setup_cost_eur`, `setup_hours` | REAL | ≥ 0 — one-off |
-| `operating_cost_eur`, `operating_hours` | REAL | ≥ 0 — for the pilot period |
+| `setup_tools_eur`, `setup_ads_eur`, `setup_suppliers_eur`, `setup_other_eur`, `setup_hours` | REAL | ≥ 0 — one-off, by kind (27 December, item 163): tools and software (AI included), advertising, outside suppliers, other, and the team's hours. NULL means "not known", 0 means "no cost"; all required before review |
+| `pilot_tools_eur`, `pilot_ads_eur`, `pilot_suppliers_eur`, `pilot_other_eur`, `operating_hours` | REAL | the same for the pilot period. With a `scope_channel`, neither advertising amount is required and neither may be above 0 (a `CHECK`): the result already has that channel's ad spend taken out |
+| `setup_cost_eur`, `operating_cost_eur` | REAL | totals the database works out from the amounts above; NULL if one is missing |
 | `hurdle_eur` | REAL | the minimum net benefit that justifies adoption; default from the template (often €500) |
 | `comparison` | TEXT | CHECK in (`holdout`, `before_after`, `invoice`, `none`) — required before review, and must match the benefit type: `contribution` → `holdout` or `before_after`; `avoided_cost` → `invoice` (the paid cost before and after); `enabler` → `none` |
 | `window_start`, `window_end` | TEXT | required before review; end after start |
@@ -303,7 +304,13 @@ benefit or the system ROI; those come only from measured, incremental results.
 **A missing cost is never zero.** An order whose product, shipping or payment
 cost is missing makes every Growth P&L line that depends on it show as
 *incomplete* rather than computed. A contribution result built from incomplete
-orders cannot close an action.
+orders cannot close an action. The same holds for the action's own costs (27
+December, item 163): with one of them empty, its investment, net benefit and ROI
+show as *incomplete*, and it cannot enter review.
+
+**No cost is subtracted twice.** An action's costs leave out product, shipping
+and discounts, which its measured contribution already has taken out, and also
+advertising when one channel is measured.
 
 **An action's measured benefit** (`benefit_type = contribution`), over the
 action's measurement period (the window plus `post_period_days`):
@@ -495,7 +502,7 @@ figures the code has calculated.
 - **To enter review:** owner, hypothesis, primary metric (unless enabler),
   lifecycle stage, benefit type, expected benefit (unless enabler), a
   comparison that matches the benefit type, measurement window and
-  post-period, and a named reviewer who is a lead assigned to the client and is
+  post-period, every cost and the team's hours (0 where there is none), and a named reviewer who is a lead assigned to the client and is
   neither requester nor owner.
 - **The prediction is fixed in review.** Once an action enters review, its
   window, post-period, expected benefit, primary metric, comparison, channel
@@ -829,6 +836,7 @@ time; the spec keeps them so the design stays complete.
 62. When the action form is refused, the field that fails is marked, receives the cursor and carries its message, also for a screen reader
 63. The help page needs a sign-in, is linked from every page and explains the app's own words
 64. The help page says which areas of e-commerce the app does not cover
+65. An action's costs by kind: an empty one stays unknown, leaves the totals unknown and stops the review; 0 is no cost; advertising is refused when one channel is measured; upgrading an older database changes no total of a closed action (`tests/test_action_costs.py`)
 
 ## 12 · Security surface — what Week 8 should find
 

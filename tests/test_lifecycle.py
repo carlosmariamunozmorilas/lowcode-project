@@ -6,6 +6,7 @@ from datetime import date
 import pytest
 
 from lifecycle import (
+    COSTS,
     Action,
     Context,
     TransitionError,
@@ -35,6 +36,7 @@ ready = Action(
     window_start="2026-09-01",
     window_end="2026-09-28",
     post_period_days=14,
+    **dict.fromkeys(COSTS, 0),
     hurdle_eur=500,
 )
 owner = User(OWNER, frozenset({"consultant"}))

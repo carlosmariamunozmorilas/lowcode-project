@@ -23,7 +23,7 @@
         <dt>Window</dt><dd>{{ action.window_start or '—' }} to {{ action.window_end or '—' }}, post-period {{ action.post_period_days if action.post_period_days is not none else '—' }} days</dd>
         <dt>Measurement ends</dt><dd>{{ measurement_end or '—' }}</dd>
         <dt>Expected benefit</dt><dd>{{ action.expected_benefit_eur|eur }}</dd>
-        <dt>Investment</dt><dd>{{ invested|eur }} <span class="muted">(setup {{ action.setup_cost_eur|eur }} + {{ action.setup_hours|num(1) }} h, operating {{ action.operating_cost_eur|eur }} + {{ action.operating_hours|num(1) }} h, at {{ client.hourly_rate_eur|eur }}/h)</span></dd>
+        <dt>Investment</dt><dd>{% if invested is none %}<span class="flag">incomplete</span>: a cost is not known{% else %}{{ invested|eur }}{% endif %} · <a href="#costs">see the costs</a></dd>
         <dt>Hurdle</dt><dd>{{ action.hurdle_eur|eur }} net</dd>
         <dt>People</dt><dd>requested by {{ people.get(action.requester_id) }}, owned by {{ people.get(action.owner_id, '—') }}, reviewed by {{ people.get(action.reviewer_id, '—') }}</dd>
     </dl>
@@ -33,8 +33,8 @@
     {% if action.status == 'closed' %}
         <dl>
             <dt>Measured benefit</dt><dd>{{ action.measured_benefit_eur|eur }}{% if action.confidence %} · <strong>{{ action.confidence|label }}</strong>{% endif %}</dd>
-            <dt>Net benefit</dt><dd>{{ net|eur }} against a hurdle of {{ action.hurdle_eur|eur }}</dd>
-            <dt>ROI</dt><dd>{{ roi_value|pct(0) }}</dd>
+            <dt>Net benefit</dt><dd>{% if invested is none %}<span class="flag">incomplete</span>: a cost is not known,{% else %}{{ net|eur }}{% endif %} against a hurdle of {{ action.hurdle_eur|eur }}</dd>
+            <dt>ROI</dt><dd>{% if invested is none %}<span class="flag">incomplete</span>{% else %}{{ roi_value|pct(0) }}{% endif %}</dd>
             <dt>Decision</dt><dd><strong>{{ action.decision|label }}</strong></dd>
             {% if action.early_stop_reason %}<dt>Stopped early</dt><dd>{{ action.early_stop_reason|label }}</dd>{% endif %}
             {% if action.decision_note %}<dt>Decision note</dt><dd>{{ action.decision_note }}</dd>{% endif %}
@@ -58,6 +58,25 @@
     {% endif %}
 </section>
 </div>
+
+{% macro amount(name) %}{% if action[name] is not none %}{{ action[name]|eur(2 if action[name] % 1 else 0) }}{% elif action.scope_channel and name in ('setup_ads_eur', 'pilot_ads_eur') %}<span class="muted">in the result</span>{% else %}<span class="flag">not known</span>{% endif %}{% endmacro %}
+{% macro hours(name) %}{% if action[name] is none %}<span class="flag">not known</span>{% else %}{{ action[name]|num(1) }} h · {{ (action[name] * client.hourly_rate_eur)|eur }}{% endif %}{% endmacro %}
+<section>
+    <h2 id="costs">What it costs</h2>
+    <table class="costs">
+        <caption class="visually-hidden">What the action costs by kind, for setup and for the pilot</caption>
+        <thead><tr><th scope="col">Cost</th><th scope="col">Setup</th><th scope="col">Pilot</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Tools and software</th><td>{{ amount('setup_tools_eur') }}</td><td>{{ amount('pilot_tools_eur') }}</td></tr>
+        <tr><th scope="row">Advertising</th><td>{{ amount('setup_ads_eur') }}</td><td>{{ amount('pilot_ads_eur') }}</td></tr>
+        <tr><th scope="row">Outside suppliers</th><td>{{ amount('setup_suppliers_eur') }}</td><td>{{ amount('pilot_suppliers_eur') }}</td></tr>
+        <tr><th scope="row">Other</th><td>{{ amount('setup_other_eur') }}</td><td>{{ amount('pilot_other_eur') }}</td></tr>
+        <tr><th scope="row">Team hours</th><td>{{ hours('setup_hours') }}</td><td>{{ hours('operating_hours') }}</td></tr>
+        <tr class="total"><th scope="row">Total</th>{% for total in phase_totals %}<td>{% if total is none %}<span class="flag">incomplete</span>{% else %}{{ total|eur }}{% endif %}</td>{% endfor %}</tr>
+        </tbody>
+    </table>
+    <p class="small muted">Hours at {{ client.hourly_rate_eur|eur }} each.{% if action.scope_channel %} This action is measured on {{ action.scope_channel|label }} only: that channel's ad spend is already taken out of its result.{% endif %}</p>
+</section>
 
 {% if may_edit and action.status in ('submitted', 'assigned') %}
 <p><a href="{{ url_for('actions.edit', action_id=action.id) }}">Edit the action</a></p>

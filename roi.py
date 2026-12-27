@@ -144,13 +144,18 @@ def people_cost(hours: float, hourly_rate: float) -> float:
 
 
 def action_investment(
-    setup_cost_eur: float,
-    setup_hours: float,
-    operating_cost_eur: float,
-    operating_hours: float,
+    setup_cost_eur: float | None,
+    setup_hours: float | None,
+    operating_cost_eur: float | None,
+    operating_hours: float | None,
     hourly_rate: float,
-) -> float:
-    """Everything a pilot cost: cash and people time, setup and operation."""
+) -> float | None:
+    """Everything a pilot cost: cash and people time, setup and operation.
+
+    None when any of them is not known: a missing cost is never counted as zero.
+    """
+    if None in (setup_cost_eur, setup_hours, operating_cost_eur, operating_hours):
+        return None
     return (
         setup_cost_eur
         + people_cost(setup_hours, hourly_rate)
@@ -159,13 +164,16 @@ def action_investment(
     )
 
 
-def action_net_benefit(measured_benefit_eur: float, invested: float) -> float:
+def action_net_benefit(measured_benefit_eur: float, invested: float | None) -> float | None:
+    """None when the investment is not known."""
+    if invested is None:
+        return None
     return measured_benefit_eur - invested
 
 
-def action_roi(measured_benefit_eur: float, invested: float) -> float | None:
-    """Net benefit per euro invested; None when nothing was invested."""
-    if invested == 0:
+def action_roi(measured_benefit_eur: float, invested: float | None) -> float | None:
+    """Net benefit per euro invested; None when nothing, or nobody knows what, was invested."""
+    if not invested:
         return None
     return action_net_benefit(measured_benefit_eur, invested) / invested
 
@@ -222,9 +230,9 @@ def system_result(months: Iterable[ComponentMonth]) -> SystemResult:
     return SystemResult(benefit, cost, net, None if cost == 0 else net / cost)
 
 
-def setup_payback(cumulative_net_eur: float, setup_cost_eur: float) -> float | None:
+def setup_payback(cumulative_net_eur: float, setup_cost_eur: float | None) -> float | None:
     """Share of setup already paid back by the components' cumulative net benefit."""
-    if setup_cost_eur == 0:
+    if not setup_cost_eur:  # nothing spent, or not known
         return None
     return cumulative_net_eur / setup_cost_eur
 

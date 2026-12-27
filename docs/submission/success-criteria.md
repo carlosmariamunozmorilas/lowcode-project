@@ -44,6 +44,9 @@
 > costs of an action comes first, because it changes the ROI. The criterion stays as it was,
 > so the gap is reported and not hidden.
 
+> **A2, same day (item 163).** The criterion is unchanged. Claude Code added to how it is
+> checked, because an action's own costs can now be missing too, not only an order's.
+
 ## When these were set, honestly
 
 The CA2 brief asks for success criteria set **before** the build. These were
@@ -84,7 +87,7 @@ use and is not tested here.
 | # | Criterion | How it is checked | Intent first recorded | Met? |
 |---|---|---|---|---|
 | A1 | Every closed action shows its result as **net benefit in contribution euros after all its costs** — cash and people's hours — against a hurdle; never as ROAS | Open three closed actions in the demo data and read the result; the tests on the ROI calculation pass | `project-definition.md`, 21 Oct (ROI, not ROAS); `product-definition-v2.md`, 30 Oct | |
-| A2 | A **missing cost is shown as incomplete, never counted as zero** | A test creates a result with a missing cost and checks that it is marked incomplete; the screen shows "incomplete" | Decision in `AGENTS.md`; `product-definition-v2.md`, 30 Oct | |
+| A2 | A **missing cost is shown as incomplete, never counted as zero** | A test creates a result with a missing cost and checks that it is marked incomplete; the screen shows "incomplete". Since 27 Dec the same is checked for an action's own costs: an empty one stops the review and is never saved as 0 (`tests/test_action_costs.py`) | Decision in `AGENTS.md`; `product-definition-v2.md`, 30 Oct | |
 | A3 | **No one approves or certifies work they proposed or own**, and the server refuses it, not just the screen | Tests sign in as the proposer and the owner, try to approve, and are refused | `project-definition.md`, 21 Oct; `design/roles.md` | |
 | A4 | **The record cannot be quietly rewritten**: every status change leaves a history row saying who did it and when | Change an action's status in the demo; its history shows the row; a test checks it | `project-definition.md`, 21 Oct (append-only invariant) | |
 | A5 | A batch of shop data whose control totals do not match is **refused whole**, and the corrected batch can be sent again under the same id | Tests; the A2 automation run of 13 Dec with one batch refused on purpose | Decision of 4 Nov (rejected batch frees its id) | |

@@ -226,6 +226,10 @@ def ready_action(conn, **fields) -> int:
         window_end="2026-06-28",
         post_period_days=14,
         status="assigned",
+        **{f"{phase}_{kind}_eur": 0 for phase in ("setup", "pilot")
+           for kind in ("tools", "ads", "suppliers", "other")},
+        setup_hours=0,
+        operating_hours=0,
     )
     base.update(fields)
     return add_action(conn, **base)

@@ -4,6 +4,8 @@
 {# The field a refused save points at: a red border, and its message read with it. #}
 {% macro bad(name, help='') %}{% set wrong = error_field == name %}{% if wrong %} aria-invalid="true" autofocus{% endif %}{% if wrong or help %} aria-describedby="{{ ((name ~ '_error ') if wrong else '') ~ help }}"{% endif %}{% endmacro %}
 {% macro why(name) %}{% if error_field == name %}<p class="field-error" id="{{ name }}_error">{{ error_text }}</p>{% endif %}{% endmacro %}
+{# One cost box, named by its row and its column. Empty stays empty: it means "not known". #}
+{% macro cost(name, row, col, step='0.01') %}{% set v = action[name] %}<td><input type="number" step="{{ step }}" min="0" id="{{ name }}" name="{{ name }}" aria-labelledby="{{ row }} {{ col }}"{{ bad(name, 'ads_help' if row == 'cost_ads' else '') }} value="{{ '' if v is none or v is undefined else v|int if v is number and v == v|int else v }}">{{ why(name) }}</td>{% endmacro %}
 <h1>{{ 'Edit action' if editing else 'New action' }} · {{ client.name }}</h1>
 {% set tab = none %}{% set month = none %}
 {% include "_client_tabs.html" %}
@@ -49,13 +51,25 @@
         </div>
     </fieldset>
     <fieldset>
+        <legend>Costs, needed before review</legend>
+        <p class="small muted">Write 0 where there is no cost. An empty box means "not known yet" and stops the review. Leave out product, shipping and discounts: the measured benefit already has them taken out.</p>
+        <table class="costs">
+            <caption class="visually-hidden">Costs of the action by kind, for setup and for the pilot</caption>
+            <thead><tr><th scope="col">Cost</th><th scope="col" id="cost_setup">Setup</th><th scope="col" id="cost_pilot">Pilot</th></tr></thead>
+            <tbody>
+            <tr><th scope="row" id="cost_tools">Tools and software (€)<span class="small muted">AI included</span></th>{{ cost('setup_tools_eur', 'cost_tools', 'cost_setup') }}{{ cost('pilot_tools_eur', 'cost_tools', 'cost_pilot') }}</tr>
+            <tr><th scope="row" id="cost_ads">Advertising (€)</th>{{ cost('setup_ads_eur', 'cost_ads', 'cost_setup') }}{{ cost('pilot_ads_eur', 'cost_ads', 'cost_pilot') }}</tr>
+            <tr><th scope="row" id="cost_suppliers">Outside suppliers (€)</th>{{ cost('setup_suppliers_eur', 'cost_suppliers', 'cost_setup') }}{{ cost('pilot_suppliers_eur', 'cost_suppliers', 'cost_pilot') }}</tr>
+            <tr><th scope="row" id="cost_other">Other (€)</th>{{ cost('setup_other_eur', 'cost_other', 'cost_setup') }}{{ cost('pilot_other_eur', 'cost_other', 'cost_pilot') }}</tr>
+            <tr><th scope="row" id="cost_hours">Team hours</th>{{ cost('setup_hours', 'cost_hours', 'cost_setup', '0.5') }}{{ cost('operating_hours', 'cost_hours', 'cost_pilot', '0.5') }}</tr>
+            </tbody>
+        </table>
+        <p class="small muted" id="ads_help">Advertising: leave it empty when a channel scope is chosen. That channel's ad spend is already taken out of the result.</p>
+        <p class="small muted">The action's page adds up the totals, with the hours at {{ client.hourly_rate_eur|eur }} each.</p>
+    </fieldset>
+    <fieldset>
         <legend>Optional</legend>
-        <p class="small muted">Fill in what applies. A cost left at 0 counts as no cost.</p>
         <div class="grid">
-        <div><label for="setup_cost_eur">Setup cost (€)</label><input type="number" step="0.01" min="0" id="setup_cost_eur" name="setup_cost_eur"{{ bad('setup_cost_eur') }} value="{{ action.setup_cost_eur or 0 }}">{{ why('setup_cost_eur') }}</div>
-        <div><label for="setup_hours">Setup hours</label><input type="number" step="0.5" min="0" id="setup_hours" name="setup_hours"{{ bad('setup_hours') }} value="{{ action.setup_hours or 0 }}">{{ why('setup_hours') }}</div>
-        <div><label for="operating_cost_eur">Operating cost for the pilot (€)</label><input type="number" step="0.01" min="0" id="operating_cost_eur" name="operating_cost_eur"{{ bad('operating_cost_eur') }} value="{{ action.operating_cost_eur or 0 }}">{{ why('operating_cost_eur') }}</div>
-        <div><label for="operating_hours">Operating hours for the pilot</label><input type="number" step="0.5" min="0" id="operating_hours" name="operating_hours"{{ bad('operating_hours') }} value="{{ action.operating_hours or 0 }}">{{ why('operating_hours') }}</div>
         <div><label for="benefit_key">Benefit key</label>
             <input type="text" id="benefit_key" name="benefit_key"{{ bad('benefit_key') }} value="{{ action.benefit_key or '' }}" placeholder="e.g. luna:cart_recovery">{{ why('benefit_key') }}</div>
         </div>
