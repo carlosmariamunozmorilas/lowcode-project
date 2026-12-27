@@ -242,10 +242,13 @@ Table rules: `PRIMARY KEY (plan_template_id, kind, value)`
 | primary_metric | TEXT | no | `CHECK (primary_metric IN ('contribution', 'revenue', 'orders', 'sessions', 'conversion', 'average_order_value', 'new_customers', 'repeat_rate', 'cac', 'cpa', 'refund_rate', 'margin_pct', 'avoided_cost'))` |
 | benefit_type | TEXT | yes | `CHECK (benefit_type IN ('contribution', 'avoided_cost', 'enabler'))` |
 | expected_benefit_eur | REAL | no |  |
-| setup_cost_eur | REAL | yes | `DEFAULT 0 CHECK (setup_cost_eur >= 0)` |
-| setup_hours | REAL | yes | `DEFAULT 0 CHECK (setup_hours >= 0)` |
-| operating_cost_eur | REAL | yes | `DEFAULT 0 CHECK (operating_cost_eur >= 0)` |
-| operating_hours | REAL | yes | `DEFAULT 0 CHECK (operating_hours >= 0)` |
+| setup_tools_eur, pilot_tools_eur | REAL | before review | `CHECK (… >= 0)` |
+| setup_ads_eur, pilot_ads_eur | REAL | before review, unless `scope_channel` is set | `CHECK (… >= 0 AND (scope_channel IS NULL OR … = 0))` |
+| setup_suppliers_eur, pilot_suppliers_eur | REAL | before review | `CHECK (… >= 0)` |
+| setup_other_eur, pilot_other_eur | REAL | before review | `CHECK (… >= 0)` |
+| setup_hours, operating_hours | REAL | before review | `CHECK (… >= 0)` |
+| setup_cost_eur | REAL | worked out | `GENERATED`: the four setup amounts added up; NULL if one is missing |
+| operating_cost_eur | REAL | worked out | `GENERATED`: the four pilot amounts added up; NULL if one is missing |
 | hurdle_eur | REAL | yes | `DEFAULT 500 CHECK (hurdle_eur >= 0)` |
 | comparison | TEXT | no | `CHECK (comparison IN ('holdout', 'before_after', 'invoice', 'none'))` |
 | scope_channel | TEXT | no |  |
@@ -264,6 +267,12 @@ Table rules: `PRIMARY KEY (plan_template_id, kind, value)`
 | early_stop_reason | TEXT | no | `CHECK (early_stop_reason IN ('data_quality_failure', 'technical_failure', 'customer_harm', 'financial_risk', 'legal_risk'))` |
 | benefit_key | TEXT | no |  |
 | created_at | TEXT | yes | `DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))` |
+
+The costs and hours come from `schema/007_action_costs.sql` (to-do item 163, 27
+December). NULL means "not known" and stops the review; 0 means "no cost". The two
+totals are worked out by the database and cannot be written. Amounts from before 007
+are under "other", with the other kinds at 0, so no total changed; in a draft, an old 0
+became NULL, because it may have been an empty box.
 
 Table rules: `CHECK (reviewer_id IS NULL OR (reviewer_id <> requester_id AND (owner_id IS NULL OR reviewer_id <> owner_id)))`; `CHECK (comparison IS NULL OR (benefit_type = 'contribution' AND comparison IN ('holdout', 'before_after')) OR (benefit_type = 'avoided_cost' AND comparison = 'invoice') OR (benefit_type = 'enabler' AND comparison = 'none'))`; `CHECK (scope_channel IS NULL OR comparison IS NULL OR comparison = 'before_after')`; `CHECK (window_start IS NULL OR window_end IS NULL OR window_end > window_start)`
 
@@ -538,8 +547,8 @@ Run on a freshly generated demo database with `--src .`; the full output is in
     second row with the same one. No other constraint is needed for these rules.
 - ⚠ No `schema_migrations` table: the schema is applied with
   `flask --app app init-db`, not the kit's `migrate.py` (decision 12A). Since
-  003, `PRAGMA user_version` records the last file applied (6 after
-  `006_login_limits.sql`), and `flask --app app upgrade-db` brings an older
+  003, `PRAGMA user_version` records the last file applied (7 after
+  `007_action_costs.sql`), and `flask --app app upgrade-db` brings an older
   database up to date.
   **Checked on 21 December, on scratch copies:** `init-db` builds the 18 tables
   with every numbered file applied, loads the 72 plan templates and leaves no
@@ -568,3 +577,4 @@ random key (by design, since Week 3).
 | 14 Dec | Nothing in the app: it already switches foreign keys on in every connection | The predict-then-prove tests: with foreign keys off, deleting one store left 7,881 broken rows, more than Carlos expected; with them on, the same delete was refused |
 | 21 Dec | A pilot's benefit is counted once also when the benefit key is empty (`routes/components.py`) | Checking Carlos's answer on shared pilots (item 39): two components without a key each counted the same €53 |
 | 21 Dec | The action form and the API refuse a date that does not exist | Checking Carlos's answer on dates (item 39): an invalid window date was saved and the action's page then failed |
+| 27 Dec | An action's costs are kept by kind and may be empty (`schema/007_action_costs.sql`) | An empty cost box was saved as 0, so an unknown cost counted as no cost and raised the ROI |

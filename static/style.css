@@ -667,6 +667,7 @@ main > form > input[type="password"] {
 table.costs {
     display: table;
     max-width: 640px;
+    table-layout: fixed;
 }
 
 table.costs th[scope="row"] {
