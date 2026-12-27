@@ -99,8 +99,11 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
 ## 4. Found but not changed (facts)
 
 - **Tables had no `<caption>`** (15 tables on 2 December). **Fixed on 26 December**, see §3.
-- **On phones, tables are switched to `display: block`** so they can scroll sideways. Some screen
-  readers stop treating a table restyled this way as a table. Not tested with a real screen reader.
+- **On phones, tables are switched to `display: block`** so they can scroll sideways. A table
+  restyled this way may stop being announced as a table. **Checked on 27 December in Chrome 159:** at
+  phone width it still hands all 33 tables on the 21 pages to a screen reader as named tables, with every row,
+  heading and cell (`docs/evidence/session06/table-tree-2026-12-27.txt`). Not checked in Safari (iPhone),
+  nor by listening with a real screen reader.
 - **The focus ring was the browser's default. Fixed on 26 December**, see §3. Seen in Chrome
   only; other browsers were not tested.
 - **Two form defaults are wrong (found by the create check, not caused by the fixes):** on a

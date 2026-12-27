@@ -1,0 +1,5 @@
+Tables in Chrome's accessibility tree, 27 December 2026 (AI-generated script: table-tree-check.mjs)
+dom = what each page contains; ax = what Chrome hands to a screen reader. 21 pages, 375 px and 1366 px wide.
+Chrome/159.0.8154.113
+375 {"dom.tables":33,"dom.rows":242,"dom.heads":159,"dom.cells":1166,"dom.block":33,"ax.tables":33,"ax.rows":242,"ax.heads":159,"ax.cells":1166,"ax.layout":0,"ax.unnamed":0}
+1366 {"dom.tables":33,"dom.rows":242,"dom.heads":159,"dom.cells":1166,"dom.block":0,"ax.tables":33,"ax.rows":242,"ax.heads":159,"ax.cells":1166,"ax.layout":0,"ax.unnamed":0}
