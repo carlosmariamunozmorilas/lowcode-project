@@ -134,3 +134,90 @@ def test_setup_payback_is_unknown_when_a_setup_cost_is_unknown(conn):
             (LUNA, add_action(conn, **costs)))
     payback = measure.setup_payback_for(conn, client, "2026-06")
     assert payback["setup_eur"] is None and payback["share"] is None
+
+
+# The form and the action page -----------------------------------------------------
+
+NEW = f"/clients/{LUNA}/actions/new"
+BASIC = {"title": "Costs", "hypothesis": "If x", "hurdle_eur": "500"}
+
+
+def test_the_form_has_one_named_box_per_cost_and_starts_empty(client):
+    login(client, LEAD_A)
+    html = client.get(NEW).get_data(as_text=True)
+    for name in COSTS + HOURS:
+        box = re.search(rf'<input[^>]*name="{name}"[^>]*>', html)[0]
+        assert 'value=""' in box and 'aria-labelledby="' in box
+        for part in re.search(r'aria-labelledby="([^"]*)"', box)[1].split():
+            assert f'id="{part}"' in html
+
+
+def test_an_empty_box_is_saved_as_unknown_and_a_zero_as_zero(client, app_conn):
+    login(client, LEAD_A)
+    post(client, NEW, {**BASIC, **dict.fromkeys(COSTS + HOURS, ""), "setup_tools_eur": "0",
+                       "pilot_ads_eur": "250.5"})
+    row = app_conn.execute("SELECT * FROM actions WHERE title = 'Costs'").fetchone()
+    assert (row["setup_tools_eur"], row["pilot_ads_eur"]) == (0, 250.5)
+    assert row["setup_other_eur"] is None and row["setup_hours"] is None
+    # editing shows what was saved, and an untouched save changes nothing
+    html = client.get(f"/actions/{row['id']}/edit").get_data(as_text=True)
+    shown = {n: re.search(rf'<input[^>]*name="{n}"[^>]*value="([^"]*)"', html)[1]
+             for n in COSTS + HOURS}
+    assert (shown["setup_tools_eur"], shown["pilot_ads_eur"]) == ("0", "250.5")
+    assert shown["setup_other_eur"] == ""
+    post(client, f"/actions/{row['id']}/edit", {**BASIC, **shown})
+    assert tuple(cost_row(app_conn, row["id"])) == tuple(row)
+
+
+def test_totals_cannot_be_posted(client, app_conn):
+    login(client, LEAD_A)
+    post(client, NEW, {**BASIC, "setup_cost_eur": "9", "operating_cost_eur": "9"})
+    row = app_conn.execute("SELECT * FROM actions WHERE title = 'Costs'").fetchone()
+    assert row["setup_cost_eur"] is None and row["operating_cost_eur"] is None
+
+
+def test_advertising_with_one_channel_is_refused_and_explained(client, app_conn):
+    action = ready_action(app_conn, comparison="before_after")
+    app_conn.execute("INSERT INTO ad_spend (client_id, date, channel, spend_eur) "
+                     "VALUES (?, '2026-05-01', 'google_search', 10)", (LUNA,))
+    app_conn.commit()
+    login(client, LEAD_A)
+    form = {**BASIC, "comparison": "before_after", "scope_channel": "google_search"}
+    for url in (NEW, f"/actions/{action}/edit"):
+        response = post(client, url, {**form, "pilot_ads_eur": "50"})
+        html = response.get_data(as_text=True)
+        assert response.status_code == 400
+        assert re.findall(r'name="(\w+)"[^>]*aria-invalid="true"', html) == ["pilot_ads_eur"]
+        assert "already has that channel&#39;s ad spend taken out" in html
+    for amount in ("", "0"):
+        assert post(client, f"/actions/{action}/edit",
+                    {**form, "pilot_ads_eur": amount}).status_code == 302
+
+
+def test_the_action_page_breaks_the_costs_down_and_totals_them(client, app_conn):
+    # setup 100 + 2 h, pilot 50 + 1 h, at the store's hourly rate
+    action = ready_action(app_conn, setup_tools_eur=60, setup_suppliers_eur=40, setup_hours=2,
+                          pilot_ads_eur=50, operating_hours=1)
+    unknown = ready_action(app_conn, setup_tools_eur=60, pilot_ads_eur=None)
+    app_conn.commit()
+    rate = app_conn.execute("SELECT hourly_rate_eur FROM clients WHERE id = ?",
+                            (LUNA,)).fetchone()[0]
+    login(client, LEAD_A)
+    page = client.get(f"/actions/{action}").get_data(as_text=True)
+    table = page.split('id="costs"')[1].split("</table>")[0]
+    total = re.findall(r"€([\d,]+)", table.split("Total")[1])
+    assert [int(t.replace(",", "")) for t in total] == [100 + 2 * rate, 50 + rate]
+    assert f"<dt>Investment</dt><dd>€{150 + 3 * rate:,.0f}" in page
+    page = client.get(f"/actions/{unknown}").get_data(as_text=True)
+    assert "<dt>Investment</dt><dd><span class=\"flag\">incomplete</span>" in page
+    assert "not known" in page.split('id="costs"')[1].split("</table>")[0]
+
+
+def test_a_closed_action_with_an_unknown_cost_says_incomplete(client, app_conn):
+    action = ready_action(app_conn, status="closed", measured_benefit_eur=2000,
+                          confidence="holdout", decision="inconclusive", setup_tools_eur=None)
+    app_conn.commit()
+    login(client, LEAD_A)
+    page = client.get(f"/actions/{action}").get_data(as_text=True)
+    for figure in ("Net benefit", "ROI"):
+        assert f'<dt>{figure}</dt><dd><span class="flag">incomplete</span>' in page

@@ -662,3 +662,25 @@ main > form > input[type="password"] {
         break-inside: avoid;
     }
 }
+
+/* An action's costs: kind by phase, narrow enough for a phone (item 163). */
+table.costs {
+    display: table;
+    max-width: 640px;
+}
+
+table.costs th[scope="row"] {
+    width: 40%;
+    background: transparent;
+    color: inherit;
+}
+
+table.costs th .small {
+    display: block;
+    font-weight: 400;
+}
+
+table.costs .total th, table.costs .total td {
+    border-top: 2px solid #9aa5b1;
+    font-weight: 700;
+}

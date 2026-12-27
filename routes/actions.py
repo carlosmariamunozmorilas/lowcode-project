@@ -52,21 +52,11 @@ TEXT_FIELDS = (
 )
 MONEY_FIELDS = (
     "expected_benefit_eur",
-    "setup_cost_eur",
-    "setup_hours",
-    "operating_cost_eur",
-    "operating_hours",
+    *lifecycle.COSTS,
     "hurdle_eur",
 )
 INT_FIELDS = ("post_period_days",)
 DATE_FIELDS = ("window_start", "window_end")
-NOT_NULL_NUMBERS = {
-    "setup_cost_eur",
-    "setup_hours",
-    "operating_cost_eur",
-    "operating_hours",
-    "hurdle_eur",
-}
 DISCIPLINES = (
     "ecommerce",
     "digital_marketing",
@@ -122,17 +112,18 @@ def read_form(form) -> dict:
         if name not in form:
             continue
         raw = form.get(name, "").strip()
-        if raw == "":
-            values[name] = 0.0 if name in NOT_NULL_NUMBERS else None
+        label = lifecycle.COSTS.get(name, name.replace("_", " "))
+        if raw == "":  # an empty cost is "not known", never 0 (item 163)
+            values[name] = None
             continue
         try:
             number = int(raw) if name in INT_FIELDS else float(raw)
         except ValueError:
-            raise FormError(f"{name.replace('_', ' ')} must be a number", name) from None
+            raise FormError(f"{label} must be a number", name) from None
         if number != number or number in (float("inf"), float("-inf")):
-            raise FormError(f"{name.replace('_', ' ')} must be a finite number", name)
+            raise FormError(f"{label} must be a finite number", name)
         if number < 0 and name != "expected_benefit_eur":
-            raise FormError(f"{name.replace('_', ' ')} cannot be negative", name)
+            raise FormError(f"{label} cannot be negative", name)
         values[name] = number
     if values.get("discipline") and values["discipline"] not in DISCIPLINES:
         raise FormError("unknown discipline", "discipline")
@@ -151,6 +142,14 @@ def read_form(form) -> dict:
         raise FormError("an action needs a hypothesis", "hypothesis")
     if "hurdle_eur" in form and not form["hurdle_eur"].strip():
         raise FormError("an action needs a hurdle; write 0 only if you mean none", "hurdle_eur")
+    if values.get("scope_channel"):
+        for name in lifecycle.AD_COSTS:
+            if values.get(name):
+                raise FormError(
+                    f"leave {lifecycle.COSTS[name]} empty: a one-channel result already "
+                    "has that channel's ad spend taken out",
+                    name,
+                )
     return values
 
 
@@ -336,6 +335,11 @@ def show(action_id):
         client=client,
         plan=plan,
         invested=invested,
+        phase_totals=[
+            roi.action_investment(action["setup_cost_eur"], action["setup_hours"], 0, 0, rate),
+            roi.action_investment(0, 0, action["operating_cost_eur"], action["operating_hours"],
+                                  rate),
+        ],
         net=net,
         roi_value=roi.action_roi(benefit, invested) if benefit is not None else None,
         people=people,
