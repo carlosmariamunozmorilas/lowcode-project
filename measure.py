@@ -792,8 +792,10 @@ def system_month(conn: sqlite3.Connection, client: sqlite3.Row, month: str) -> r
 def setup_payback_for(conn: sqlite3.Connection, client: sqlite3.Row, month: str) -> dict:
     """Cumulative net benefit of running components against their setup cost."""
     rate = client["hourly_rate_eur"]
+    # SUM would skip an unknown setup cost, so one unknown makes the total unknown.
     setup = conn.execute(
-        """SELECT COALESCE(SUM(a.setup_cost_eur + a.setup_hours * ?), 0)
+        """SELECT CASE WHEN COUNT(*) = COUNT(a.setup_cost_eur + a.setup_hours)
+                  THEN COALESCE(SUM(a.setup_cost_eur + a.setup_hours * ?), 0) END
            FROM components c JOIN actions a ON a.id = c.origin_action_id
            WHERE c.client_id = ? AND c.status <> 'retired'""",
         (rate, client["id"]),

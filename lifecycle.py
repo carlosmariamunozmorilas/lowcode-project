@@ -117,6 +117,22 @@ WORKFLOW_ONLY = frozenset(
     }
 )
 
+# What an action costs, by kind and phase (item 163), as the screens name it.
+# None means "not known" and stops the review; 0 means "no cost".
+COSTS: dict[str, str] = {
+    "setup_tools_eur": "tools and software (setup)",
+    "pilot_tools_eur": "tools and software (pilot)",
+    "setup_ads_eur": "advertising (setup)",
+    "pilot_ads_eur": "advertising (pilot)",
+    "setup_suppliers_eur": "outside suppliers (setup)",
+    "pilot_suppliers_eur": "outside suppliers (pilot)",
+    "setup_other_eur": "other costs (setup)",
+    "pilot_other_eur": "other costs (pilot)",
+    "setup_hours": "setup hours",
+    "operating_hours": "pilot hours",
+}
+AD_COSTS = ("setup_ads_eur", "pilot_ads_eur")
+
 EDITABLE_STATUSES = frozenset({"submitted", "assigned"})
 
 COMPONENT_REVIEW_AFTER_MONTHS = 6
@@ -159,6 +175,16 @@ class Action:
     decision: str | None = None
     decision_note: str | None = None
     early_stop_reason: str | None = None
+    setup_tools_eur: float | None = None
+    setup_ads_eur: float | None = None
+    setup_suppliers_eur: float | None = None
+    setup_other_eur: float | None = None
+    pilot_tools_eur: float | None = None
+    pilot_ads_eur: float | None = None
+    pilot_suppliers_eur: float | None = None
+    pilot_other_eur: float | None = None
+    setup_hours: float | None = None
+    operating_hours: float | None = None
 
 
 @dataclass(frozen=True)
@@ -182,6 +208,16 @@ def measurement_end(action: Action) -> date | None:
     return date.fromisoformat(action.window_end) + timedelta(days=action.post_period_days)
 
 
+def missing_costs(action: Action) -> list[str]:
+    """The costs nobody has filled in. A one-channel result already has that
+    channel's ad spend taken out, so advertising is not asked for there."""
+    return [
+        label
+        for name, label in COSTS.items()
+        if getattr(action, name) is None and not (action.scope_channel and name in AD_COSTS)
+    ]
+
+
 def missing_for_review(action: Action) -> list[str]:
     """What is still empty, in plain words; check_ready_for_review has the last word."""
     needs = {
@@ -196,7 +232,7 @@ def missing_for_review(action: Action) -> list[str]:
         "an owner": action.owner_id,
         "a named reviewer": action.reviewer_id,
     }
-    return [name for name, present in needs.items() if not present]
+    return [name for name, present in needs.items() if not present] + missing_costs(action)
 
 
 def check_ready_for_review(action: Action, ctx: Context) -> None:
@@ -227,6 +263,12 @@ def check_ready_for_review(action: Action, ctx: Context) -> None:
         raise TransitionError("the measurement window must end after it starts")
     if action.post_period_days is None or action.post_period_days < 0:
         raise TransitionError("an action cannot enter review without its post-period")
+    unknown = missing_costs(action)
+    if unknown:
+        raise TransitionError(
+            f"{', '.join(unknown)} {'is' if len(unknown) == 1 else 'are'} empty; "
+            "fill in every cost, and write 0 where there is none"
+        )
     if action.reviewer_id is None:
         raise TransitionError("an action cannot enter review without a named reviewer")
     if action.reviewer_id in {action.requester_id, action.owner_id}:

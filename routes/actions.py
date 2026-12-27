@@ -591,7 +591,7 @@ def close(action_id):
     )
     ctx = lifecycle.Context(
         today(),
-        net_benefit_eur=None if benefit is None else benefit - invested,
+        net_benefit_eur=None if benefit is None else roi.action_net_benefit(benefit, invested),
         guardrail_breached=breached,
         result_incomplete=incomplete,
     )
