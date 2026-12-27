@@ -137,3 +137,12 @@ def test_63_the_help_page_explains_the_words_the_app_uses(client):
         assert term in explained, term
     assert "more than 2 points" in page and "more than 1 point" in page
     assert '<a href="/help">Help</a>' in client.get("/").data.decode()
+
+
+def test_64_the_help_page_says_what_the_app_does_not_cover(client):
+    login(client, CONSULTANT)
+    page = client.get("/help").data.decode()
+    section = page[page.index("What Scaling does not cover"):]
+    for gap in ("Stock", "Single products", "Customer service", "Delivery times"):
+        assert f"<dt>{gap}" in section, gap
+    assert "data fit" in section

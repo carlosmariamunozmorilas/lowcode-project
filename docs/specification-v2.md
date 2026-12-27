@@ -558,7 +558,7 @@ reviewer the action stays blocked. `lifecycle.User` becomes multi-role
 | GET | `/clients/<id>/action-plan/report` | assigned | the same plan as a client document, to save as PDF (§4) |
 | GET/POST | `/clients/<id>/import` | assigned | check or load a store's two CSV files (§4) |
 | GET | `/plans` | signed in | the plan library: the featured plans with the person's own stores each one suits, then the rest by discipline |
-| GET | `/help` | signed in | how an action works, and a glossary of the words on the screen |
+| GET | `/help` | signed in | how an action works, a glossary of the words on the screen, and what the app does not cover |
 | GET | `/clients/<id>/plans` | assigned | all 72 plans, those that suit this client first; only featured plans offer "start an action" |
 | GET/POST | `/clients/<id>/actions/new` | assigned consultant | new action, optionally from a template |
 | GET | `/actions/<id>` | assigned | the action, its history and its measured result |
@@ -828,6 +828,7 @@ time; the spec keeps them so the design stays complete.
 61. The plan library offers a plan only in the stores the person is assigned to and that it suits; the store's menu stays on action and component pages; the top bar marks the section
 62. When the action form is refused, the field that fails is marked, receives the cursor and carries its message, also for a screen reader
 63. The help page needs a sign-in, is linked from every page and explains the app's own words
+64. The help page says which areas of e-commerce the app does not cover
 
 ## 12 · Security surface — what Week 8 should find
 

@@ -82,7 +82,7 @@ main button from three options shown on the real review screen.
 | A **Plan library** in the top bar, the store's menu kept on action and component pages, and the current section marked | `templates/plan_library.html`, `templates/_client_tabs.html`, `templates/base.html`, `routes/clients.py` | `tests/test_interface.py` 61a to 61d; `week06-after/18-plan-library-2026-12-27.png` |
 | When the action form is refused, the field that fails is marked in red with the message beside it, not only at the top | `templates/action_form.html`, `routes/actions.py` | `tests/test_action_form_defaults.py`; `week06-after/19-field-error-2026-12-27.png` |
 | After a refused action form, the cursor goes to the field that fails, so a screen reader says the error at once (found with NVDA) | `templates/action_form.html` | `tests/test_action_form_defaults.py`; NVDA says "invalid entry" and the message |
-| A **Help** page in the top bar: how an action works in seven steps, and a glossary | `templates/help.html`, `routes/clients.py` | `tests/test_interface.py` 63; `week06-after/20-help-2026-12-27.png` |
+| A **Help** page in the top bar: how an action works in seven steps, a glossary, and what the app does not cover | `templates/help.html`, `routes/clients.py` | `tests/test_interface.py` 63, 64; `week06-after/20-help-2026-12-27.png` |
 | Three empty headers in the client report (added after the first round) have text | `templates/client_report.html` | `emptyTh` = 0 |
 
 The same script was run again on 21 pages at the three widths (two of them, an unfinished action and a form with an error, made for the check in a scratch copy of the database): no failure in labels, headings,
