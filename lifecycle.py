@@ -182,6 +182,23 @@ def measurement_end(action: Action) -> date | None:
     return date.fromisoformat(action.window_end) + timedelta(days=action.post_period_days)
 
 
+def missing_for_review(action: Action) -> list[str]:
+    """What is still empty, in plain words; check_ready_for_review has the last word."""
+    needs = {
+        "a hypothesis": (action.hypothesis or "").strip(),
+        "a primary metric": action.primary_metric or action.benefit_type == "enabler",
+        "an expected benefit": action.expected_benefit_eur is not None
+        or action.benefit_type == "enabler",
+        "a comparison": action.comparison,
+        "a lifecycle stage": action.lifecycle_stage,
+        "the test dates": action.window_start and action.window_end,
+        "a post-period": action.post_period_days is not None,
+        "an owner": action.owner_id,
+        "a named reviewer": action.reviewer_id,
+    }
+    return [name for name, present in needs.items() if not present]
+
+
 def check_ready_for_review(action: Action, ctx: Context) -> None:
     """Everything spec v2 §5 requires before an action may enter review."""
     if action.owner_id is None:

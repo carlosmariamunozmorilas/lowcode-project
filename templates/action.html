@@ -6,6 +6,8 @@
 {% if plan %}<p class="muted">From plan {{ '%02d'|format(plan.id) }} — {{ plan.title }}</p>{% endif %}
 {% if action.hypothesis %}<p class="description">{{ action.hypothesis }}</p>{% endif %}
 
+{% if missing %}<p class="notice">Before review, this action still needs: {{ missing|join(", ") }}.</p>{% endif %}
+
 <div class="two">
 <section>
     <h2>The plan</h2>

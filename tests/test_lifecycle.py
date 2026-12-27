@@ -14,6 +14,7 @@ from lifecycle import (
     check_transition,
     component_review_due,
     may_record_invoice_month,
+    missing_for_review,
 )
 
 REQUESTER, OWNER, REVIEWER, OTHER_LEAD, ADMIN = 1, 2, 3, 4, 5
@@ -259,3 +260,32 @@ def test_39_pilot_estimate_is_due_for_review_after_six_months():
 def test_service_account_cannot_move_an_action():
     with pytest.raises(TransitionError, match="automation"):
         check_transition(ready, "in_review", User(OWNER, frozenset({"service"})), review_ctx)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "owner_id",
+        "hypothesis",
+        "primary_metric",
+        "expected_benefit_eur",
+        "lifecycle_stage",
+        "comparison",
+        "window_start",
+        "window_end",
+        "post_period_days",
+        "reviewer_id",
+    ],
+)
+def test_the_missing_list_agrees_with_the_review_check(field):
+    assert missing_for_review(ready) == []
+    incomplete = replace(ready, **{field: None})
+    assert len(missing_for_review(incomplete)) == 1
+    with pytest.raises(TransitionError):
+        check_transition(incomplete, "in_review", owner, review_ctx)
+
+
+def test_an_enabler_needs_no_metric_or_expected_benefit():
+    enabler = replace(ready, benefit_type="enabler", comparison="none",
+                      primary_metric=None, expected_benefit_eur=None)
+    assert missing_for_review(enabler) == []

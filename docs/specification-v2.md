@@ -822,6 +822,7 @@ time; the spec keeps them so the design stays complete.
 57. The client report: the parts of the loss add up to the total, when to start follows the net benefit, the roadmap runs one test at a time, an adopted action is not proposed again, every plan that can start has its text, a store with nothing weak gets no actions, and only the assigned team opens it
 58. The paid ads check: ROAS reaches break-even exactly when the channel pays for its ads, a missing cost is incomplete, the page names only the channels that lose, and a store without ads has no check
 59. The interface: every table has its own name and no empty header, only the main action of a review is a main button, assigning again is secondary once the action can be sent, the action form can be left without saving, starting an action looks like a button, and each status has its own colour and always its word
+60. The action form: title, hypothesis, discipline, benefit type and hurdle are required to create an action; the action page lists what review still needs, and that list agrees with the review check
 
 ## 12 · Security surface — what Week 8 should find
 

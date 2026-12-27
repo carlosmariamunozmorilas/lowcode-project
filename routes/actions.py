@@ -143,6 +143,10 @@ def read_form(form) -> dict:
         raise FormError("unknown benefit type")
     if not values.get("title", "x"):
         raise FormError("an action needs a title")
+    if not values.get("hypothesis", "x"):
+        raise FormError("an action needs a hypothesis")
+    if "hurdle_eur" in form and not form["hurdle_eur"].strip():
+        raise FormError("an action needs a hurdle; write 0 only if you mean none")
     return values
 
 
@@ -194,6 +198,8 @@ def new(client_id):
             values = read_form(request.form)
             if not values.get("title"):
                 raise FormError("an action needs a title")
+            if not values.get("hypothesis"):
+                raise FormError("an action needs a hypothesis")
             values.setdefault("benefit_type", plan["benefit_type"] if plan else "contribution")
             values.setdefault("discipline", plan["discipline"] if plan else "digital_growth")
             values["discipline"] = values["discipline"] or (
@@ -332,6 +338,9 @@ def show(action_id):
         choices=form_choices(action["client_id"]),
         today=today().isoformat(),
         may_edit=lifecycle.may_edit(to_action(action), actor()),
+        missing=lifecycle.missing_for_review(to_action(action))
+        if action["status"] in ("submitted", "assigned")
+        else [],
     )
 
 

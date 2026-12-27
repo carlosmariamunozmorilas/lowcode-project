@@ -56,6 +56,7 @@ form label {
 form input[type="text"],
 form input[type="password"],
 form input[type="number"],
+form input[type="date"],
 form textarea,
 form select {
     width: 100%;
@@ -574,6 +575,27 @@ table.compact {
 
 .tile > span, .tile em {
     color: #52606d;
+}
+
+fieldset {
+    margin: 0 0 1rem;
+    padding: 0.25rem 1rem 1rem;
+    border: 1px solid #cfd8e3;
+    border-radius: 8px;
+}
+
+legend {
+    padding: 0 0.4rem;
+    font-weight: 700;
+    color: #1e3a8a;
+}
+
+.notice {
+    padding: 0.6rem 0.9rem;
+    background: #fef3c7;
+    border-left: 4px solid #d9a441;
+    border-radius: 4px;
+    color: #5c3700;
 }
 
 form.month-picker {
