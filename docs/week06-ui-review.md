@@ -61,7 +61,7 @@ The raw results are in `docs/evidence/session06/checks-before-*.txt` and `checks
 
 The full test suite still passes (158 tests) and lint is clean.
 
-**Second round, 26 December 2026.** Carlos kept the app's own CSS (§4) and chose blue for the
+**Second round, 26 and 27 December 2026.** Carlos kept the app's own CSS (§4) and chose blue for the
 main button from three options shown on the real review screen.
 
 | Fix | Files | Proof |
@@ -72,10 +72,11 @@ main button from three options shown on the real review screen.
 | *Plans* and *Admin: clients* no longer scroll sideways on a phone | `static/style.css` | no page wider than the window at 375 px |
 | The action form has a **Cancel** button: back to the store, or to the action when editing, without saving (Carlos's request while scoring heuristic 3) | `templates/action_form.html`, `static/style.css` | test 59d |
 | *New action* is a blue button apart from the tabs, *start an action* is an outlined button, and each action status has its own colour next to its word (Carlos found the buttons and colours monotonous while scoring heuristic 4) | `static/style.css`, five templates | tests 59e and 59f; `week06-after/14-plans-2026-12-26.png` |
+| White panels with a border, a shadow and a blue top line on a tinted page; blue table headers, alternate rows shaded (Carlos: the page looked poor and empty, with nothing to mark off tables or paragraphs; he chose this from two mockups) | `static/style.css` | contrast and width checks below; `week06-after/15-dashboard-panels-2026-12-27.png` |
 | Three empty headers in the client report (added after the first round) have text | `templates/client_report.html` | `emptyTh` = 0 |
 
 The same script was run again on 17 pages at the three widths: no failure in labels, headings,
-empty headers, table names, contrast or width (`docs/evidence/session06/checks-2026-12-26-*.txt`).
+empty headers, table names, contrast or width, and wide tables still scroll on a phone (`docs/evidence/session06/checks-2026-12-26-*.txt`).
 Tab and Enter were not pressed again; the one control added, Cancel, is an ordinary link, and *New action* now comes last in its menu.
 
 **Creating still works (the brief's acceptance check).** After the fixes, an action was created

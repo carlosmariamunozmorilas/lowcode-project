@@ -2,7 +2,7 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     margin: 0;
     color: #1f2933;
-    background: #f7f8fa;
+    background: #e3eaf4;
 }
 
 header {
@@ -104,7 +104,12 @@ a.button.outline {
     padding: 0.2rem 0.6rem;
     background: #fff;
     color: #1d4ed8;
-    white-space: nowrap;
+}
+
+@media (min-width: 701px) {
+    a.button.outline {
+        white-space: nowrap;
+    }
 }
 
 a.button.outline:hover {
@@ -146,7 +151,8 @@ a.button.outline:hover {
     display: inline-block;
     padding: 0.1rem 0.5rem;
     border-radius: 999px;
-    background: #e4e7eb;
+    background: #fff;
+    border: 1px solid #9aa5b1;
     font-size: 0.85rem;
 }
 
@@ -154,28 +160,31 @@ a.button.outline:hover {
    an action can close with a bad result. */
 .is-in_review {
     background: #fef3c7;
+    border-color: #d9a441;
     color: #7c4a03;
 }
 
 .is-approved {
     background: #dbeafe;
+    border-color: #7ea6ee;
     color: #1e3a8a;
 }
 
 .is-closed {
     background: #3e4c59;
+    border-color: #3e4c59;
     color: #fff;
 }
 
 .is-rejected {
     background: #fde8e8;
+    border-color: #e39a9a;
     color: #9b1c1c;
 }
 
 .is-cancelled {
-    background: #fff;
     color: #52606d;
-    border: 1px solid #9aa5b1;
+    border-style: dashed;
 }
 
 .description {
@@ -248,7 +257,7 @@ h3 {
 }
 
 .muted {
-    color: #616e7c;
+    color: #52606d;
 }
 
 .small {
@@ -378,7 +387,7 @@ table.compact {
 
 .two {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 1.5rem;
 }
 
@@ -504,7 +513,96 @@ ol.steps li {
     margin-bottom: 0.75rem;
 }
 
+/* Panels (27 December, Carlos's choice): white blocks on a tinted page, so that
+   sections, tables and forms are easy to tell apart. */
+main > section, .two > section, main > table, main > form:not(.inline) {
+    margin: 0 0 1.25rem;
+    background: #fff;
+    border: 1px solid #cfd8e3;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(16, 42, 67, 0.14);
+}
+
+main > section, .two > section, main > form:not(.inline) {
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+main > section, .two > section, .card {
+    border-top: 4px solid #1d4ed8;
+}
+
+main > table {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+section > h2:first-child {
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #dde4ed;
+    color: #1e3a8a;
+}
+
+th {
+    background: #dfe8fb;
+    color: #1e3a8a;
+}
+
+tr:nth-child(even) td {
+    background: #f7f9fd;
+}
+
+table.compact {
+    width: 100%;
+}
+
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(16, 42, 67, 0.14);
+}
+
+.box {
+    background: #f7f9fc;
+    border-color: #cfd8e3;
+}
+
+.tile {
+    background: #eff4ff;
+    border-color: #c3d3f7;
+}
+
+.tile > span, .tile em {
+    color: #52606d;
+}
+
+form.month-picker {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+main > form > input[type="password"] {
+    display: block;
+}
+
+/* Wide tables must still scroll sideways on a phone. */
+@media (max-width: 600px) {
+    main > table {
+        overflow-x: auto;
+    }
+}
+
 @media print {
+    body {
+        background: #fff;
+    }
+
+    main > section, .two > section, main > table {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
     header, .tabs, .month-picker, .no-print {
         display: none;
     }

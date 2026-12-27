@@ -8,3 +8,4 @@ Taken 2 December 2026 after the fixes in `docs/week06-ui-review.md`, same pages 
 - `11-create-still-works-form.jpg` and `12-create-still-works-result.jpg`: the brief's acceptance check, an action created after the fixes (on a scratch copy of the demo database)
 - `13-buttons-2026-12-26.png` was taken later, on 26 December (1366 × 1250): the blue main button and the red-bordered reject and cancel buttons.
 - `14-plans-2026-12-26.png`, same day (1366 × 900): *New action* apart from the tabs and *start an action* as an outlined button.
+- `15-dashboard-panels-2026-12-27.png`, 27 December (1366 × 900): the panel design. Shots 13 and 14 were retaken with it.
