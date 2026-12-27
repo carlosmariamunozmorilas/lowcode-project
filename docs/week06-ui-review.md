@@ -77,9 +77,10 @@ main button from three options shown on the real review screen.
 | The action page lists what is still missing before review, instead of saying it only when the review is refused | `lifecycle.py`, `templates/action.html` | `tests/test_lifecycle.py`; `week06-after/17-missing-before-review-2026-12-27.png` |
 | A **Plan library** in the top bar, the store's menu kept on action and component pages, and the current section marked | `templates/plan_library.html`, `templates/_client_tabs.html`, `templates/base.html`, `routes/clients.py` | `tests/test_interface.py` 61a to 61d; `week06-after/18-plan-library-2026-12-27.png` |
 | When the action form is refused, the field that fails is marked in red with the message beside it, not only at the top | `templates/action_form.html`, `routes/actions.py` | `tests/test_action_form_defaults.py`; `week06-after/19-field-error-2026-12-27.png` |
+| A **Help** page in the top bar: how an action works in seven steps, and a glossary | `templates/help.html`, `routes/clients.py` | `tests/test_interface.py` 63; `week06-after/20-help-2026-12-27.png` |
 | Three empty headers in the client report (added after the first round) have text | `templates/client_report.html` | `emptyTh` = 0 |
 
-The same script was run again on 20 pages at the three widths (two of them, an unfinished action and a form with an error, made for the check in a scratch copy of the database): no failure in labels, headings,
+The same script was run again on 21 pages at the three widths (two of them, an unfinished action and a form with an error, made for the check in a scratch copy of the database): no failure in labels, headings,
 empty headers, table names, contrast or width, and wide tables still scroll on a phone (`docs/evidence/session06/checks-2026-12-26-*.txt`).
 Tab and Enter were not pressed again; the one control added, Cancel, is an ordinary link, and *New action* now comes last in its menu.
 

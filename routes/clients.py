@@ -274,3 +274,15 @@ def library():
                     stores.setdefault(p["id"], []).append(c)
     rows = conn.execute("SELECT * FROM plan_templates ORDER BY id").fetchall()
     return render_template("plan_library.html", plans=rows, stores=stores)
+
+
+@bp.route("/help")
+@login_required
+def help_page():
+    """How an action works and a glossary; the limits come from the code that applies them."""
+    return render_template(
+        "help.html",
+        margin_points=measure.MARGIN_TOLERANCE_POINTS,
+        refund_points=measure.REFUND_TOLERANCE_POINTS,
+        review_months=lifecycle.COMPONENT_REVIEW_AFTER_MONTHS,
+    )

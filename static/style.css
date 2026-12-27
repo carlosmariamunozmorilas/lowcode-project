@@ -623,6 +623,10 @@ details {
     margin: 0.5rem 0;
 }
 
+ol:not(.steps) li {
+    margin: 0.35rem 0;
+}
+
 form.month-picker {
     display: block;
     margin-bottom: 1rem;

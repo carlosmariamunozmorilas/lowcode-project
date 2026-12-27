@@ -9,7 +9,7 @@
 <body>
     <a href="#main" class="skip-link">Skip to main content</a>
     <header>
-        {% set section = 'library' if request.endpoint == 'clients.library' else request.endpoint if request.blueprint == 'admin'
+        {% set section = 'library' if request.endpoint == 'clients.library' else 'help' if request.endpoint == 'clients.help_page' else request.endpoint if request.blueprint == 'admin'
             else 'review' if request.blueprint == 'review' else 'clients' if request.blueprint in ('clients', 'actions', 'components', 'imports', 'reports') %}
         <nav aria-label="Main">
             <a href="{{ url_for('clients.portfolio') }}" class="brand">Scaling</a>
@@ -21,6 +21,7 @@
                     <a href="{{ url_for('admin.clients') }}"{% if section == 'admin.clients' %} aria-current="true"{% endif %}>Admin: clients</a>
                     <a href="{{ url_for('admin.users') }}"{% if section == 'admin.users' %} aria-current="true"{% endif %}>Admin: people</a>
                 {% endif %}
+                <a href="{{ url_for('clients.help_page') }}"{% if section == 'help' %} aria-current="true"{% endif %}>Help</a>
                 <span class="who">{{ g.user.full_name }} · {{ g.roles|sort|join(', ') }}</span>
                 <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

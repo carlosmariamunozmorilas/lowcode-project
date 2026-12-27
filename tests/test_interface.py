@@ -121,6 +121,19 @@ def test_61c_the_store_menu_stays_on_action_and_component_pages(client, app_conn
 def test_61d_the_top_bar_marks_the_section(client):
     login(client, LEAD_A)
     for url, name in (("/", "Clients"), (f"/clients/{LUNA}/plans", "Clients"),
-                      ("/plans", "Plan library"), ("/review", "Review queue")):
+                      ("/plans", "Plan library"), ("/review", "Review queue"),
+                      ("/help", "Help")):
         bar = client.get(url).data.decode().split("</header>")[0]
         assert re.findall(r'aria-current="true">([^<]+)<', bar) == [name], url
+
+
+def test_63_the_help_page_explains_the_words_the_app_uses(client):
+    assert client.get("/help").status_code == 302
+    login(client, CONSULTANT)
+    page = client.get("/help").data.decode()
+    explained = {term.lower() for term in re.findall(r"<dt>([^<]+)</dt>", page)}
+    for term in ("hurdle", "holdout", "guardrails", "enabler", "benefit key", "post-period",
+                 "contribution", "component", "system roi", "roas", "cac", "cpa", "incomplete"):
+        assert term in explained, term
+    assert "more than 2 points" in page and "more than 1 point" in page
+    assert '<a href="/help">Help</a>' in client.get("/").data.decode()
