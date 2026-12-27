@@ -107,15 +107,12 @@ override, silence never counts as approval, and an overdue decision is reminded
 (automation A4c), never bypassed. The reasoning belongs in the Week 11
 governance policy.
 
-## Found while writing this page
+## Found while writing this page, and fixed
 
-Two things the code does that the table above states plainly but nobody has
-decided on purpose. Neither is changed here.
+Two things nobody had decided on purpose. Carlos decided both, and the code changed on 19 December 2026:
 
-- **Any person assigned to a client may edit an action before review**, not
-  only its requester or owner (`routes/actions.py`, `edit()`: it checks the
-  client assignment and `check_edit()`, not who the person is to the action).
-- **Any person assigned to a client may send or reject the monthly AI report**
-  (`routes/reports.py`). This matches the role table in
-  `specification-v2.md` §5 ("edit report drafts" is a consultant right), but
-  no lead is required to approve what is sent to a client.
+- **Editing an action before review:** any person assigned to the client could do it. Now only its
+  requester, its owner or a lead can (item 35, PR #46).
+- **Approving the monthly AI report:** any person assigned to the client could send it. Now only a lead
+  approves it for sending (item 36, PR #47). Anyone assigned can still correct the draft or reject it,
+  with a reason.
