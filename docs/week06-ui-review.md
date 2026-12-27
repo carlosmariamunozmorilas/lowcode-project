@@ -75,9 +75,10 @@ main button from three options shown on the real review screen.
 | White panels with a border, a shadow and a blue top line on a tinted page; blue table headers, alternate rows shaded (Carlos: the page looked poor and empty, with nothing to mark off tables or paragraphs; he chose this from two mockups) | `static/style.css` | contrast and width checks below; `week06-after/15-dashboard-panels-2026-12-27.png` |
 | The action form is in three groups: five fields required to create it, those needed before review, and the optional ones. Dates open a calendar and the hurdle is explained | `templates/action_form.html`, `routes/actions.py` | `tests/test_action_form_defaults.py`; `week06-after/16-form-groups-2026-12-27.png` |
 | The action page lists what is still missing before review, instead of saying it only when the review is refused | `lifecycle.py`, `templates/action.html` | `tests/test_lifecycle.py`; `week06-after/17-missing-before-review-2026-12-27.png` |
+| A **Plan library** in the top bar, the store's menu kept on action and component pages, and the current section marked | `templates/plan_library.html`, `templates/_client_tabs.html`, `templates/base.html`, `routes/clients.py` | `tests/test_interface.py` 61a to 61d; `week06-after/18-plan-library-2026-12-27.png` |
 | Three empty headers in the client report (added after the first round) have text | `templates/client_report.html` | `emptyTh` = 0 |
 
-The same script was run again on 18 pages at the three widths (one of them an unfinished action made for the check in a scratch copy of the database): no failure in labels, headings,
+The same script was run again on 19 pages at the three widths (one of them an unfinished action made for the check in a scratch copy of the database): no failure in labels, headings,
 empty headers, table names, contrast or width, and wide tables still scroll on a phone (`docs/evidence/session06/checks-2026-12-26-*.txt`).
 Tab and Enter were not pressed again; the one control added, Cancel, is an ordinary link, and *New action* now comes last in its menu.
 

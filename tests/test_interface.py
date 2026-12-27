@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import CONSULTANT, LEAD_A, LUNA, add_action, login, ready_action
+from conftest import CONSULTANT, LEAD_A, LUNA, OTHER, add_action, login, ready_action
+from markupsafe import escape
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 
@@ -73,3 +74,53 @@ def test_59f_each_status_has_a_colour_and_its_word(client, app_conn, status):
     page = client.get(f"/actions/{action}").data.decode()
     assert f'<span class="status is-{status}">{status.replace("_", " ")}</span>' in page
     assert f".is-{status} {{" in (TEMPLATES.parent / "static" / "style.css").read_text("utf-8")
+
+
+def test_61a_the_plan_library_offers_only_the_stores_i_work_with_and_that_suit(client, app_conn):
+    plan = app_conn.execute(
+        "SELECT id FROM plan_templates WHERE featured = 1 ORDER BY id").fetchone()[0]
+    app_conn.execute("DELETE FROM plan_template_tags WHERE plan_template_id = ?", (plan,))
+    app_conn.commit()
+    link = f'href="/clients/{LUNA}/actions/new?plan={plan}"'
+    login(client, CONSULTANT)
+    page = client.get("/plans").data.decode()
+    assert link in page
+    assert f"/clients/{OTHER}/" not in page
+    assert client.get(f"/clients/{LUNA}/actions/new?plan={plan}").status_code == 200
+    app_conn.execute(
+        "INSERT INTO plan_template_tags (plan_template_id, kind, value) "
+        "SELECT ?, 'business_model', CASE business_model WHEN 'dtc' THEN 'b2b' ELSE 'dtc' END "
+        "FROM clients WHERE id = ?", (plan, LUNA))
+    app_conn.commit()
+    assert link not in client.get("/plans").data.decode()
+
+
+def test_61b_the_plan_library_needs_a_sign_in_and_lists_every_plan(client, app_conn):
+    assert client.get("/plans").status_code == 302
+    login(client, CONSULTANT)
+    page = client.get("/plans").data.decode()
+    titles = [r[0] for r in app_conn.execute("SELECT title FROM plan_templates")]
+    assert titles and all(str(escape(title)) in page for title in titles)
+
+
+def test_61c_the_store_menu_stays_on_action_and_component_pages(client, app_conn):
+    action = ready_action(app_conn, status="assigned")
+    component = app_conn.execute(
+        """INSERT INTO components (client_id, name, discipline, lifecycle_stage, benefit_type,
+               measurement, started_on) VALUES (?, 'Comp', 'automations', 'conversion',
+               'contribution', 'holdout_kept', '2026-07-01')""", (LUNA,)).lastrowid
+    app_conn.commit()
+    login(client, CONSULTANT)
+    for url in (f"/actions/{action}", f"/actions/{action}/edit", f"/components/{component}",
+                f"/clients/{LUNA}/actions/new"):
+        page = client.get(url).data.decode()
+        assert f'<a href="/clients/{LUNA}/plans"' in page, url
+        assert page.count("<h1") == 1
+
+
+def test_61d_the_top_bar_marks_the_section(client):
+    login(client, LEAD_A)
+    for url, name in (("/", "Clients"), (f"/clients/{LUNA}/plans", "Clients"),
+                      ("/plans", "Plan library"), ("/review", "Review queue")):
+        bar = client.get(url).data.decode().split("</header>")[0]
+        assert re.findall(r'aria-current="true">([^<]+)<', bar) == [name], url

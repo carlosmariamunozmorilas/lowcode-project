@@ -2,6 +2,8 @@
 {% block title %}{{ component.name }}{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('clients.dashboard', client_id=client.id) }}">← {{ client.name }}</a></p>
+{% set tab = none %}{% set month = none %}
+{% include "_client_tabs.html" %}
 <h1>{{ component.name }} <span class="status">{{ component.status|label }}</span></h1>
 <p class="muted">{{ component.discipline|label }} · {{ component.lifecycle_stage|label }} · {{ component.benefit_type|label }} ·
     measured by <strong>{{ component.measurement|label }}</strong> · running since {{ component.started_on }}

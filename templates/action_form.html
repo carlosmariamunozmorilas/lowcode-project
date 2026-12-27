@@ -2,6 +2,8 @@
 {% block title %}{{ 'Edit action' if editing else 'New action' }}{% endblock %}
 {% block content %}
 <h1>{{ 'Edit action' if editing else 'New action' }} · {{ client.name }}</h1>
+{% set tab = none %}{% set month = none %}
+{% include "_client_tabs.html" %}
 {% if plan %}<p class="muted">From plan {{ '%02d'|format(plan.id) }} — {{ plan.title }}. Defaults come from the plan; check them.</p>{% endif %}
 <p class="muted">Everything here can change until the action enters review. From then on, the window, post-period, expected benefit, primary metric, comparison, channel scope and hurdle are fixed.</p>
 <form method="post" action="{{ url_for('actions.edit', action_id=action_id) if editing else url_for('actions.new', client_id=client.id) }}">

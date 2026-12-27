@@ -16,6 +16,11 @@ nav a {
     text-decoration: none;
 }
 
+header nav a[aria-current] {
+    border-bottom: 3px solid #fff;
+    font-weight: 700;
+}
+
 nav .brand {
     font-weight: 700;
 }
@@ -596,6 +601,10 @@ legend {
     border-left: 4px solid #d9a441;
     border-radius: 4px;
     color: #5c3700;
+}
+
+details {
+    margin: 0.5rem 0;
 }
 
 form.month-picker {

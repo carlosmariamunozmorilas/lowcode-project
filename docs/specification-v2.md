@@ -557,6 +557,7 @@ reviewer the action stays blocked. `lifecycle.User` becomes multi-role
 | GET | `/clients/<id>/action-plan` | assigned | the diagnosis, the ten ratings, the ordered actions and the estimate; prints as a report (§4) |
 | GET | `/clients/<id>/action-plan/report` | assigned | the same plan as a client document, to save as PDF (§4) |
 | GET/POST | `/clients/<id>/import` | assigned | check or load a store's two CSV files (§4) |
+| GET | `/plans` | signed in | the plan library: the featured plans with the person's own stores each one suits, then the rest by discipline |
 | GET | `/clients/<id>/plans` | assigned | all 72 plans, those that suit this client first; only featured plans offer "start an action" |
 | GET/POST | `/clients/<id>/actions/new` | assigned consultant | new action, optionally from a template |
 | GET | `/actions/<id>` | assigned | the action, its history and its measured result |
@@ -823,6 +824,7 @@ time; the spec keeps them so the design stays complete.
 58. The paid ads check: ROAS reaches break-even exactly when the channel pays for its ads, a missing cost is incomplete, the page names only the channels that lose, and a store without ads has no check
 59. The interface: every table has its own name and no empty header, only the main action of a review is a main button, assigning again is secondary once the action can be sent, the action form can be left without saving, starting an action looks like a button, and each status has its own colour and always its word
 60. The action form: title, hypothesis, discipline, benefit type and hurdle are required to create an action; the action page lists what review still needs, and that list agrees with the review check
+61. The plan library offers a plan only in the stores the person is assigned to and that it suits; the store's menu stays on action and component pages; the top bar marks the section
 
 ## 12 · Security surface — what Week 8 should find
 

@@ -231,12 +231,9 @@ def details(client_id):
     )
 
 
-@bp.route("/clients/<int:client_id>/plans")
-@login_required
-def plans(client_id):
-    client = get_client(client_id)
-    conn = get_db()
-    rows = conn.execute(
+def plans_for(client) -> list:
+    """All the plans, those that suit this client first (`suits`)."""
+    return get_db().execute(
         """
         SELECT p.*,
           (SELECT GROUP_CONCAT(value, ', ') FROM plan_template_tags t
@@ -254,4 +251,26 @@ def plans(client_id):
         """,
         {"model": client["business_model"], "frequency": client["purchase_frequency"]},
     ).fetchall()
-    return render_template("plans.html", client=client, plans=rows)
+
+
+@bp.route("/clients/<int:client_id>/plans")
+@login_required
+def plans(client_id):
+    client = get_client(client_id)
+    return render_template("plans.html", client=client, plans=plans_for(client))
+
+
+@bp.route("/plans")
+@login_required
+def library():
+    """Every plan, and the stores of the signed-in person where each can start."""
+    conn = get_db()
+    ids = assigned_client_ids()
+    stores = {}
+    for c in conn.execute("SELECT * FROM clients WHERE is_active = 1 ORDER BY name").fetchall():
+        if c["id"] in ids:
+            for p in plans_for(c):
+                if p["featured"] and p["suits"]:
+                    stores.setdefault(p["id"], []).append(c)
+    rows = conn.execute("SELECT * FROM plan_templates ORDER BY id").fetchall()
+    return render_template("plan_library.html", plans=rows, stores=stores)
