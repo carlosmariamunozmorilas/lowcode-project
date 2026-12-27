@@ -188,7 +188,7 @@ def test_advertising_with_one_channel_is_refused_and_explained(client, app_conn)
         html = response.get_data(as_text=True)
         assert response.status_code == 400
         assert re.findall(r'name="(\w+)"[^>]*aria-invalid="true"', html) == ["pilot_ads_eur"]
-        assert "already has that channel&#39;s ad spend taken out" in html
+        assert "the channel&#39;s result already subtracts it" in html
     for amount in ("", "0"):
         assert post(client, f"/actions/{action}/edit",
                     {**form, "pilot_ads_eur": amount}).status_code == 302

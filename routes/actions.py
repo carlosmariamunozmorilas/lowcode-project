@@ -146,8 +146,8 @@ def read_form(form) -> dict:
         for name in lifecycle.AD_COSTS:
             if values.get(name):
                 raise FormError(
-                    f"leave {lifecycle.COSTS[name]} empty: a one-channel result already "
-                    "has that channel's ad spend taken out",
+                    f"leave {lifecycle.COSTS[name]} empty: the channel's result already "
+                    "subtracts it",
                     name,
                 )
     return values
