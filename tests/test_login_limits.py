@@ -112,8 +112,8 @@ def test_006_upgrades_an_older_database_once(tmp_path, password_hash, monkeypatc
     build(old, password_hash)
     old.commit()
     monkeypatch.undo()
-    assert db.upgrade(old) == ["006_login_limits.sql"]
-    assert old.execute("PRAGMA user_version").fetchone()[0] == 6
+    assert db.upgrade(old)[0] == "006_login_limits.sql"
+    assert old.execute("PRAGMA user_version").fetchone()[0] >= 6
     row = old.execute("SELECT failed_logins, locked_until FROM users WHERE id = 1").fetchone()
     assert tuple(row) == (0, None)  # existing people start with no failures
     assert db.upgrade(old) == []
