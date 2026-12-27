@@ -203,9 +203,15 @@ aws lightsail create-instance-snapshot --region eu-west-1 --instance-name scalin
 ```bash
 git pull
 sudo docker compose up -d --build
+sudo docker compose exec web flask --app app upgrade-db
 ```
 
-**Go back to the previous version.** The data stays as it is:
+The last line brings the database up to date with the new version. Run it every time: when there is
+nothing to do it says "Nothing to apply". Until it has run, some pages can fail.
+
+**Go back to the previous version.** If `upgrade-db` said "Applied", the old version cannot use the
+upgraded database: after these two lines, also go back to the previous data (below). If not, the data
+stays as it is:
 
 ```bash
 git checkout <the code you wrote down>
