@@ -11,3 +11,4 @@ Taken 2 December 2026 after the fixes in `docs/week06-ui-review.md`, same pages 
 - `15-dashboard-panels-2026-12-27.png`, 27 December (1366 × 900): the panel design. Shots 13 and 14 were retaken with it.
 - `16-form-groups-2026-12-27.png` and `17-missing-before-review-2026-12-27.png`, 27 December: the grouped action form, and an unfinished action (made up for the check, in a scratch copy of the database).
 - `18-plan-library-2026-12-27.png`, 27 December: the plan library.
+- `19-field-error-2026-12-27.png`, 27 December: the action form with the field that fails marked (made-up action, scratch copy of the database).

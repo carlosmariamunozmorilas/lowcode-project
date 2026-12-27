@@ -148,6 +148,22 @@ a.button.outline:hover {
     color: #9b1c1c;
 }
 
+form [aria-invalid="true"] {
+    border: 2px solid #b91c1c;
+    background: #fff5f5;
+}
+
+.field-error {
+    margin: 0.25rem 0 0;
+    color: #9b1c1c;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.field-error::first-letter {
+    text-transform: uppercase;
+}
+
 .flash-success {
     background: #e3f9e5;
     color: #1f6f2b;

@@ -94,3 +94,33 @@ def test_the_action_page_lists_what_review_still_needs(client, app_conn):
     assert "Before review, this action still needs:" in page
     assert "expected benefit" in page.split("still needs:")[1].split("</p>")[0]
     assert "still needs:" not in client.get(f"/actions/{ready}").get_data(as_text=True)
+
+
+@pytest.mark.parametrize("field, value, message", [
+    ("title", " ", "an action needs a title"),
+    ("hypothesis", " ", "an action needs a hypothesis"),
+    ("hurdle_eur", "", "an action needs a hurdle"),
+    ("setup_hours", "-1", "setup hours cannot be negative"),
+    ("window_start", "banana", "window start must be a real date"),
+])
+def test_the_field_that_fails_is_marked_with_its_message(client, app_conn, field, value, message):
+    action = ready_action(app_conn, status="assigned")
+    app_conn.commit()
+    login(client, LEAD_A)
+    for url in (NEW, f"/actions/{action}/edit"):
+        html = post(client, url, {**REQUIRED, field: value}).get_data(as_text=True)
+        invalid = re.findall(r'<[^>]*aria-invalid="true"[^>]*>', html)
+        assert len(invalid) == 1 and f'name="{field}"' in invalid[0]
+        assert f"{field}_error" in re.search(r'aria-describedby="([^"]*)"', invalid[0])[1].split()
+        assert message in re.search(rf'<p class="field-error" id="{field}_error">([^<]*)', html)[1]
+
+
+def test_a_channel_with_the_wrong_comparison_marks_the_comparison(client, app_conn):
+    app_conn.execute("INSERT INTO ad_spend (client_id, date, channel, spend_eur) "
+                     "VALUES (?, '2026-10-01', 'google_search', 10)", (LUNA,))
+    app_conn.commit()
+    login(client, LEAD_A)
+    html = post(client, NEW, {**REQUIRED, "benefit_type": "contribution", "comparison": "holdout",
+                              "scope_channel": "google_search"}).get_data(as_text=True)
+    assert re.findall(r'<select id="(\w+)"[^>]*aria-invalid="true"', html) == ["comparison"]
+    assert "to measure one channel, choose the before/after comparison" in html

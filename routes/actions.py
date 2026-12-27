@@ -79,7 +79,11 @@ DEFAULT_COMPARISON = {"contribution": "before_after", "avoided_cost": "invoice",
 
 
 class FormError(ValueError):
-    pass
+    """A refused save, and the form field it points at."""
+
+    def __init__(self, message: str, field: str | None = None):
+        super().__init__(message)
+        self.field = field
 
 
 def to_action(row: sqlite3.Row, **changes) -> lifecycle.Action:
@@ -113,7 +117,7 @@ def read_form(form) -> dict:
             values[name] = form.get(name, "").strip() or None
     for name in DATE_FIELDS:
         if values.get(name) and not is_real_date(values[name]):
-            raise FormError(f"{name.replace('_', ' ')} must be a real date, like 2026-10-01")
+            raise FormError(f"{name.replace('_', ' ')} must be a real date, like 2026-10-01", name)
     for name in MONEY_FIELDS + INT_FIELDS:
         if name not in form:
             continue
@@ -124,29 +128,29 @@ def read_form(form) -> dict:
         try:
             number = int(raw) if name in INT_FIELDS else float(raw)
         except ValueError:
-            raise FormError(f"{name.replace('_', ' ')} must be a number") from None
+            raise FormError(f"{name.replace('_', ' ')} must be a number", name) from None
         if number != number or number in (float("inf"), float("-inf")):
-            raise FormError(f"{name.replace('_', ' ')} must be a finite number")
+            raise FormError(f"{name.replace('_', ' ')} must be a finite number", name)
         if number < 0 and name != "expected_benefit_eur":
-            raise FormError(f"{name.replace('_', ' ')} cannot be negative")
+            raise FormError(f"{name.replace('_', ' ')} cannot be negative", name)
         values[name] = number
     if values.get("discipline") and values["discipline"] not in DISCIPLINES:
-        raise FormError("unknown discipline")
+        raise FormError("unknown discipline", "discipline")
     if values.get("primary_metric") and values["primary_metric"] not in lifecycle.METRICS:
-        raise FormError("the primary metric must come from the vocabulary")
+        raise FormError("the primary metric must come from the vocabulary", "primary_metric")
     if (
         values.get("lifecycle_stage")
         and values["lifecycle_stage"] not in lifecycle.LIFECYCLE_STAGES
     ):
-        raise FormError("unknown lifecycle stage")
+        raise FormError("unknown lifecycle stage", "lifecycle_stage")
     if values.get("benefit_type") and values["benefit_type"] not in lifecycle.BENEFIT_TYPES:
-        raise FormError("unknown benefit type")
+        raise FormError("unknown benefit type", "benefit_type")
     if not values.get("title", "x"):
-        raise FormError("an action needs a title")
+        raise FormError("an action needs a title", "title")
     if not values.get("hypothesis", "x"):
-        raise FormError("an action needs a hypothesis")
+        raise FormError("an action needs a hypothesis", "hypothesis")
     if "hurdle_eur" in form and not form["hurdle_eur"].strip():
-        raise FormError("an action needs a hurdle; write 0 only if you mean none")
+        raise FormError("an action needs a hurdle; write 0 only if you mean none", "hurdle_eur")
     return values
 
 
@@ -155,9 +159,13 @@ def check_scope(client_id: int, scope_channel: str | None, comparison: str | Non
     if not scope_channel:
         return
     if scope_channel not in measure.client_channels(get_db(), client_id):
-        raise FormError("the channel scope must be one of this client's channels")
+        raise FormError(
+            "the channel scope must be one of this client's channels", "scope_channel"
+        )
     if comparison != "before_after":
-        raise FormError("a channel scope works only with a before/after comparison")
+        raise FormError(
+            "to measure one channel, choose the before/after comparison", "comparison"
+        )
 
 
 def form_choices(client_id: int) -> dict:
@@ -197,9 +205,9 @@ def new(client_id):
         try:
             values = read_form(request.form)
             if not values.get("title"):
-                raise FormError("an action needs a title")
+                raise FormError("an action needs a title", "title")
             if not values.get("hypothesis"):
-                raise FormError("an action needs a hypothesis")
+                raise FormError("an action needs a hypothesis", "hypothesis")
             values.setdefault("benefit_type", plan["benefit_type"] if plan else "contribution")
             values.setdefault("discipline", plan["discipline"] if plan else "digital_growth")
             values["discipline"] = values["discipline"] or (
@@ -232,6 +240,8 @@ def new(client_id):
                 plan=plan,
                 action=request.form,
                 editing=False,
+                error_text=str(error),
+                error_field=getattr(error, "field", None),
                 **form_choices(client_id),
             ), 400
         flash("Action created.", "success")
@@ -363,7 +373,8 @@ def edit(action_id):
                 if comparison and comparison not in lifecycle.COMPARISONS_FOR[benefit_type]:
                     raise FormError(
                         f"a {benefit_type} action needs the comparison: "
-                        + ", ".join(sorted(lifecycle.COMPARISONS_FOR[benefit_type]))
+                        + ", ".join(sorted(lifecycle.COMPARISONS_FOR[benefit_type])),
+                        "comparison",
                     )
                 current_scope = (
                     action["scope_channel"] if "scope_channel" in action.keys() else None
@@ -386,6 +397,8 @@ def edit(action_id):
                 plan=None,
                 action=request.form,
                 editing=True,
+                error_text=str(error),
+                error_field=getattr(error, "field", None),
                 action_id=action_id,
                 **form_choices(action["client_id"]),
             ), 400
