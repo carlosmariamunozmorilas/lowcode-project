@@ -4,7 +4,7 @@
 (fictional data, `scripts/generate_shop_data.py`). Branch `feature/week06-accessibility`.*
 
 > **Who wrote what.** The check results, the fixes and the facts in this file were produced with
-> Claude Code. The parts marked ✍️ are design judgement and are Carlos's to write: the heuristic
+> Claude Code. The parts marked ✍️ are design judgement and are Carlos's: the heuristic
 > scores and "what I could not fix and why".
 
 ## 1. Heuristic scores (before any change) ✍️
@@ -129,5 +129,13 @@ Screenshots: `docs/portfolio/img/week06-before/` and `week06-before/phone/` (bef
 
 ## 5. What I could not fix and why ✍️
 
-✍️ *Carlos to write: which of the items in section 4 (or others you found) you are leaving, and
-why, in your own words.*
+**I did not redo the design with Tailwind.** The application is already well developed. Adding Tailwind
+would mean going back over every screen, a change too broad and too deep for what the interface needs,
+which is not much. I improved the CSS the app already has instead.
+
+**I did not test the app on an iPhone, in other browsers or with a blind person.** I ran out of time. The
+app was tested with a real screen reader, NVDA, but only in Chrome on Windows, and by reading what it
+said, not by listening to it.
+
+*(Carlos's reasons, 26 and 27 December, translated from Spanish and tidied with Claude Code, which also
+ran the NVDA test.)*
