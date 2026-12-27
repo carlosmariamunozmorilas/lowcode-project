@@ -5,6 +5,8 @@
 *.db
 *.sqlite
 *.sqlite3
+# Private working notes (item 155), also ignored by Git.
+local-ca1
 
 # Version control, local environments and caches
 .git
