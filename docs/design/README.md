@@ -32,8 +32,8 @@ approval and an audit trail.
 ## The six minimum requirements
 
 For product v2. The pages for requirements 1 and 3 describe v2 (revised
-2 December 2026); the pages for 4, 5 and 6 still describe v1 and are revised in
-the weeks shown. The v2 answer for every requirement is summarised here.
+2 December 2026), and so do the pages for 4 and 5 (9 December) and 6
+(27 December). The rows for 4 and 5 below still summarise v1. The v2 answer for every requirement is summarised here.
 
 | # | Requirement | Minimum | Evidence | Page |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ the weeks shown. The v2 answer for every requirement is summarised here.
 | 3 | Role-based access | ≥ 2 roles, enforced on the data | Consultant, lead, admin and service; a person may hold several; each person sees only their assigned clients (404 otherwise); only the named, independent lead signs off; automations limited to their own scope; record tables protected by database triggers | [`roles.md`](roles.md) |
 | 4 | Data flow diagram | Level 1, trust boundaries | 7 processes, 2 data stores, 4 external entities, 15 numbered flows, 11 crossing a boundary | [`dfd.md`](dfd.md) *v1, revised for Week 8* |
 | 5 | Threat analysis | STRIDE on every boundary-crossing flow | 18 threats, each with a mitigation and the test or week that proves it | [`stride.md`](stride.md) *v1, revised for Week 8* |
-| 6 | Data protection | Lawful basis, minimisation, retention, access | Erasure without breaking the audit trail. *The v1 page says "no customer data by design"; in v2 that is no longer true (pseudonymous `customer_ref` on orders; prospects' names and emails in automation 1)* | [`gdpr.md`](gdpr.md) *v1, revised for Week 11* |
+| 6 | Data protection | Lawful basis, minimisation, retention, access | Three groups of people: the team, the stores' customers (a code on each order) and prospects. Erasure without breaking the audit trail. Retention periods still to be confirmed (item 134) | [`gdpr.md`](gdpr.md) |
 
 ## The submission checklist, mapped
 

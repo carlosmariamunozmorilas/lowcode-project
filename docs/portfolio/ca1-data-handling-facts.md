@@ -101,10 +101,10 @@ they used for training?"
 | App: events, actions, leavers | Proposed in `gdpr.md`: 90 days, 24 months, 12 months | **Not decided (item 134)** |
 | Deletion | Nothing deletes old data automatically | Open |
 
-## 7 · Where the project documents are out of date
+## 7 · What the messages carry
 
-`docs/design/gdpr.md` and `docs/design/stride.md` say messages carry "the action number and a link, never content".
-**That is no longer true:** A3, A4 and A4c send titles, client names and people's names, and A4 sends the decision note.
+The first version of `docs/design/gdpr.md` said messages carry "the action number and a link, never content"; the page
+was corrected on 27 December 2026. **Today** A3, A4 and A4c send titles, client names and people's names, and A4 sends the decision note.
 Item 126 accepted this for fictional data only.
 
 **Proposed for real use:** send only the action number and the link, and let the person read the rest after signing in.
