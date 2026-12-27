@@ -7,6 +7,7 @@ a consultant who changes an id in a URL gets 404, not another client's data
 
 import functools
 import hmac
+import re
 import secrets
 from datetime import date
 
@@ -219,8 +220,9 @@ def login():
         session.clear()
         session["user_id"] = user["id"]
         target = request.args.get("next", "")
-        # Only local paths: never redirect to another site after sign-in.
-        if not target.startswith("/") or target.startswith("//"):
+        # Only local paths: never redirect to another site after sign-in. Browsers drop
+        # tabs and line breaks, and read a backslash as a slash (security report, S6).
+        if not re.fullmatch(r"/(?!/)[^\x00-\x1f\\]*", target):
             target = url_for("clients.portfolio")
         return redirect(target)
     return render_template("login.html", email="")

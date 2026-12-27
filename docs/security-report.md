@@ -32,19 +32,20 @@ Notes on scope:
 
 ## Summary
 
-| Tool | Before (9 Dec) | After (20 Dec) |
-|---|---|---|
-| Bandit HIGH | 0 | 0 |
-| Bandit MEDIUM | 11 | 2 |
-| Bandit LOW | 25 | 8 |
-| Semgrep ERROR (blocking) | 3 | 2, both false positives (S1, S2) |
-| Semgrep WARNING | 2 | 2 |
-| pip-audit, `requirements.txt` (the app) | 0 | 0, after fixing 1 new advisory (P5) |
-| pip-audit, `requirements-dev.txt` | 1 advisory (listed twice by the tool) | 0, after the same fix |
-| pip-audit, whole `.venv` | 13 advisories in 4 packages (the tool lists 20 rows, with repeats) | 0, after the same fix |
+| Tool | Before (9 Dec) | After (20 Dec) | Again (27 Dec) |
+|---|---|---|---|
+| Bandit HIGH | 0 | 0 | 0 |
+| Bandit MEDIUM | 11 | 2 | 2 |
+| Bandit LOW | 25 | 8 | 8 |
+| Semgrep ERROR (blocking) | 3 | 2, both false positives (S1, S2) | The same 2 |
+| Semgrep WARNING | 2 | 2 | 2 |
+| pip-audit, `requirements.txt` (the app) | 0 | 0, after fixing 1 new advisory (P5) | 0 |
+| pip-audit, `requirements-dev.txt` | 1 advisory (listed twice by the tool) | 0, after the same fix | 0 |
+| pip-audit, whole `.venv` | 13 advisories in 4 packages (the tool lists 20 rows, with repeats) | 0, after the same fix | 0 |
 
 The *After* column is the scan of 20 December, on the merged code; what is left
-and why is under *After the fixes* below.
+and why is under *After the fixes* below. The last column is the same scan on the
+code of 27 December; a wider one that day found S6, under *Scanned again*.
 
 ## Bandit findings
 
@@ -170,6 +171,38 @@ on 15 December: they stay as they are, justified in writing as false positives
 
 Not scanned: the operating-system packages inside the Docker image. These three
 tools read the Python code and its libraries only.
+
+## Scanned again (27 December 2026)
+
+Gathered by Claude Code, because the app changed after 20 December (costs by
+kind, a help page, a plan library, a clearer action form).
+
+**The same scan.** `main` at `dee005c`, with the same commands and tool versions,
+leaving out one private folder that Git ignores. Bandit read 8,120 lines and
+Semgrep 32 files. Nothing new: the findings are the ones of 20 December, some on
+other lines (S1 is now `routes/actions.py:229`; two `random` lines of
+`generate_shop_data.py` are now 537 and 739). 437 tests pass; Ruff: no findings.
+Outputs: `security/*-2026-12-27.*`.
+
+**A wider scan.** Semgrep with two more rule sets, `p/flask` and
+`p/security-audit`: 229 rules on 229 files, 23 findings
+([`semgrep-wide-2026-12-27.json`](../security/semgrep-wide-2026-12-27.json)). It
+could not read part of the `Dockerfile` (from line 30). Four findings are the ones
+above; the other 19:
+
+| # | Rule | Count | Where | What was found | Real? ✍️ | Action ✍️ |
+|---|---|---|---|---|---|---|
+| S6 | `open-redirect` | 1 | `auth.py:221` | After sign-in the app goes to the page named in `?next=`. It refused `//other-site`, but not the same address with a tab between the two slashes (`/%09/other-site`): tried in a test, the app answered with a redirect to `//other-site`. Someone must first open such a link and then sign in; the link does not reveal the password | | |
+| S7 | `open-redirect` | 1 | `routes/clients.py:184` | The address is built by `url_for`, so it is always a page of this app; only the month comes from the request | | |
+| S8 | `dynamic-urllib-use-detected` | 1 | `outbox.py:27` | The same line as B9: only `https` addresses from the configuration are used | | |
+| S9 | `unquoted-attribute-var` | 15 | `templates/action_form.html` | The `bad()` macro writes whole attributes, with their quotes. The field names and help ids in it are fixed in the template | | |
+| S10 | `react-insecure-request` | 1 | `docs/evidence/session06/table-tree-check.mjs:4` | A Session 6 check that talks to a browser on the same computer (`127.0.0.1`); not part of the app | | |
+
+**S6 is fixed.** Carlos decided on 27 December to fix it. The app now also refuses
+an address with a tab, a line break or a backslash, and goes to the home page
+instead. The test was written first: `tests/test_login_redirect.py`, where three of its six
+cases failed before the change. Semgrep still reports the line: it sees a redirect
+to a value from the request, not the check before it.
 
 ## Triage and discussion ✍️
 
