@@ -1,0 +1,624 @@
+{
+  "name": "A2 · Scaling — daily shop-data intake",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "{{var.team.scaling_app_url}}/api/clients",
+        "method": "get",
+        "headers": [
+          {
+            "name": "X-Automation",
+            "value": "shop_intake"
+          },
+          {
+            "name": "X-Signature",
+            "value": "{{sha256(\"/api/clients\"; \"hex\"; var.team.secret_shop_intake)}}"
+          }
+        ],
+        "timeout": 120,
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "1 · Which days does each store need? (app)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 90,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A2 intake",
+              "2": "1 · ask the app for clients",
+              "3": "ERROR",
+              "4": "Module failed (network, timeout or app error); see the Make execution",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 300,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 91,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>A2 intake failed at <b>1 · ask the app for clients</b>.</p><p>Execution: {{var.scenario.executionId}}. Nothing was loaded; check the Make execution and the run log.</p>",
+            "subject": "[Scaling] A2 intake failed at: 1 · ask the app for clients",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 300,
+              "y": 300,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 92,
+          "module": "builtin:Rollback",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 600,
+              "y": 300,
+              "name": "E · Stop the run as failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data.clients}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "2 · One store at a time"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRepeater",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Store is behind",
+        "conditions": [
+          [
+            {
+              "a": "{{2.days_behind}}",
+              "b": "0",
+              "o": "number:greater"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "step": 1,
+        "start": 1,
+        "repeats": "{{2.days_behind}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "3 · One missing day at a time, oldest first"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "day",
+            "value": "{{formatDate(addDays(parseDate(2.next_day; \"YYYY-MM-DD\"); 3.i - 1); \"YYYY-MM-DD\")}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "4 · The day to load"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "from": "drive",
+        "limit": 1,
+        "filter": [
+          [
+            {
+              "a": "B",
+              "b": "{{2.id}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "D",
+              "b": "{{4.day}}",
+              "o": "text:endwith"
+            }
+          ]
+        ],
+        "sheetId": "feed",
+        "sortOrder": "asc",
+        "spreadsheetId": "REDACTED_SHEET_ID",
+        "tableFirstRow": "A1:Z1",
+        "includesHeaders": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "5 · That day's export row (Google Sheet)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 93,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A2 intake",
+              "2": "5 · read the export Sheet",
+              "3": "ERROR",
+              "4": "{{2.name}} {{4.day}}: the export Sheet could not be read; see the Make execution",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 1500,
+              "y": 150,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 94,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>A2 intake failed at <b>5 · read the export Sheet</b> ({{escapeHTML(2.name)}}, {{4.day}}).</p><p>Execution: {{var.scenario.executionId}}. The run stopped there; the days not loaded are asked for again in the next run.</p>",
+            "subject": "[Scaling] A2 intake failed at: 5 · read the export Sheet",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 1800,
+              "y": 150,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 95,
+          "module": "builtin:Rollback",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 2100,
+              "y": 150,
+              "name": "E · Stop the run as failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "body",
+            "value": "{\"event_type\":\"shop_data\",\"client_id\":{{5.`1`}},\"external_id\":\"{{5.`3`}}\",\"expected_rows\":{{5.`4`}},\"expected_revenue_eur\":{{5.`5`}},\"orders\":{{5.`6`}},\"refunds\":{{5.`7`}},\"sessions\":{{5.`8`}},\"ad_spend\":{{5.`9`}}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "6 · Batch body, exactly as exported"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "{{var.team.scaling_app_url}}/api/events",
+        "method": "post",
+        "headers": [
+          {
+            "name": "X-Automation",
+            "value": "shop_intake"
+          },
+          {
+            "name": "X-Signature",
+            "value": "{{sha256(6.body; \"hex\"; var.team.secret_shop_intake)}}"
+          }
+        ],
+        "timeout": 120,
+        "contentType": "custom",
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "rawBodyContent": "{{6.body}}",
+        "stopOnHttpError": false,
+        "contentTypeValue": "application/json",
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 0,
+          "name": "7 · Send the batch (signed)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 80,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A2 intake",
+              "2": "7 · send the batch",
+              "3": "ERROR",
+              "4": "{{5.`3`}}: request failed (network, timeout); see the Make execution",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 1800,
+              "y": 300,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 81,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>A2 intake could not send batch <b>{{5.`3`}}</b>.</p><p>Execution: {{var.scenario.executionId}}. The batch was not loaded; the next run tries it again.</p>",
+            "subject": "[Scaling] A2 intake failed at: 7 · send the batch ({{5.`3`}})",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 2100,
+              "y": 300,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 82,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 2400,
+              "y": 300,
+              "name": "E · Skip this day, go on"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 2100,
+          "y": 0,
+          "name": "8 · Accepted or refused?"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 9,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "Accepted (201) or duplicate (200)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.statusCode}}",
+                      "b": "201",
+                      "o": "number:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{7.statusCode}}",
+                      "b": "200",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A2 intake",
+                  "2": "7 · send the batch",
+                  "3": "{{7.data.status}}",
+                  "4": "{{5.`3`}}: {{7.statusCode}}",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2400,
+                  "y": -150,
+                  "name": "9 · Log: accepted or duplicate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 10,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "Refused by the app",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.statusCode}}",
+                      "b": "201",
+                      "o": "number:notequal"
+                    },
+                    {
+                      "a": "{{7.statusCode}}",
+                      "b": "200",
+                      "o": "number:notequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A2 intake",
+                  "2": "7 · send the batch",
+                  "3": "REFUSED",
+                  "4": "{{2.name}} {{4.day}}, {{ifempty(5.`3`; \"NO ROW in the export Sheet\")}}: {{7.statusCode}} {{7.data.reason}}",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2400,
+                  "y": 150,
+                  "name": "10 · Log: refused"
+                }
+              }
+            },
+            {
+              "id": 12,
+              "module": "util:TextAggregator",
+              "version": 1,
+              "parameters": {
+                "feeder": 1,
+                "rowSeparator": ""
+              },
+              "mapper": {
+                "value": "<li>{{escapeHTML(2.name)}} {{4.day}}, {{ifempty(5.`3`; \"NO ROW in the export Sheet\")}} ({{7.statusCode}}): {{escapeHTML(7.data.reason)}}</li>"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2700,
+                  "y": 150,
+                  "name": "12 · Collect this run's refusals (decision 136)"
+                }
+              }
+            },
+            {
+              "id": 11,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "At least one refusal",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{12.text}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "to": [
+                  "{{var.team.team_inbox}}"
+                ],
+                "content": "<p>The app refused these shop-data batches in this run:</p><ul>{{12.text}}</ul><p>No row of them was written. Correct the export rows; the next run asks for those days again, up to 30 days back.</p><p>Execution: {{var.scenario.executionId}}. Each refusal also has its own row in the run log.</p>",
+                "subject": "[Scaling] Shop-data batches refused in this run",
+                "bodyType": "rawHtml"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3000,
+                  "y": 150,
+                  "name": "11 · Tell the team once per run"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu2.make.com",
+    "notes": []
+  }
+}

@@ -1,0 +1,586 @@
+{
+  "name": "A3 · Scaling — below-target alert",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": 0,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "1 · App announces data.loaded (ids only)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "path",
+            "value": "/api/alerts?client_id={{1.client_id}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "2 · Path to read"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "{{var.team.scaling_app_url}}{{2.path}}",
+        "method": "get",
+        "headers": [
+          {
+            "name": "X-Automation",
+            "value": "below_target_alert"
+          },
+          {
+            "name": "X-Signature",
+            "value": "{{sha256(2.path; \"hex\"; var.team.secret_below_target_alert)}}"
+          }
+        ],
+        "timeout": 120,
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "3 · Ask the app what deserves an alert"
+        }
+      },
+      "onerror": [
+        {
+          "id": 90,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A3 alert",
+              "2": "3 · read the flags",
+              "3": "ERROR",
+              "4": "Module failed (network, timeout or app error); see the Make execution",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 600,
+              "y": 300,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 91,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>A3 alert failed at <b>3 · read the flags</b>.</p><p>Execution: {{var.scenario.executionId}}. Nothing was sent; the flags stay visible on the client's page in the app.</p>",
+            "subject": "[Scaling] A3 alert failed at: 3 · read the flags",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 900,
+              "y": 300,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 92,
+          "module": "builtin:Rollback",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 1200,
+              "y": 300,
+              "name": "E · Stop the run as failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{3.data.flags}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "4 · One flag at a time"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "json:CreateJSON",
+      "version": 1,
+      "parameters": {
+        "type": 661156,
+        "space": ""
+      },
+      "mapper": {
+        "metric": "{{4.kind}}",
+        "message": "{{4.message}}",
+        "client_id": "{{1.client_id}}",
+        "event_type": "alerts",
+        "external_id": "{{4.external_id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "5 · Alert record (JSON, escaped by Make)"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "{{var.team.scaling_app_url}}/api/events",
+        "method": "post",
+        "headers": [
+          {
+            "name": "X-Automation",
+            "value": "below_target_alert"
+          },
+          {
+            "name": "X-Signature",
+            "value": "{{sha256(5.json; \"hex\"; var.team.secret_below_target_alert)}}"
+          }
+        ],
+        "timeout": 120,
+        "contentType": "custom",
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": false,
+        "rawBodyContent": "{{5.json}}",
+        "stopOnHttpError": false,
+        "contentTypeValue": "application/json",
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "6 · Record the alert (signed)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 80,
+          "module": "google-sheets:addRow",
+          "version": 2,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "from": "drive",
+            "mode": "select",
+            "values": {
+              "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+              "1": "A3 alert",
+              "2": "6 · record the alert",
+              "3": "ERROR",
+              "4": "{{4.external_id}}: request failed (network, timeout); see the Make execution",
+              "5": "{{var.scenario.executionId}}"
+            },
+            "sheetId": "runs",
+            "spreadsheetId": "REDACTED_SHEET_ID",
+            "includesHeaders": true,
+            "insertDataOption": "INSERT_ROWS",
+            "useColumnHeaders": false,
+            "valueInputOption": "RAW",
+            "insertUnformatted": false
+          },
+          "metadata": {
+            "designer": {
+              "x": 1500,
+              "y": 300,
+              "name": "Log: ERROR"
+            }
+          }
+        },
+        {
+          "id": 81,
+          "module": "google-email:sendAnEmail",
+          "version": 4,
+          "parameters": {
+            "__IMTCONN__": 0
+          },
+          "mapper": {
+            "to": [
+              "{{var.team.team_inbox}}"
+            ],
+            "content": "<p>A3 alert could not record <b>{{4.external_id}}</b>.</p><p>Execution: {{var.scenario.executionId}}. No message was sent for it; the next data.loaded tries again.</p>",
+            "subject": "[Scaling] A3 alert failed at: 6 · record the alert",
+            "bodyType": "rawHtml"
+          },
+          "metadata": {
+            "designer": {
+              "x": 1800,
+              "y": 300,
+              "name": "E · Tell the team"
+            }
+          }
+        },
+        {
+          "id": 82,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 2100,
+              "y": 300,
+              "name": "E · Skip this flag, go on"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 0,
+          "name": "7 · New, known, or refused?"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "New alert (201)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{6.statusCode}}",
+                      "b": "201",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "to": "{{if(var.team.demo_inbox; split(var.team.demo_inbox; \",\"); 3.data.recipients)}}",
+                "content": "<p>{{escapeHTML(4.message)}}</p><p><a href=\"{{var.team.scaling_app_url}}{{4.path}}\">Open it in the app</a></p><p>The app raised this flag; Make only passed it on. You will not get it again this month.</p>",
+                "subject": "[Scaling] {{3.data.client.name}}: needs a look",
+                "bodyType": "rawHtml"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": -150,
+                  "name": "8 · Tell the client's consultants"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 93,
+                  "module": "google-sheets:addRow",
+                  "version": 2,
+                  "parameters": {
+                    "__IMTCONN__": 0
+                  },
+                  "mapper": {
+                    "from": "drive",
+                    "mode": "select",
+                    "values": {
+                      "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                      "1": "A3 alert",
+                      "2": "8 · notify",
+                      "3": "ERROR",
+                      "4": "{{4.external_id}}: recorded in the app, but the consultants' email failed",
+                      "5": "{{var.scenario.executionId}}"
+                    },
+                    "sheetId": "runs",
+                    "spreadsheetId": "REDACTED_SHEET_ID",
+                    "includesHeaders": true,
+                    "insertDataOption": "INSERT_ROWS",
+                    "useColumnHeaders": false,
+                    "valueInputOption": "RAW",
+                    "insertUnformatted": false
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 2400,
+                      "y": 0,
+                      "name": "Log: ERROR"
+                    }
+                  }
+                },
+                {
+                  "id": 94,
+                  "module": "google-email:sendAnEmail",
+                  "version": 4,
+                  "parameters": {
+                    "__IMTCONN__": 0
+                  },
+                  "mapper": {
+                    "to": [
+                      "{{var.team.team_inbox}}"
+                    ],
+                    "content": "<p>This alert could not be emailed to the client's consultants. Please pass it on; it will not be sent again this month.</p><p><b>{{escapeHTML(4.message)}}</b></p><p>Execution: {{var.scenario.executionId}}.</p>",
+                    "subject": "[Scaling] A3 alert NOT delivered: {{3.data.client.name}}",
+                    "bodyType": "rawHtml"
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 2700,
+                      "y": 0,
+                      "name": "E · Tell the team"
+                    }
+                  }
+                },
+                {
+                  "id": 95,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 3000,
+                      "y": 0,
+                      "name": "E · Team told, go on with the next flag"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 9,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A3 alert",
+                  "2": "8 · notify",
+                  "3": "ALERT SENT",
+                  "4": "{{4.external_id}}",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2400,
+                  "y": -150,
+                  "name": "9 · Log: alert sent"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 10,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "Refused by the app",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{6.statusCode}}",
+                      "b": "201",
+                      "o": "number:notequal"
+                    },
+                    {
+                      "a": "{{6.statusCode}}",
+                      "b": "200",
+                      "o": "number:notequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A3 alert",
+                  "2": "6 · record the alert",
+                  "3": "REFUSED",
+                  "4": "{{4.external_id}}: {{6.statusCode}} {{6.data.reason}}",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": 150,
+                  "name": "10 · Log: refused"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 11,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "filter": {
+                "name": "Already known (200)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{6.statusCode}}",
+                      "b": "200",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "A3 alert",
+                  "2": "7 · new, known, or refused?",
+                  "3": "KNOWN",
+                  "4": "{{4.external_id}}: 200 already recorded, no email",
+                  "5": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "runs",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "RAW",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": 450,
+                  "name": "11 · Log: already known (decision 137)"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu2.make.com",
+    "notes": []
+  }
+}
