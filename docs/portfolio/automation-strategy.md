@@ -38,6 +38,7 @@ scenarios' runs and costs are tracked in the run log, not in the app's ROI.*
 3. **Doorbells, not deliveries.** The app announces changes with ids only; Make reads what it needs back over a signed `GET`.
 4. **Idempotent.** Every write carries an `external_id`; firing twice changes nothing.
 5. **Fail visibly.** Every scenario has an error route that writes to the run log and emails the team. Nothing stops silently.
+   *Checked 27 December 2026: not fully true yet. The gaps are in [what the automations record](../evidence/ca1/audit-logging-facts.md).*
 
 ---
 
