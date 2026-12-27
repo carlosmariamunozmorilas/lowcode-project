@@ -70,7 +70,7 @@ week shown.
 | ≥ 2 roles, enforced on the data | Consultant, lead and admin; each consultant sees only their assigned clients, and nobody approves their own work — [roles](docs/design/roles.md) *v1, revised for Week 5* |
 | Level-1 data flow diagram | [DFD](docs/design/dfd.md) *v1, revised for Week 8* |
 | STRIDE threat analysis | [STRIDE](docs/design/stride.md) *v1, revised for Week 8 — adds one consultant reaching another's clients* |
-| Data protection | Staff data only; the fictional orders hold no customer names or contact details — [GDPR](docs/design/gdpr.md) *v1, revised for Week 11* |
+| Data protection | Team accounts, customer codes on the fictional orders (no names or contact details) and prospects' emails in automation 1 — [GDPR](docs/design/gdpr.md) |
 
 ## Run it
 
