@@ -23,9 +23,9 @@ on Moodle by Friday 8 January; a slot problem must reach Matt by 13 January.
 
 | Deliverable | File | Weight | Due | Status |
 |---|---|---|---|---|
-| Application project write-up (~2,500 words, not counting references and appendices) | [`ca2-write-up.md`](ca2-write-up.md) | CA2, 60% | 20 Jan | not started |
+| Application project write-up (~2,500 words, not counting references and appendices) | [`ca2-write-up.md`](ca2-write-up.md) | CA2, 60% | 20 Jan | not started; [checked facts](ca2-facts.md) ready |
 | Success criteria, set before building | [`success-criteria.md`](success-criteria.md) | CA2 | 27 Dec | 21 criteria, approved by Carlos on 27 December (written from 15 December: the write-up must say so); "Met?" is filled in mid-January |
-| Governance policy | [`governance-policy.md`](governance-policy.md) | CA2 | 20 Jan | not started |
+| Governance policy | [`governance-policy.md`](governance-policy.md) | CA2 | 20 Jan | not started; [checked facts](governance-facts.md) ready |
 | Workflow automation portfolio, with its ~1,200-word reflective commentary | [`ca1-portfolio.md`](ca1-portfolio.md) | CA1, 40% | 20 Jan | A1 written up; A2–A5 built in Make, not written up |
 | Presentation (5-minute slot: ~4 min presenting, then one question) | [`presentation/outline.md`](presentation/outline.md) | CA2 | 20 Jan | not started; **outline written for 10 min, must be cut** |
 | Presentation script, 4 minutes, 3 slides | [`presentation/script-4min.md`](presentation/script-4min.md) | CA2 | 20 Jan | AI draft of slide 1 and the demo (16 Dec); evidence line and slide 3 (recommendation) ✍️ |
@@ -74,7 +74,7 @@ From the CA2 brief and the Project Brief (Dr Matt Lemon, 24 Oct):
 - [ ] AI-usage log: [`../ai-usage-log.md`](../ai-usage-log.md)
 - [ ] ERD: [`../design/erd.md`](../design/erd.md) · roles: [`../design/roles.md`](../design/roles.md) · DFD: [`../design/dfd.md`](../design/dfd.md) · STRIDE: [`../design/stride.md`](../design/stride.md) · GDPR: [`../design/gdpr.md`](../design/gdpr.md)
 - [ ] One test account per role, given to the marker
-- [ ] A short demo video (also the fallback if the live URL fails on the night)
+- [ ] A short demo video (also the fallback if the live URL fails on the night): [script](presentation/demo-video-script.md), not recorded
 - [ ] A licence for the code: [`../../LICENSE`](../../LICENSE)
 - [ ] CA1 extras: Make scenario exports (checked for sheet IDs and emails), run evidence, AI Fluency declaration, CCT cover page, Harvard references
 - [ ] CA2 extras: CCT cover page, AI Fluency declaration, live URL + GitHub link + sign-in details on the first page

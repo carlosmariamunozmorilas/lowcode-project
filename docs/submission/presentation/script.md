@@ -87,8 +87,8 @@ the brief requires it; see `docs/design/user-group.md`].
    (sessions × conversion × average order, down to contribution after
    marketing). One sentence.
 3. **Create something:** propose a new action from one of the 72 plan
-   templates, with its prediction and costs. Show the preview of its effect on
-   the client's ROI before saving.
+   templates, with its prediction and costs. Point at the cost table: an empty cost
+   stops the review. Save, assign an owner and a reviewer, send it to review.
 4. Sign out, sign in as `[lead test account]`, approve it. One sentence on why
    the person who proposed it cannot approve it.
 5. Show one finished action with its measured result and decision.
@@ -96,8 +96,8 @@ the brief requires it; see `docs/design/user-group.md`].
 **Say while clicking** (keep it short):
 
 > I'm a consultant at Scaling… this is one client's store… I'll propose a
-> test… before I save, the app shows what it would do to this client's
-> return… now the lead, who didn't propose it, approves it… and this is one
+> test… with what I expect and everything it costs; a missing cost stops
+> the review… now the lead, who didn't propose it, approves it… and this is one
 > that finished: measured from the store's data, in euros of contribution.
 
 **If the URL is down:** say so first, then use the local run or the recording.
@@ -163,7 +163,7 @@ the deployment.
 
 **Say** *(AI draft — rewrite; fill the brackets when the work exists)*:
 
-> Three kinds of evidence. Tests: `[N]` tests run on every change, including
+> Three kinds of evidence. Tests: `[N]` tests pass before every change goes in, including
 > one for each database rule — a duplicate, a value the rules forbid, a
 > missing field, a link to something that doesn't exist. Here is the run:
 > `[screenshot of python -m pytest]`. Security: `[scanners]` found `[N]`

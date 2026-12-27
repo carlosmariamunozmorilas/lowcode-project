@@ -68,8 +68,8 @@ Signing out and in live costs about 20 seconds you do not have.
 1. Consultant window: open one client's growth system. Point at the
    profit summary at the top. One sentence.
 2. **Create something live:** propose a new action from a plan template, with
-   its prediction and costs. Show the preview of its effect on the client's
-   return **before** saving. Save.
+   its prediction and costs. Point at the cost table: an empty cost stops the
+   review. Save, assign an owner and a reviewer, send it to review.
 3. Lead window: refresh, approve it. One sentence on why the person who
    proposed it cannot approve it.
 4. Open one finished action: its measured result and the decision taken.
@@ -77,9 +77,9 @@ Signing out and in live costs about 20 seconds you do not have.
 **Say while clicking** *(AI draft, rewrite)*:
 
 > This is one client's store, and at the top is what the business actually
-> made after all costs. I'm a consultant, so I'll propose a new test. Before I
-> save it, the app shows what it would do to this client's return, so nobody
-> commits money blind. Now I'm the team lead. I didn't propose this, so I'm
+> made after all costs. I'm a consultant, so I'll propose a new test. I write
+> what I expect it to bring in and everything it will cost. If a cost is
+> missing, the app won't send it for approval, so nobody commits money blind. Now I'm the team lead. I didn't propose this, so I'm
 > allowed to approve it. The person who proposes can never sign off their own
 > idea. And this is one that finished. The result comes from the store's own
 > sales data, in euros of profit, and the decision is on record: keep it, or
@@ -95,8 +95,8 @@ tests · security · running live. Optionally one line: "What the AI got wrong."
 
 **Say** *(AI draft, rewrite; fill the brackets once the work exists)*:
 
-> Why trust it? Three reasons. It's tested: `[N]` automatic checks run on
-> every change, including one for every rule the data has to follow. It's
+> Why trust it? Three reasons. It's tested: `[N]` automatic checks pass
+> before every change goes in, including one for every rule the data has to follow. It's
 > been security-scanned: the scanners found `[N]` issues, I fixed `[N]`, and
 > the rest are written down with a reason. And it's live: it runs at a public
 > address, the data survives a restart and a redeploy, and someone else could
@@ -105,7 +105,7 @@ tests · security · running live. Optionally one line: "What the AI got wrong."
 
 **Facts to draw on:**
 
-- Tests: 311 on 20 Dec; count again on
+- Tests: 443 on 27 Dec, run by hand before merging (nothing runs them on GitHub); count again on
   the day with `python -m pytest`.
 - Security: Bandit, Semgrep and pip-audit, before and after
   (`security/`, `docs/security-report.md`, Summary table, 20 Dec).

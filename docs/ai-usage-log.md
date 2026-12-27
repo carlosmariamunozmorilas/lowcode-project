@@ -14,9 +14,9 @@ The fields marked ✍️ (the decision and why) are Carlos's to write.
 
 | Tool | Version or plan | What I used it for |
 |---|---|---|
-| Claude Code | desktop app, Claude Opus 5.5 | building and testing the app, the Make automations through Make's API, documents |
+| Claude Code | desktop app, Claude Opus 5, 5.5 and, from 24 December, 5.6 | building and testing the app, the Make automations through Make's API, documents |
 | Gemini | 3.1 Pro (High), signed in | independent reviews of the specification (2 Nov) and the code (2 Nov) |
-| ChatGPT | free | third tool in the Week 2 comparison |
+| ChatGPT | free | third tool in the Week 2 comparison; factual draft of the CA1 portfolio (15 December) |
 
 ## Log entries
 
@@ -237,3 +237,175 @@ The fields marked ✍️ (the decision and why) are Carlos's to write.
   version; deleting the temporary scenario.
 - **Commit:** `fix/automation-decisions-135-137` (13 December). The Make
   scenarios themselves are not in the repository.
+
+---
+
+*Entries 7 to 12 were added on 27 December 2026 from the session transcripts. They cover the largest
+pieces of work since 14 December, not every session. Prompts are complete and exactly as typed, in Spanish
+where they were in Spanish.*
+
+### Entry 7: Slow down password guessing (items 125 and 132)
+
+- **Date:** 2026-12-14 (merged on 19 December)
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **Task (why I used AI here):** ✍️
+- **Prompt (verbatim):**
+
+  ```text
+  Vale, voy a tratar los puntos 125 y 132. Recuérdame qué opción me recomendabas, ¿construirlo o aceptarlo por escrito? Creo que me recomendaste tú construirlo. 132. El ítem número 132. Dice, si no recuerdo mal, la guía de OWASP pide como mínimo 4 veces más. Lo comprobaré en la fuente antes de que se escriba en ningún sitio. Lo que me dices del coste de inicio de sesión, unos 128 megas de memoria durante un momento. Vamos a hacer lo que me dices de la guía de OWASP pide como mínimo 4 veces más. Vamos a hacer eso.
+  ```
+
+- **What it produced:** passwords stored at the OWASP minimum for scrypt; five wrong passwords
+  lock an account for 15 minutes; `schema/006_login_limits.sql`; `tests/test_login_limits.py`,
+  written first (7 tests failed before the change). 198 tests passed.
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Commit:** `7da2f0e` (PR #53)
+
+---
+
+### Entry 8: Rate ten metrics and turn them into an action plan (the request had to be repeated)
+
+- **Date:** 2026-12-18 (merged on 19 December)
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **Task (why I used AI here):** ✍️
+- **Prompts (verbatim):** the first version did not do what was wanted. After the assistant had
+  measured 9 of the 10 metrics:
+
+  ```text
+  Hay una cosa a la que le sigo dando vueltas en la cabeza. Me estás diciendo que ahora mismo la aplicación solamente mide 9 de las 10 métricas. ¿Por qué no mide 10 de 10 métricas?
+  ```
+
+  then, asking again for what was wanted:
+
+  ```text
+  A ver, creo que no me estoy explicando bien. Lo que quiero es que cualquier cliente, cualquier información, cualquier template que introduzcas en la aplicación te lea, te ponga nota a las 10 métricas y en base a esas 10 métricas y esa nota te dé el plan de acción en cualquier información ficticia que le introduzcas en la aplicación.
+  ```
+
+  ```text
+  Creo que la aplicación, aparte de de presentar el plan de acción, también debería generar una estimación en base a los campos de comercio electrónico, marketing digital que está proponiendo a la empresa.
+  ```
+
+- **What it produced:** loading a store's data from CSV files, ratings for ten metrics, the growth
+  action plan with a cautious estimate, the client report and four fictional example stores.
+  225 tests passed on the branch.
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Commit:** `740f6a8` (PR #58, which also holds the rename to Scaling and the Docker files)
+
+---
+
+### Entry 9: Check whether each paid channel covers its ads
+
+- **Date:** 2026-12-26
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **Task (why I used AI here):** ✍️
+- **Prompts (verbatim):**
+
+  ```text
+  Cambiaría muchísimo incluir también el ROAS. O sea que la idea general de esta aplicación es el ROI, pero ya que estamos haciendo también marketing digital en el plan de acción que proponemos, creo que sería también relevante incluir el ROAS. ¿Tú qué opinas?
+  ```
+
+  and, after seeing the proposal:
+
+  ```text
+  Sí, constrúyelo
+  ```
+
+- **What it produced:** the "Paid ads check" in the action plan: ROAS, the break-even ROAS and the
+  euros left after ads for each channel. ROI still decides every action. 9 new tests; 335 passed.
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Commit:** `863f9d7` (PR #88)
+
+---
+
+### Entry 10: Improve the look and the forms after scoring them, and one text rejected
+
+- **Date:** 2026-12-27
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **Task (why I used AI here):** ✍️
+- **Prompts (verbatim):** while scoring the ten heuristics:
+
+  ```text
+  No sé si tiene que ver con la pregunta que me estás haciendo, pero creo que el fondo de la aplicación creo que la percepción global sigue siendo muy pobre. De fondo blanco, liso, sin ningún relieve, sin nada que delimite tablas o párrafos o la parte detrás de las palabras del sigue pareciendo pobre el diseño a simple vista, muy vacío.
+  ```
+
+  and, about a text the assistant had written in the review:
+
+  ```text
+  Vale, vale. Estoy viendo lo que has puesto de la número 7. Elimina eso. No quiero que des a entender que te estoy dando a ti que elijas tú por mí atajos que nombrar. Vale, aquí ahora en el chat simplemente dime atajos, que haya en la aplicación que hayamos creado hasta ahora.
+  ```
+
+- **What it produced:** panels, distinct buttons, a colour for each status, the form in three groups, the
+  plan library and the help page. 395 tests passed. A real screen reader found that a refused form
+  was not announced; fixed.
+- **Decision:** ✍️ *(the second prompt records a text removed at Carlos's request)*
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Commit:** `27e3a63` to `b2302a4` (PR #89)
+
+---
+
+### Entry 11: Several kinds of cost, and empty is not zero (item 163)
+
+- **Date:** 2026-12-27
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **Task (why I used AI here):** ✍️
+- **Prompt (verbatim):**
+
+  ```text
+  Sigo dándole vueltas a la cabeza con respecto a esto de los costes, que si sea cero o no. Es que el retorno, estamos calculando el retorno de la inversión para una empresa, así que deberían de haber varios tipos de costes y no solamente uno.
+  ```
+
+- **What it produced:** four kinds of cost and the team's hours, for setup and for the pilot;
+  `schema/007_action_costs.sql`; review refused while a cost is empty. It corrected a fault in the
+  earlier generated form, which saved an empty cost as €0 and so raised the ROI. 42 new tests;
+  437 passed.
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Commit:** `bc1dd22` to `4ab8a3b` (PR #90)
+
+---
+
+### Entry 12: A security fault in the generated sign-in
+
+- **Date:** 2026-12-27
+- **Tool:** Claude Code (Claude Opus 5.6)
+- **Task (why I used AI here):** ✍️
+- **Prompt (verbatim):** after the assistant reported that a crafted link could send a person to
+  another site after signing in:
+
+  ```text
+  Sí, arréglalo
+  ```
+
+- **What it produced:** the sign-in now refuses tabs, line breaks and backslashes in the return
+  address. The test was written first: three of its six cases failed before the change. 443 passed.
+- **Decision:** ✍️
+- **Why:** ✍️
+- **What I checked:** ✍️
+- **Commit:** `2e992a6` (PR #96)
+
+## Which parts are generated
+
+*Drafted by Claude Code on 27 December 2026 from the Git history. ✍️ Carlos: confirm it, and correct it if
+you wrote any code by hand.*
+
+**Practically all the code is generated.** 201 of the 210 commits on `main` (not counting merges) carry
+the line `Co-Authored-By: Claude`. The other nine are Carlos's edits to two documents on
+14 December. That line shows that Claude Code made the commit; it does not show who took each decision.
+
+| Part | How it was made |
+|---|---|
+| Python, page templates, styles, database files, Docker files | Generated with Claude Code from Carlos's requests |
+| `tests/` | Generated with Claude Code |
+| 72 plan templates (`data/plan_templates.json`) | Generated with an AI assistant; the app says so on the *Plan library* page |
+| Shops, orders, people and figures | Fictional, made by generated scripts |
+| `experiments/week02/`, `experiments/week03/` | Output of the other AI tools compared or used as reviewers |
+| `tools/` | The course's Session 5 kit |
+| Documents in `docs/` | Mostly drafted with Claude Code. A document that reports Carlos's own scores or reasons says so, and says when they were translated from Spanish |
