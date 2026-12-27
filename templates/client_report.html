@@ -65,7 +65,7 @@
 
 <section class="keep">
 <h2>2. KPI review</h2>
-<table>
+<table><caption class="visually-hidden">Ten metrics in {{ month_text }} against the previous three months</caption>
 <tr><th>Metric</th><th class="n">{{ month_text }}</th><th class="n">Previous 3 months</th><th class="n">Change</th><th>Rating</th></tr>
 {% for r in ratings %}
 {% set na = r.note.startswith('does not apply') %}
@@ -84,7 +84,7 @@
 {% if reading %}<li>{{ reading }}</li>{% endif %}</ul>
 {% if trend|length > 1 %}
 <h3>Month by month</h3>
-<table class="tight">
+<table class="tight"><caption class="visually-hidden">Results month by month</caption>
 <tr><th>Metric</th>{% for t in trend %}<th class="n">{{ t.month }}</th>{% endfor %}</tr>
 {% for m in ('orders', 'sessions', 'conversion', 'average_order_value', 'new_customers', 'cpa', 'refund_rate', 'margin_pct') if m != 'cpa' or trend|map(attribute='cpa')|select|list %}
 <tr><td>{{ name(m) }}</td>{% for t in trend %}<td class="n">{{ figure(m, t[m]) }}</td>{% endfor %}</tr>
@@ -93,7 +93,7 @@
 {% endif %}
 {% if channels %}
 <div class="keep"><h3>By channel</h3>
-<table class="tight">
+<table class="tight"><caption class="visually-hidden">Visits and conversion by channel</caption>
 <tr><th>Channel</th><th class="n">Visits</th><th class="n">Before</th><th class="n">Change</th><th class="n">Conversion</th><th class="n">Before</th><th class="n">Change</th></tr>
 {% for c in channels %}
 <tr><td>{{ c.channel|label|capitalize }}</td><td class="n">{{ c.sessions|num }}</td><td class="n">{{ c.sessions_before|num }}</td><td class="n">{{ '%+.1f%%'|format(c.sessions_change) }}</td>
@@ -106,7 +106,7 @@
 {% if steps %}
 <h3>Possible causes, still to be confirmed</h3>
 <p>The sales data shows what changed, not why. These are hypotheses; the last column is what we need from the store to check them.</p>
-<table class="tight">
+<table class="tight"><caption class="visually-hidden">Possible causes and the data needed to check them</caption>
 <tr><th>Metric</th><th>What may be contributing</th><th>Data that would confirm it</th></tr>
 {% for s in steps %}{% for r in s.ratings %}
 <tr><td>{{ name(r.metric) }}</td><td>{{ texts.metrics[r.metric].causes }}</td><td>{{ texts.metrics[r.metric].ask }}</td></tr>
@@ -119,8 +119,8 @@
 <section>
 <h2>4. Prioritised action plan</h2>
 <p>Causes come before consequences: winning back sales also lowers the cost of each one. After its test, an action is kept only if it leaves at least {{ (steps|selectattr('plan')|first).plan.default_hurdle_eur|eur if steps|selectattr('plan')|list else '€500' }} after its costs.</p>
-<table class="tight">
-<tr><th></th><th>Action</th><th>When</th><th>Impact</th><th>Evidence</th><th>Effort</th><th>Status</th></tr>
+<table class="tight"><caption class="visually-hidden">Prioritised actions</caption>
+<tr><th><span class="visually-hidden">Number</span></th><th>Action</th><th>When</th><th>Impact</th><th>Evidence</th><th>Effort</th><th>Status</th></tr>
 {% for s in steps %}
 <tr><td>A{{ loop.index }}</td><td>{{ action(s) }}</td><td>{{ s.priority }}</td><td>{{ s.impact(total) }}</td><td>{{ s.evidence }}</td>
 <td>{{ s.effort if s.plan and s.plan.featured else '–' }}</td><td>{{ statuses.get(s.plan.id, 'Not started') if s.plan else '–' }}</td></tr>
@@ -159,13 +159,13 @@
 <h2>5. Financial impact</h2>
 {% if total %}
 <h3>What the weak metrics cost the store in the month</h3>
-<table>
+<table><caption class="visually-hidden">What the weak metrics cost the store in {{ month_text }}</caption>
 {% for n, v in losses.items() %}<tr><td>{{ n }}</td><td class="n">{{ v|eur }}</td></tr>{% endfor %}
 <tr class="hl"><td>Contribution missed</td><td class="n">{{ total|eur }}</td></tr>
 </table>
 <p class="note">Compared with what the same month would have left with those metrics at their earlier average.{% if per_order %} Each order leaves {{ per_order|eur(2) }} after product, shipping, payment fees and refunds, before advertising. Amounts are rounded to the euro.{% endif %}</p>
 <h3>How much of it could come back</h3>
-<table>
+<table><caption class="visually-hidden">How much of the loss could come back</caption>
 <tr><th>Scenario</th><th>If the store wins back</th><th class="n">Extra contribution a month</th></tr>
 {% for p, label in scenarios|zip(('Conservative, used in this plan', 'Middle', 'Full recovery')) %}
 <tr {% if p == conservative %}class="hl"{% endif %}><td>{{ label }}</td><td>{{ p }}% of the loss</td><td class="n">{{ (total * p / 100)|eur }}</td></tr>
@@ -173,8 +173,8 @@
 </table>
 {% if sized %}
 <div class="keep"><h3>Each action, in the conservative scenario</h3>
-<table class="tight">
-<tr><th></th><th>Action</th><th class="n">Preparation<br>cost</th><th class="n">Extra<br>a month</th><th class="n">Net in<br>the test</th><th class="n">Net after<br>{{ horizon }} months</th><th class="n">ROI at<br>{{ horizon }} months</th><th class="n">Pays back in</th></tr>
+<table class="tight"><caption class="visually-hidden">Each action in the conservative scenario</caption>
+<tr><th><span class="visually-hidden">Number</span></th><th>Action</th><th class="n">Preparation<br>cost</th><th class="n">Extra<br>a month</th><th class="n">Net in<br>the test</th><th class="n">Net after<br>{{ horizon }} months</th><th class="n">ROI at<br>{{ horizon }} months</th><th class="n">Pays back in</th></tr>
 {% for s in steps if s.net_in_test is not none %}
 <tr><td>A{{ steps.index(s) + 1 }}</td><td>{{ action(s) }}</td><td class="n">{{ s.cost|eur }}</td><td class="n">{{ (s.monthly * conservative / 100)|eur }}</td>
 <td class="n">{{ s.net_in_test|eur }}</td><td class="n">{{ s.net_later|eur }}</td><td class="n">{{ (s.net_later / s.cost)|pct(0) if s.cost else '–' }}</td><td class="n">{{ s.months_to_pay|num(1) }} months</td></tr>
@@ -198,8 +198,8 @@
 <div></div><div class="scale"><span>Approval</span><span>Day {{ (last / 2)|round|int }}</span><span>Day {{ last }}</span></div>
 </div>
 <p class="note"><i class="key prep"></i> Preparation &nbsp; <i class="key test"></i> Test &nbsp; <i class="key after"></i> Follow-up of later orders and refunds</p>
-<table class="tight">
-<tr><th></th><th>Action</th><th>Owner</th><th class="n">Test starts</th><th class="n">Test ends</th><th class="n">Result</th></tr>
+<table class="tight"><caption class="visually-hidden">Roadmap: when each action starts and ends</caption>
+<tr><th><span class="visually-hidden">Number</span></th><th>Action</th><th>Owner</th><th class="n">Test starts</th><th class="n">Test ends</th><th class="n">Result</th></tr>
 {% for r in roadmap %}{% set s = steps[r.number - 1] %}
 <tr><td>A{{ r.number }}</td><td>{{ action(s) }}</td><td>{{ texts.plans[s.plan.id|string].owner }}</td><td class="n">Day {{ r.start }}</td><td class="n">Day {{ r.end }}</td><td class="n">Day {{ r.result }}</td></tr>
 {% endfor %}

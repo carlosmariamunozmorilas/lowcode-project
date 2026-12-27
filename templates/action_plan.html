@@ -14,7 +14,7 @@
 <section>
     <h2>1 · What happened in {{ month }}</h2>
     <ul>{% for line in diagnosis %}<li>{{ line }}</li>{% endfor %}</ul>
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Ten metrics in {{ month }} against the previous three months</caption>
         <tr><th>Metric</th><th class="num">{{ month }}</th><th class="num">Previous 3 months</th><th class="num">Change</th><th>Rating</th></tr>
         {% for r in ratings %}
         <tr><td>{{ r.metric|label }}</td>
@@ -35,7 +35,7 @@
     {% elif not ads|selectattr("left_after_ads", "none")|list %}
     <p>Every paid channel covered the cost of its ads.</p>
     {% endif %}
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Paid ads by channel, {{ month }}</caption>
         <tr><th>Paid channel</th><th class="num">Ad spend</th><th class="num">ROAS</th><th class="num">Break-even ROAS</th><th class="num">Left after ads</th><th>Reading</th></tr>
         {% for c in ads %}
         <tr><td>{{ c.channel|label|capitalize }}</td><td class="num">{{ c.spend|eur }}</td><td class="num">{{ c.roas|num(2) }}</td>
@@ -81,14 +81,14 @@
 <section>
     <h2>{{ 4 if ads else 3 }} · What it could be worth</h2>
     {% if total %}
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Extra contribution a month in each scenario</caption>
         <tr><th>If the store wins back…</th><th class="num">Extra contribution a month</th></tr>
         {% for s in scenarios %}
         <tr {% if s == conservative %}class="strong"{% endif %}><td>{{ s }}% of the loss{% if s == conservative %} (conservative, used in this plan){% endif %}</td><td class="num">{{ (total * s / 100)|eur }}</td></tr>
         {% endfor %}
     </table>
     <h3>By action, conservative scenario</h3>
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Each action in the conservative scenario</caption>
         <tr><th>Area</th><th>Action</th><th class="num">Preparation</th><th class="num">Extra a month</th><th class="num">Pays for itself in</th></tr>
         {% for s in steps if s.plan %}
         <tr><td>{{ s.plan.discipline|label }}</td><td>{{ s.plan.title }}</td><td class="num">{{ s.cost|eur }}</td>
@@ -101,6 +101,6 @@
     <p class="muted">An estimate, not a promise. It values what the store lost against its own previous three months, {% if per_order %}at the {{ per_order|eur(2) }} an order leaves before marketing, {% endif %}and assumes the loss would continue. The {{ scenarios|join('%, ') }}% scenarios are this project's own assumptions, not a standard. Running costs and the time an action takes to work are not included. When an action closes, the app shows its measured result next to the estimate.</p>
 </section>
 {% endif %}
-<p class="no-print"><button type="button" onclick="window.print()">Print or save as PDF</button></p>
+<p class="no-print"><button type="button" class="quiet" onclick="window.print()">Print or save as PDF</button></p>
 {% endif %}
 {% endblock %}

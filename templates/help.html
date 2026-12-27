@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<h1>Help</h1>
+<p class="muted">How an action works, and what the words on the screen mean.</p>
+
+<section>
+    <h2>How an action works</h2>
+    <ol>
+        <li><strong>Choose what to test.</strong> Pick a plan in the <a href="{{ url_for('clients.library') }}">Plan library</a>, or write your own action from a store's page.</li>
+        <li><strong>Create it.</strong> Say what you expect to happen and why, and the least it must bring. The action is <em>submitted</em>.</li>
+        <li><strong>Name the people.</strong> An owner does the work. A reviewer decides: a lead who neither asked for the action nor owns it. The action is <em>assigned</em>.</li>
+        <li><strong>Send it to review.</strong> From here the prediction cannot change, so nobody can adjust it to fit the result.</li>
+        <li><strong>Run it.</strong> Once the reviewer has <em>approved</em> it, the test runs on its dates.</li>
+        <li><strong>Close it.</strong> The reviewer looks at the measured result and decides: <em>adopt</em>, <em>revise</em>, <em>reject</em> or <em>inconclusive</em>.</li>
+        <li><strong>Keep it running.</strong> An adopted action can become a component of the store's growth system, with a result every month.</li>
+    </ol>
+</section>
+
+<section>
+    <h2>Planning and measuring a test</h2>
+    <dl>
+        <dt>Hypothesis</dt><dd>What you expect: if we change this, then that figure will move, because of this reason.</dd>
+        <dt>Primary metric</dt><dd>The one figure the action is expected to move.</dd>
+        <dt>Hurdle</dt><dd>The minimum net benefit the action must bring to be adopted.</dd>
+        <dt>Window</dt><dd>The dates the test runs.</dd>
+        <dt>Post-period</dt><dd>Extra days after the window that still count in the result.</dd>
+        <dt>Comparison</dt><dd>What the result is compared with, so that the action does not get credit for something else.</dd>
+        <dt>Holdout</dt><dd>Some customers, the control group, do not get the action. The result is what the test customers bring above them.</dd>
+        <dt>Before/after</dt><dd>The period is compared with an equal one just before it. It is weaker than a holdout: other things may have changed too.</dd>
+        <dt>Channel scope</dt><dd>Counts only the orders of one channel, such as Google Shopping, instead of the whole store.</dd>
+        <dt>Guardrails</dt><dd>Two figures an action should not make worse: margin and refund rate. A guardrail is breached when margin is more than {{ margin_points|num(0) }} points lower, or the refund rate more than {{ refund_points|num(0) }} point higher, than in the three months before. The action can then be adopted only with a written reason.</dd>
+    </dl>
+</section>
+
+<section>
+    <h2>Money</h2>
+    <dl>
+        <dt>Contribution</dt><dd>What is left of the orders after refunds, product, shipping and payment costs, before marketing.</dd>
+        <dt>Avoided cost</dt><dd>Money that is no longer paid, such as a cancelled service. It is proved with invoices.</dd>
+        <dt>Enabler</dt><dd>Work that others depend on, such as tracking. It has a cost, but never a benefit figure.</dd>
+        <dt>Investment</dt><dd>The money spent plus the team's hours at the store's hourly rate, to set the action up and to run it.</dd>
+        <dt>Net benefit</dt><dd>The measured benefit minus the investment.</dd>
+        <dt>ROI</dt><dd>Net benefit divided by the investment: 50% means that each euro came back with 50 cents more.</dd>
+        <dt>Benefit key</dt><dd>A short name for one benefit. Two components with the same key share that benefit, so it is counted once.</dd>
+        <dt>Incomplete</dt><dd>A cost of some order is not known. It is never counted as zero, so the figure is not final.</dd>
+    </dl>
+</section>
+
+<section>
+    <h2>The growth system</h2>
+    <dl>
+        <dt>Component</dt><dd>An adopted action that keeps running in the store.</dd>
+        <dt>Continuation ROI</dt><dd>A component's result for one month, without the setup cost, which is already spent. It helps to keep, improve or retire it.</dd>
+        <dt>System ROI</dt><dd>The result of all the store's running components together in one month, counting each benefit once.</dd>
+        <dt>Pilot estimate</dt><dd>The test's result carried forward, because no control group can be kept. It should be tested again after {{ review_months }} months.</dd>
+        <dt>Hours freed</dt><dd>Time the team gets back. It is capacity, never money.</dd>
+    </dl>
+</section>
+
+<section>
+    <h2>Advertising</h2>
+    <dl>
+        <dt>CAC</dt><dd>Ad spend divided by new customers: what it costs to win one.</dd>
+        <dt>CPA</dt><dd>Ad spend divided by orders: what it costs to win one order.</dd>
+        <dt>ROAS</dt><dd>A channel's revenue divided by its ad spend. It is not profit.</dd>
+        <dt>Break-even ROAS</dt><dd>The ROAS at which a channel just pays for its ads. Below it, the channel loses money.</dd>
+    </dl>
+</section>
+
+<section>
+    <h2>What Scaling does not cover</h2>
+    <p>Its data cannot answer these questions, so check them elsewhere before you decide. A store's Plans page also shows the data fit of every plan: whether Scaling's data can measure it (yes), only part of it (partial) or not at all (no).</p>
+    <dl>
+        <dt>Stock</dt><dd>Whether a product ran out. Fewer sales may come from an empty shelf, not from the action.</dd>
+        <dt>Single products</dt><dd>Which products were in an order. It keeps whole orders only.</dd>
+        <dt>Customer service and reviews</dt><dd>What customers ask, complain about or write.</dd>
+        <dt>Delivery times</dt><dd>Whether orders arrived late. It keeps only what shipping costs.</dd>
+    </dl>
+</section>
+{% endblock %}

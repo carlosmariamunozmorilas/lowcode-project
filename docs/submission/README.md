@@ -24,7 +24,7 @@ on Moodle by Friday 8 January; a slot problem must reach Matt by 13 January.
 | Deliverable | File | Weight | Due | Status |
 |---|---|---|---|---|
 | Application project write-up (~2,500 words, not counting references and appendices) | [`ca2-write-up.md`](ca2-write-up.md) | CA2, 60% | 20 Jan | not started |
-| Success criteria, set before building | [`success-criteria.md`](success-criteria.md) | CA2 | as soon as possible | not started |
+| Success criteria, set before building | [`success-criteria.md`](success-criteria.md) | CA2 | 27 Dec | 21 criteria, approved by Carlos on 27 December (written from 15 December: the write-up must say so); "Met?" is filled in mid-January |
 | Governance policy | [`governance-policy.md`](governance-policy.md) | CA2 | 20 Jan | not started |
 | Workflow automation portfolio, with its ~1,200-word reflective commentary | [`ca1-portfolio.md`](ca1-portfolio.md) | CA1, 40% | 20 Jan | A1 written up; A2–A5 built in Make, not written up |
 | Presentation (5-minute slot: ~4 min presenting, then one question) | [`presentation/outline.md`](presentation/outline.md) | CA2 | 20 Jan | not started; **outline written for 10 min, must be cut** |

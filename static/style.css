@@ -2,7 +2,7 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     margin: 0;
     color: #1f2933;
-    background: #f7f8fa;
+    background: #e3eaf4;
 }
 
 header {
@@ -14,6 +14,11 @@ nav a {
     color: #fff;
     margin-right: 1rem;
     text-decoration: none;
+}
+
+header nav a[aria-current] {
+    border-bottom: 3px solid #fff;
+    font-weight: 700;
 }
 
 nav .brand {
@@ -56,6 +61,7 @@ form label {
 form input[type="text"],
 form input[type="password"],
 form input[type="number"],
+form input[type="date"],
 form textarea,
 form select {
     width: 100%;
@@ -64,10 +70,56 @@ form select {
     box-sizing: border-box;
 }
 
-button {
+/* The main action of a screen is blue; the rest use .quiet or .danger. */
+button, a.button {
+    display: inline-block;
     margin-top: 1rem;
     padding: 0.5rem 1rem;
     cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #1d4ed8;
+    border: 1px solid #1d4ed8;
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+button.quiet, button.danger, a.button.quiet {
+    background: #fff;
+    color: #1f2933;
+    border-color: #616e7c;
+}
+
+button.danger {
+    color: #9b1c1c;
+    border-color: #9b1c1c;
+}
+
+button.quiet:hover, button.danger:hover, a.button.quiet:hover {
+    background: #f0f2f5;
+}
+
+/* Repeated in lists: marked as a button without competing with the main one. */
+a.button.outline {
+    margin: 0;
+    padding: 0.2rem 0.6rem;
+    background: #fff;
+    color: #1d4ed8;
+}
+
+@media (min-width: 701px) {
+    a.button.outline {
+        white-space: nowrap;
+    }
+}
+
+a.button.outline:hover {
+    background: #eff4ff;
 }
 
 .actions {
@@ -96,6 +148,22 @@ button {
     color: #9b1c1c;
 }
 
+form [aria-invalid="true"] {
+    border: 2px solid #b91c1c;
+    background: #fff5f5;
+}
+
+.field-error {
+    margin: 0.25rem 0 0;
+    color: #9b1c1c;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.field-error::first-letter {
+    text-transform: uppercase;
+}
+
 .flash-success {
     background: #e3f9e5;
     color: #1f6f2b;
@@ -105,8 +173,40 @@ button {
     display: inline-block;
     padding: 0.1rem 0.5rem;
     border-radius: 999px;
-    background: #e4e7eb;
+    background: #fff;
+    border: 1px solid #9aa5b1;
     font-size: 0.85rem;
+}
+
+/* The word is always shown; colour only helps to scan. Closed is dark, not green:
+   an action can close with a bad result. */
+.is-in_review {
+    background: #fef3c7;
+    border-color: #d9a441;
+    color: #7c4a03;
+}
+
+.is-approved {
+    background: #dbeafe;
+    border-color: #7ea6ee;
+    color: #1e3a8a;
+}
+
+.is-closed {
+    background: #3e4c59;
+    border-color: #3e4c59;
+    color: #fff;
+}
+
+.is-rejected {
+    background: #fde8e8;
+    border-color: #e39a9a;
+    color: #9b1c1c;
+}
+
+.is-cancelled {
+    color: #52606d;
+    border-style: dashed;
 }
 
 .description {
@@ -151,7 +251,7 @@ form.inline {
     display: inline;
 }
 
-button.link {
+button.link, button.link:hover {
     background: none;
     border: none;
     color: inherit;
@@ -179,7 +279,7 @@ h3 {
 }
 
 .muted {
-    color: #616e7c;
+    color: #52606d;
 }
 
 .small {
@@ -224,6 +324,7 @@ h3 {
 
 .tabs {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 0.25rem;
     border-bottom: 1px solid #cbd2d9;
@@ -234,6 +335,11 @@ h3 {
     padding: 0.4rem 0.75rem;
     text-decoration: none;
     color: #1f2933;
+}
+
+.tabs a.button {
+    margin: 0 0 0.4rem auto;
+    color: #fff;
 }
 
 .tabs a[aria-current="page"] {
@@ -303,7 +409,7 @@ table.compact {
 
 .two {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 1.5rem;
 }
 
@@ -366,6 +472,7 @@ ul.plans li {
     table {
         display: block;
         overflow-x: auto;
+        position: relative;     /* keeps hidden text inside the table's own scroll */
     }
 }
 
@@ -397,6 +504,20 @@ ul.plans li {
     top: 0.5rem;
 }
 
+/* Keyboard focus: always visible, on light pages and on the dark header. */
+:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+}
+
+header :focus-visible {
+    outline-color: #fff;
+}
+
+.skip-link:focus-visible {
+    outline-offset: -4px;
+}
+
 main:focus {
     outline: none;
 }
@@ -414,7 +535,125 @@ ol.steps li {
     margin-bottom: 0.75rem;
 }
 
+/* Panels (27 December, Carlos's choice): white blocks on a tinted page, so that
+   sections, tables and forms are easy to tell apart. */
+main > section, .two > section, main > table, main > form:not(.inline) {
+    margin: 0 0 1.25rem;
+    background: #fff;
+    border: 1px solid #cfd8e3;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(16, 42, 67, 0.14);
+}
+
+main > section, .two > section, main > form:not(.inline) {
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+main > section, .two > section, .card {
+    border-top: 4px solid #1d4ed8;
+}
+
+main > table {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+section > h2:first-child {
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #dde4ed;
+    color: #1e3a8a;
+}
+
+th {
+    background: #dfe8fb;
+    color: #1e3a8a;
+}
+
+tr:nth-child(even) td {
+    background: #f7f9fd;
+}
+
+table.compact {
+    width: 100%;
+}
+
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(16, 42, 67, 0.14);
+}
+
+.box {
+    background: #f7f9fc;
+    border-color: #cfd8e3;
+}
+
+.tile {
+    background: #eff4ff;
+    border-color: #c3d3f7;
+}
+
+.tile > span, .tile em {
+    color: #52606d;
+}
+
+fieldset {
+    margin: 0 0 1rem;
+    padding: 0.25rem 1rem 1rem;
+    border: 1px solid #cfd8e3;
+    border-radius: 8px;
+}
+
+legend {
+    padding: 0 0.4rem;
+    font-weight: 700;
+    color: #1e3a8a;
+}
+
+.notice {
+    padding: 0.6rem 0.9rem;
+    background: #fef3c7;
+    border-left: 4px solid #d9a441;
+    border-radius: 4px;
+    color: #5c3700;
+}
+
+details {
+    margin: 0.5rem 0;
+}
+
+ol:not(.steps) li {
+    margin: 0.35rem 0;
+}
+
+form.month-picker {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+main > form > input[type="password"] {
+    display: block;
+}
+
+/* Wide tables must still scroll sideways on a phone. */
+@media (max-width: 600px) {
+    main > table {
+        overflow-x: auto;
+    }
+}
+
 @media print {
+    body {
+        background: #fff;
+    }
+
+    main > section, .two > section, main > table {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
     header, .tabs, .month-picker, .no-print {
         display: none;
     }

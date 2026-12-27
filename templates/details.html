@@ -6,7 +6,7 @@
 {% if month %}
 <section>
     <h2>Drivers — they explain the outcome</h2>
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Drivers, {{ month }}</caption>
         <tr><th>Metric</th><th class="num">{{ month }}</th><th class="num">Previous 3 months</th></tr>
         <tr><td>Revenue</td><td class="num">{{ current.revenue|eur }}</td><td></td></tr>
         <tr><td>Orders</td><td class="num">{{ current.orders|num }}</td><td class="num">{{ baseline.orders|num }}</td></tr>
@@ -21,7 +21,7 @@
     <h2>Efficiency — what the result costs</h2>
     <p>CAC {{ current.cac|eur(2) }} · CPA {{ current.cpa|eur(2) }} (all paid spend)</p>
     <h2>Diagnostics — help find causes, never decide</h2>
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Paid channels, {{ month }}</caption>
         <tr><th>Paid channel</th><th class="num">Spend</th><th class="num">Orders</th><th class="num">CPA</th><th class="num">CAC</th><th class="num">ROAS <span class="muted">(diagnostic)</span></th></tr>
         {% for ch in channels %}
         <tr><td>{{ ch.channel|label }}</td><td class="num">{{ ch.spend|eur }}</td><td class="num">{{ ch.orders|num }}</td>
@@ -32,7 +32,7 @@
 </section>
 <section>
     <h2>Quality and risk — is the system itself working?</h2>
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Quality and risk, {{ month }}</caption>
         <tr><td>Shop-data batches received / rejected / duplicate</td><td class="num">{{ quality.batches_received }} / {{ quality.batches_rejected }} / {{ quality.batches_duplicate }}</td></tr>
         <tr><td>Intake quality (accepted ÷ received)</td><td class="num">{{ quality.intake_quality|pct(1) }}</td></tr>
         <tr><td>Orders with a missing cost</td><td class="num">{{ quality.orders_missing_cost }}</td></tr>
@@ -45,7 +45,7 @@
 </section>
 <section>
     <h2>By lifecycle stage</h2>
-    <table class="compact">
+    <table class="compact"><caption class="visually-hidden">Cost and benefit by lifecycle stage, {{ month }}</caption>
         <tr><th>Stage</th><th class="num">Monthly cost</th><th class="num">Benefit</th></tr>
         {% for s in stages %}
         <tr><td>{{ 'Operations (no customer stage)' if s.stage == 'operations' else s.stage|capitalize }}</td><td class="num">{{ s.cost|eur }}</td><td class="num">{{ s.benefit|eur }}</td></tr>

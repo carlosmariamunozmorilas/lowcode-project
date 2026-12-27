@@ -1,0 +1,928 @@
+What NVDA 2026.3.3 (a real screen reader) said on the demo app, Chrome 159, Windows 11, 27 December 2026.
+Run by Claude Code from NVDA's own record of its speech; nobody listened to it. Fictional data.
+
+RUN 1: desktop width, before the fix to the refused form
+
+== sign-in page
+Sign in — Scaling - Google Chrome | window
+Sign in — Scaling - Google Chrome | region
+Sign in — Scaling
+same page | link | Skip to main content | Scaling\n | main landmark | Sign in\n | A tool for an agency team advising fictional online stores. All store data here is invented.\n
+Email\n | Email | edit | required | ￼ | Password\n | Password | edit | protected | required | ￼ | button | Sign in
+
+== sign-in page, Tab x3
+Sign in — Scaling | document
+Skip to main content | same page | link
+Sign in — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | link | Scaling
+main landmark | heading | level 1 | Sign in
+A tool for an agency team advising fictional online stores. 
+All store data here is invented.
+section | Email
+edit | required | Password
+edit | protected | required
+button | Sign in
+banner landmark | Main | navigation landmark | Scaling | link
+main landmark
+form landmark
+Email | edit | required | blank
+
+== clients
+Clients — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | same page | link | Scaling
+same page | link | current | Clients
+link | Plan library
+link | Review queue
+link | Help
+Marta Gil · lead | section | button | Sign out | out of section
+main landmark | heading | level 1 | Your clients
+heading | level 2 | link | Brote Cosmetics | fictional
+Skincare · SUBSCRIPTION · monthly purchases
+list | with 8 items | Average order
+€30
+Margin
+60%
+Budget
+€2,000/month
+System ROI
+no running components yet | out of list
+heading | level 2 | link | Luna Home | fictional
+Homeware · DTC · occasional purchases
+list | with 8 items | Average order
+€65
+Margin
+35%
+Budget
+€5,000/month
+System ROI
+239% |  against a target of 20%  | on target | (2026-12) | out of list
+heading | level 2 | link | Roble Muebles | fictional
+Furniture · DTC · rare purchases
+list | with 8 items | Average order
+€600
+Margin
+25%
+Budget
+€12,000/month
+System ROI
+no running components yet
+
+== store dashboard
+Luna Home — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | link | Scaling
+link | current | Clients
+link | Plan library
+link | Review queue
+link | Help
+Marta Gil · lead | section | button | Sign out | out of section
+main landmark | heading | level 1 | Luna Home fictional store
+Homeware · DTC · occasional purchases · average order €65 · margin 35% · budget €5,000/month · ROI target 20%
+Luna Home | navigation landmark | same page | link | current page | Growth system
+link | Action plan
+link | Details
+link | Plans
+link | Report 2026-10
+link | Load data
+link | New action
+section | Month | combo box | collapsed | 2026-10 | out of section
+heading | level 2 | 1 · Store health — the Growth P&L, 2026-10
+The store's own figures. 
+They move for reasons the agency did not cause, so they are context — never the agency's result.
+table | with 10 rows and 2 columns | caption | Growth P&L, 2026-10 | out of caption
+row 1 | column 1 | Sessions × conversion × average order
+column 2 | 57,112 × 2.20% × €63.75
+row 2 | column 1 | Discounts (already inside net revenue)
+column 2 | €1,594
+row 3 | column 1 | Net revenue (1,254 orders)
+column 2 | €79,942
+row 4 | column 1 | − Refunds
+column 2 | €5,141
+row 5 | column 1 | − Product cost (net of restocked)
+column 2 | €42,330
+row 6 | column 1 | − Shipping and payment fees
+column 2 | €8,961
+row 7 | column 1 | = Contribution before marketing
+column 2 | €23,511
+row 8 | column 1 | − Ad spend
+column 2 | €5,197
+row 9 | column 1 | = Contribution after marketing
+column 2 | €18,314
+row 10 | column 1 | Contribution margin
+column 2 | 31.4% | out of table
+heading | level 3 | Ad delivery by channel, 2026-10
+table | with 3 rows and 6 columns | caption | Ad delivery by channel, 2026-10 | out of caption
+row 1 | column 1 | Channel
+column 2 | Spend
+column 3 | CPC
+column 4 | CPM
+column 5 | CTR
+column 6 | Platform over-count
+row 2 | Channel | column 1 | google shopping
+Spend | column 2 | €2,356
+CPC | column 3 | —
+CPM | column 4 | —
+CTR | column 5 | —
+Platform over-count | column 6 | —
+row 3 | Channel | column 1 | meta
+Spend | column 2 | €2,841
+CPC | column 3 | —
+CPM | column 4 | —
+CTR | column 5 | —
+Platform over-count | column 6 | — | out of table
+The over-count is the purchases the ad platform claims divided by the store's own orders from that channel. 
+It is why revenue the platform reports never counts as a result. 
+A dash means the platform did not report that figure.
+heading | level 2 | 2 · Where to grow
+table | with 11 rows and 7 columns | caption | Rating of each metric, 2026-10 | out of caption
+row 1 | column 1 | Metric
+column 2 | 2026-10
+column 3 | Previous 3 months
+column 4 | Change
+column 5 | Rating
+column 6 | Normal up to
+column 7 | “Very” above
+row 2 | Metric | column 1 | orders
+2026-10 | column 2 | 1,254
+Previous 3 months | column 3 | 1,064
+Change | column 4 | +17.9%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±20%
+row 3 | Metric | column 1 | sessions
+2026-10 | column 2 | 57,112
+Previous 3 months | column 3 | 49,452
+Change | column 4 | +15.5%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 4 | Metric | column 1 | conversion
+2026-10 | column 2 | 2.20%
+Previous 3 months | column 3 | 2.15%
+Change | column 4 | +2.0%
+Rating | column 5 | normal | sector median 1.1%
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±20%
+row 5 | Metric | column 1 | average order value
+2026-10 | column 2 | €63.75
+Previous 3 months | column 3 | €62.82
+Change | column 4 | +1.5%
+Rating | column 5 | normal
+Normal up to | column 6 | ±5%
+“Very” above | column 7 | ±10%
+row 6 | Metric | column 1 | new customers
+2026-10 | column 2 | 975
+Previous 3 months | column 3 | 826
+Change | column 4 | +18.1%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 7 | Metric | column 1 | repeat rate
+2026-10 | column 2 | 11.42%
+Previous 3 months | column 3 | 12.76%
+Change | column 4 | -10.5%
+Rating | column 5 | weak
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±20%
+row 8 | Metric | column 1 | cac
+2026-10 | column 2 | €5.33
+Previous 3 months | column 3 | €6.14
+Change | column 4 | -13.3%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 9 | Metric | column 1 | cpa
+2026-10 | column 2 | €4.14
+Previous 3 months | column 3 | €4.77
+Change | column 4 | -13.1%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 10 | Metric | column 1 | refund rate
+2026-10 | column 2 | 6.1%
+Previous 3 months | column 3 | 5.7%
+Change | column 4 | +0.4 points
+Rating | column 5 | normal
+Normal up to | column 6 | ±2 points
+“Very” above | column 7 | ±4 points
+row 11 | Metric | column 1 | margin pct
+2026-10 | column 2 | 31.4%
+Previous 3 months | column 3 | 30.1%
+Change | column 4 | +1.3 points
+Rating | column 5 | normal
+Normal up to | column 6 | ±2 points
+“Very” above | column 7 | ±5 points | out of table
+How to read it: each metric is compared with this store's own average over the previous three months. 
+Strong means the change is good for the store: for CAC, CPA and refund rate, that is a fall. 
+CPA is also very weak whenever it is higher than what an order contributes before marketing. 
+The limits are this project's own choice, not an industry standard. 
+The sector median is context and does not change the rating ( | link | Littledata | , Shopify stores, September–December 2026).
+heading | level 3 | Plans for the weak metrics
+Every plan in the catalogue that targets a weak metric. 
+The  | link | action plan |  proposes where to start; a consultant decides.
+heading | level 3 | repeat rate: 11.42% against 12.76% weak
+list | with 6 items | • 20 Email segmentation · digital marketing · data fit yes | link | start an action
+• 43 Purchase frequency · digital growth · data fit yes | link | start an action
+• 40 Onboarding · digital growth · data fit partial · reference only
+• 41 Time to value · digital growth · data fit partial · reference only
+• 42 Retention · digital growth · data fit partial · reference only
+• 66 Post-purchase journeys · automations · data fit partial · reference only | out of list
+heading | level 2 | 3 · The scoreboard — the agency's result
+Only measured, incremental results of running components. 
+Each benefit counted once.
+Monthly cost | €530
+Benefit | €2,831
+Net | €2,301
+System ROI | 434%
+target 20% · on target | Setup payback | 498%
+€7,765 of €1,560 setup | table | with 3 rows and 9 columns | caption | The agency's result, 2026-10 | out of caption
+row 1 | column 1 | Month
+column 2 | 2026-05
+column 3 | 2026-06
+column 4 | 2026-07
+column 5 | 2026-08
+column 6 | 2026-09
+column 7 | 2026-10
+column 8 | 2026-11
+column 9 | 2026-12
+row 2 | Month | column 1 | System ROI
+2026-05 | column 2 | —
+2026-06 | column 3 | —
+2026-07 | column 4 | 328%
+2026-08 | column 5 | 829%
+2026-09 | column 6 | 498%
+2026-10 | column 7 | 434%
+2026-11 | column 8 | 244%
+2026-12 | column 9 | 239%
+row 3 | Month | column 1 | Net
+2026-05 | column 2 | €0
+2026-06 | column 3 | €0
+2026-07 | column 4 | €1,084
+2026-08 | column 5 | €2,737
+2026-09 | column 6 | €1,644
+2026-10 | column 7 | €2,301
+2026-11 | column 8 | €1,291
+2026-12 | column 9 | €1,269 | out of table
+heading | level 2 | 4 · Guardrails
+table | with 3 rows and 4 columns | caption | Guardrails, 2026-10 | out of caption
+row 1 | column 1 | Guardrail
+column 2 | 2026-10
+column 3 | Previous 3 months
+column 4 | Status
+row 2 | Guardrail | column 1 | margin pct
+2026-10 | column 2 | 31.4%
+Previous 3 months | column 3 | 30.1%
+Status | column 4 | within tolerance
+row 3 | Guardrail | column 1 | refund rate
+2026-10 | column 2 | 6.1%
+Previous 3 months | column 3 | 5.7%
+Status | column 4 | within tolerance | out of table
+Breached means margin more than 2 points lower, or refund rate more than 1 point higher, than the previous three months — flagged even when ROI looks good. 
+These limits are stricter than the rating scale above on purpose: they warn early.
+heading | level 2 | 5 · The growth system
+table | with 3 rows and 7 columns | caption | Running components of the growth system, 2026-10 | out of caption
+row 1 | column 1 | Component
+column 2 | Discipline · stage
+column 3 | Cost
+column 4 | Benefit
+column 5 | ROI
+column 6 | Measured by
+column 7 | Status
+row 2 | Component | column 1 | link | Cart-abandonment email flow
+Discipline · stage | column 2 | automations · conversion
+Cost | column 3 | €330
+Benefit | column 4 | €2,181
+ROI | column 5 | 561%
+Measured by | column 6 | holdout kept · holdout
+Status | column 7 | running
+row 3 | Component | column 1 | link | Read-only analytics agent
+Discipline · stage | column 2 | agentic ai · operations (no customer stage)
+Cost | column 3 | €200
+Benefit | column 4 | €650
+ROI | column 5 | 225%
+Measured by | column 6 | invoice · documented
+Status | column 7 | running | out of table
+heading | level 3 | Pilots in progress
+list | with 3 items | •  | link | Bare | submitted
+•  | link | Gift guide for the Christmas season | approved
+•  | link | Free-shipping threshold at €75 | in review
+
+== action in review
+Free-shipping threshold at €75 — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | link | Scaling
+link | current | Clients
+link | Plan library
+link | Review queue
+link | Help
+Marta Gil · lead | section | button | Sign out | out of section
+main landmark | link | ← Luna Home
+Luna Home | navigation landmark | link | Growth system
+link | Action plan
+link | Details
+link | Plans
+link | Load data
+heading | level 1 | Free-shipping threshold at €75 in review
+From plan 03 — Discounts
+If free shipping starts at €75 instead of €60, then average order value will rise, because shoppers add an item to qualify, without worsening margin or refunds
+heading | level 2 | The plan
+list | with 24 items | Discipline · stage
+ecommerce · conversion
+Benefit type
+contribution
+Primary metric
+average order value
+Guardrails
+margin % and refund rate (always)
+Comparison
+before after
+Measured on
+the whole store
+Window
+2026-11-09 to 2026-12-06, post-period 14 days
+Measurement ends
+2026-12-20
+Expected benefit
+€1,400
+Investment
+€350 (setup €0 + 6.0 h, operating €0 + 4.0 h, at €35/h)
+Hurdle
+€500 net
+People
+requested by Pablo Ortiz, owned by Lucía Vega, reviewed by Marta Gil | out of list
+heading | level 2 | The result
+So far: −€1,714 (before after).
+€31,334 in 2026-11-09–2026-12-20 against €33,048 in 2026-09-28–2026-11-08
+heading | level 3 | Guardrails over the window
+list | with 2 items | • margin pct: 31.8% against 31.1% — within tolerance
+• refund rate: 5.1% against 5.8% — within tolerance | out of list
+heading | level 2 | Next step
+section | heading | level 3 | Approve
+Note
+edit | button | Approve | out of section
+section | heading | level 3 | Reject
+Note
+edit | button | Reject | out of section
+section | heading | level 3 | Cancel
+Reason
+edit | button | Cancel the action | out of section
+heading | level 2 | History (append-only)
+table | with 4 rows and 4 columns | caption | History of the action: every change, who made it and when | out of caption
+row 1 | column 1 | When
+column 2 | Change
+column 3 | By
+column 4 | Note
+row 2 | When | column 1 | 2026-10-28 10:00
+Change | column 2 | — → submitted
+By | column 3 | Pablo Ortiz
+Note | column 4 | seeded history
+row 3 | When | column 1 | 2026-10-29 10:00
+Change | column 2 | submitted → assigned
+By | column 3 | Pablo Ortiz
+Note | column 4 | seeded history
+row 4 | When | column 1 | 2026-10-31 10:00
+Change | column 2 | assigned → in_review
+By | column 3 | Lucía Vega
+Note | column 4 | seeded history
+
+== action form
+New action — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | link | Scaling
+link | current | Clients
+link | Plan library
+link | Review queue
+link | Help
+Marta Gil · lead | section | button | Sign out | out of section
+main landmark | heading | level 1 | New action · Luna Home
+Luna Home | navigation landmark | link | Growth system
+link | Action plan
+link | Details
+link | Plans
+link | Load data
+Everything here can change until the action enters review. 
+From then on, the window, post-period, expected benefit, primary metric, comparison, channel scope and hurdle are fixed.
+section | grouping | Required to create it
+All five fields.
+Title
+edit | required | Hypothesis
+edit | required | multi line | If [change], then [primary metric] will [move], because [mechanism], without worsening margin or refunds. For an enabler: the acceptance criterion.
+out of edit
+Discipline
+combo box | collapsed | required | ecommerce | Benefit type
+combo box | collapsed | required | contribution | Hurdle (€ net)
+spin button | required | editable | 500 | The minimum net benefit this action must bring to be adopted.
+out of grouping
+grouping | Needed before review
+You can leave these for later. 
+An enabler needs no metric and no expected benefit.
+Primary metric
+combo box | collapsed | — (none for an enabler) | Expected benefit (€)
+spin button | editable | Comparison
+combo box | collapsed | — | Channel scope (optional)
+combo box | collapsed | — whole store | Before/after only. 
+Measures that channel's orders after media: a change in its ad spend counts in the result.
+Lifecycle stage
+combo box | collapsed | — | Window start
+clickable | spin button | 0 | - | spin button | 0 | - | spin button | 0
+menu button | subMenu | Show date picker Window start
+Window end
+clickable | spin button | 0 | - | spin button | 0 | - | spin button | 0
+menu button | subMenu | Show date picker Window end
+Post-period (days)
+spin button | editable | out of grouping
+grouping | Optional
+Fill in what applies. 
+A cost left at 0 counts as no cost.
+Setup cost (€)
+spin button | editable | 0 | Setup hours
+spin button | editable | 0 | Operating cost for the pilot (€)
+spin button | editable | 0 | Operating hours for the pilot
+spin button | editable | 0 | Benefit key
+edit | e.g. 
+luna:cart_recovery | out of grouping
+button | Create action | link | Cancel
+
+== action form, Tab through the fields
+Skip to main content | same page | link
+banner landmark | Main | navigation landmark | Scaling | link
+Clients | link | current
+Plan library | link
+Review queue | link
+Help | link
+section | Sign out | button
+main landmark | Luna Home | navigation landmark | Growth system | link
+Action plan | link
+Details | link
+Plans | link
+Load data | link
+form landmark
+Required to create it | grouping
+Title | edit | required | blank
+Hypothesis | edit | required | multi line | If [change], then [primary metric] will [move], because [mechanism], without worsening margin or refunds. For an enabler: the acceptance criterion. | blank
+Discipline | combo box | ecommerce | collapsed | required
+Benefit type | combo box | contribution | collapsed | required
+Hurdle (€ net) | spin button | required | editable | The minimum net benefit this action must bring to be adopted. | selected 500
+Needed before review | grouping
+Primary metric | combo box | — (none for an enabler) | collapsed
+Expected benefit (€) | spin button | editable | blank
+Comparison | combo box | — | collapsed
+Channel scope (optional) | combo box | — whole store | collapsed | Before/after only. Measures that channel's orders after media: a change in its ad spend counts in the result.
+Lifecycle stage | combo box | — | collapsed
+Window start | date edit
+Day Window start | spin button | 0
+Month Window start | spin button | 0
+Year Window start | spin button | 0
+Show date picker Window start | menu button | subMenu
+
+== action form sent without a hurdle
+New action — Scaling
+main landmark | section | grouping | .  | Measures that channel's orders after media: a change in its ad spend counts in the result.
+Lifecycle stage
+combo box | collapsed | — | Window start
+clickable | spin button | 0 | - | spin button | 0 | - | spin button | 0
+menu button | subMenu | Show date picker Window start
+Window end
+clickable | spin button | 0 | - | spin button | 0 | - | spin button | 0
+menu button | subMenu | Show date picker Window end
+Post-period (days)
+spin button | editable | out of grouping
+grouping | Optional
+Fill in what applies. 
+A cost left at 0 counts as no cost.
+Setup cost (€)
+spin button | editable | 0 | Setup hours
+spin button | editable | 0 | Operating cost for the pilot (€)
+spin button | editable | 0 | Operating hours for the pilot
+spin button | editable | 0 | Benefit key
+edit | e.g. 
+luna:cart_recovery | out of grouping
+button | Create action | link | Cancel
+main landmark
+form landmark
+Required to create it | grouping
+Hurdle (€ net) | spin button | required | invalid entry | editable | An action needs a hurdle; write 0 only if you mean none The minimum net benefit this action must bring to be adopted. | blank
+
+== help
+Help — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | link | Scaling
+link | Clients
+link | Plan library
+link | Review queue
+same page | link | current | Help
+Marta Gil · lead | section | button | Sign out | out of section
+main landmark | heading | level 1 | Help
+How an action works, and what the words on the screen mean.
+heading | level 2 | How an action works
+list | with 7 items | 1. 
+Choose what to test.
+Pick a plan in the  | link | Plan library | , or write your own action from a store's page.
+2. 
+Create it.
+Say what you expect to happen and why, and the least it must bring. 
+The action is  | submitted | .
+3. 
+Name the people.
+An owner does the work. 
+A reviewer decides: a lead who neither asked for the action nor owns it. 
+The action is  | assigned | .
+4. 
+Send it to review.
+From here the prediction cannot change, so nobody can adjust it to fit the result.
+5. 
+Run it.
+Once the reviewer has  | approved |  it, the test runs on its dates.
+6. 
+Close it.
+The reviewer looks at the measured result and decides:  | adopt | ,  | revise | ,  | reject |  or  | inconclusive | .
+7. 
+Keep it running.
+An adopted action can become a component of the store's growth system, with a result every month.
+out of list
+heading | level 2 | Planning and measuring a test
+list | with 20 items | Hypothesis
+What you expect: if we change this, then that figure will move, because of this reason.
+Primary metric
+The one figure the action is expected to move.
+Hurdle
+The minimum net benefit the action must bring to be adopted.
+Window
+The dates the test runs.
+Post-period
+Extra days after the window that still count in the result.
+Comparison
+What the result is compared with, so that the action does not get credit for something else.
+Holdout
+Some customers, the control group, do not get the action. 
+The result is what the test customers bring above them.
+Before/after
+The period is compared with an equal one just before it. 
+It is weaker than a holdout: other things may have changed too.
+Channel scope
+Counts only the orders of one channel, such as Google Shopping, instead of the whole store.
+Guardrails
+Two figures an action should not make worse: margin and refund rate. 
+A guardrail is breached when margin is more than 2 points lower, or the refund rate more than 1 point higher, than in the three months before. 
+The action can then be adopted only with a written reason.
+out of list
+heading | level 2 | Money
+list | with 16 items | Contribution
+What is left of the orders after refunds, product, shipping and payment costs, before marketing.
+Avoided cost
+Money that is no longer paid, such as a cancelled service. 
+It is proved with invoices.
+Enabler
+Work that others depend on, such as tracking. 
+It has a cost, but never a benefit figure.
+Investment
+The money spent plus the team's hours at the store's hourly rate, to set the action up and to run it.
+Net benefit
+The measured benefit minus the investment.
+ROI
+Net benefit divided by the investment: 50% means that each euro came back with 50 cents more.
+Benefit key
+A short name for one benefit. 
+Two components with the same key share that benefit, so it is counted once.
+Incomplete
+A cost of some order is not known. 
+It is never counted as zero, so the figure is not final.
+out of list
+heading | level 2 | The growth system
+list | with 10 items | Component
+An adopted action that keeps running in the store.
+Continuation ROI
+A component's result for one month, without the setup cost, which is already spent. 
+It helps to keep, improve or retire it.
+System ROI
+The result of all the store's running components together in one month, counting each benefit once.
+Pilot estimate
+The test's result carried forward, because no control group can be kept. 
+It should be tested again after 6 months.
+Hours freed
+Time the team gets back. 
+It is capacity, never money.
+out of list
+heading | level 2 | Advertising
+list | with 8 items | CAC
+Ad spend divided by new customers: what it costs to win one.
+CPA
+Ad spend divided by orders: what it costs to win one order.
+ROAS
+A channel's revenue divided by its ad spend. 
+It is not profit.
+Break-even ROAS
+The ROAS at which a channel just pays for its ads. 
+Below it, the channel loses money.
+RUN 2: after the fix (refused form), and the store dashboard at 375 px
+
+== action form
+New action — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | link | Scaling
+link | current | Clients
+link | Plan library
+link | Review queue
+link | Help
+Marta Gil · lead | section | button | Sign out | out of section
+main landmark | heading | level 1 | New action · Luna Home
+Luna Home | navigation landmark | link | Growth system
+link | Action plan
+link | Details
+link | Plans
+link | Load data
+Everything here can change until the action enters review. 
+From then on, the window, post-period, expected benefit, primary metric, comparison, channel scope and hurdle are fixed.
+section | grouping | Required to create it
+All five fields.
+Title
+edit | required | Hypothesis
+edit | required | multi line | If [change], then [primary metric] will [move], because [mechanism], without worsening margin or refunds. For an enabler: the acceptance criterion.
+out of edit
+Discipline
+combo box | collapsed | required | ecommerce | Benefit type
+combo box | collapsed | required | contribution | Hurdle (€ net)
+spin button | required | editable | 500 | The minimum net benefit this action must bring to be adopted.
+out of grouping
+grouping | Needed before review
+You can leave these for later. 
+An enabler needs no metric and no expected benefit.
+Primary metric
+combo box | collapsed | — (none for an enabler) | Expected benefit (€)
+spin button | editable | Comparison
+combo box | collapsed | — | Channel scope (optional)
+combo box | collapsed | — whole store | Before/after only. 
+Measures that channel's orders after media: a change in its ad spend counts in the result.
+Lifecycle stage
+combo box | collapsed | — | Window start
+clickable | spin button | 0 | - | spin button | 0 | - | spin button | 0
+menu button | subMenu | Show date picker Window start
+Window end
+clickable | spin button | 0 | - | spin button | 0 | - | spin button | 0
+menu button | subMenu | Show date picker Window end
+Post-period (days)
+spin button | editable | out of grouping
+grouping | Optional
+Fill in what applies. 
+A cost left at 0 counts as no cost.
+Setup cost (€)
+spin button | editable | 0 | Setup hours
+spin button | editable | 0 | Operating cost for the pilot (€)
+spin button | editable | 0 | Operating hours for the pilot
+spin button | editable | 0 | Benefit key
+edit | e.g. 
+luna:cart_recovery | out of grouping
+button | Create action | link | Cancel
+
+== action form sent without a hurdle
+New action — Scaling | document
+main landmark
+form landmark
+Required to create it | grouping
+New action — Scaling | document
+main landmark
+form landmark
+Required to create it | grouping
+Hurdle (€ net) | spin button | required | invalid entry | editable | An action needs a hurdle; write 0 only if you mean none The minimum net benefit this action must bring to be adopted. | blank
+
+== store dashboard, 375 px wide
+Luna Home — Scaling
+same page | link | Skip to main content
+banner landmark | Main | navigation landmark | link | Scaling
+link | current | Clients
+link | Plan library
+link | Review queue
+link | Help
+Marta Gil · lead | section | button | Sign out | out of section
+main landmark | heading | level 1 | Luna Home fictional store
+Homeware · DTC · occasional purchases · average order €65 · margin 35% · budget €5,000/month · ROI target 20%
+Luna Home | navigation landmark | same page | link | current page | Growth system
+link | Action plan
+link | Details
+link | Plans
+link | Report 2026-10
+link | Load data
+visited | link | New action
+section | Month | combo box | collapsed | 2026-10 | out of section
+heading | level 2 | 1 · Store health — the Growth P&L, 2026-10
+The store's own figures. 
+They move for reasons the agency did not cause, so they are context — never the agency's result.
+table | with 10 rows and 2 columns | caption | Growth P&L, 2026-10 | out of caption
+row 1 | column 1 | Sessions × conversion × average order
+column 2 | 57,112 × 2.20% × €63.75
+row 2 | column 1 | Discounts (already inside net revenue)
+column 2 | €1,594
+row 3 | column 1 | Net revenue (1,254 orders)
+column 2 | €79,942
+row 4 | column 1 | − Refunds
+column 2 | €5,141
+row 5 | column 1 | − Product cost (net of restocked)
+column 2 | €42,330
+row 6 | column 1 | − Shipping and payment fees
+column 2 | €8,961
+row 7 | column 1 | = Contribution before marketing
+column 2 | €23,511
+row 8 | column 1 | − Ad spend
+column 2 | €5,197
+row 9 | column 1 | = Contribution after marketing
+column 2 | €18,314
+row 10 | column 1 | Contribution margin
+column 2 | 31.4% | out of table
+heading | level 3 | Ad delivery by channel, 2026-10
+table | with 3 rows and 6 columns | caption | Ad delivery by channel, 2026-10 | out of caption
+row 1 | column 1 | Channel
+column 2 | Spend
+column 3 | CPC
+column 4 | CPM
+column 5 | CTR
+column 6 | Platform over-count
+row 2 | Channel | column 1 | google shopping
+Spend | column 2 | €2,356
+CPC | column 3 | —
+CPM | column 4 | —
+CTR | column 5 | —
+Platform over-count | column 6 | —
+row 3 | Channel | column 1 | meta
+Spend | column 2 | €2,841
+CPC | column 3 | —
+CPM | column 4 | —
+CTR | column 5 | —
+Platform over-count | column 6 | — | out of table
+The over-count is the purchases the ad platform claims divided by the store's own orders from that channel. 
+It is why revenue the platform reports never counts as a result. 
+A dash means the platform did not report that figure.
+heading | level 2 | 2 · Where to grow
+table | with 11 rows and 7 columns | caption | Rating of each metric, 2026-10 | out of caption
+row 1 | column 1 | Metric
+column 2 | 2026-10
+column 3 | Previous 3 months
+column 4 | Change
+column 5 | Rating
+column 6 | Normal up to
+column 7 | “Very” above
+row 2 | Metric | column 1 | orders
+2026-10 | column 2 | 1,254
+Previous 3 months | column 3 | 1,064
+Change | column 4 | +17.9%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±20%
+row 3 | Metric | column 1 | sessions
+2026-10 | column 2 | 57,112
+Previous 3 months | column 3 | 49,452
+Change | column 4 | +15.5%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 4 | Metric | column 1 | conversion
+2026-10 | column 2 | 2.20%
+Previous 3 months | column 3 | 2.15%
+Change | column 4 | +2.0%
+Rating | column 5 | normal | sector median 1.1%
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±20%
+row 5 | Metric | column 1 | average order value
+2026-10 | column 2 | €63.75
+Previous 3 months | column 3 | €62.82
+Change | column 4 | +1.5%
+Rating | column 5 | normal
+Normal up to | column 6 | ±5%
+“Very” above | column 7 | ±10%
+row 6 | Metric | column 1 | new customers
+2026-10 | column 2 | 975
+Previous 3 months | column 3 | 826
+Change | column 4 | +18.1%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 7 | Metric | column 1 | repeat rate
+2026-10 | column 2 | 11.42%
+Previous 3 months | column 3 | 12.76%
+Change | column 4 | -10.5%
+Rating | column 5 | weak
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±20%
+row 8 | Metric | column 1 | cac
+2026-10 | column 2 | €5.33
+Previous 3 months | column 3 | €6.14
+Change | column 4 | -13.3%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 9 | Metric | column 1 | cpa
+2026-10 | column 2 | €4.14
+Previous 3 months | column 3 | €4.77
+Change | column 4 | -13.1%
+Rating | column 5 | strong
+Normal up to | column 6 | ±10%
+“Very” above | column 7 | ±25%
+row 10 | Metric | column 1 | refund rate
+2026-10 | column 2 | 6.1%
+Previous 3 months | column 3 | 5.7%
+Change | column 4 | +0.4 points
+Rating | column 5 | normal
+Normal up to | column 6 | ±2 points
+“Very” above | column 7 | ±4 points
+row 11 | Metric | column 1 | margin pct
+2026-10 | column 2 | 31.4%
+Previous 3 months | column 3 | 30.1%
+Change | column 4 | +1.3 points
+Rating | column 5 | normal
+Normal up to | column 6 | ±2 points
+“Very” above | column 7 | ±5 points | out of table
+How to read it: each metric is compared with this store's own average over the previous three months. 
+Strong means the change is good for the store: for CAC, CPA and refund rate, that is a fall. 
+CPA is also very weak whenever it is higher than what an order contributes before marketing. 
+The limits are this project's own choice, not an industry standard. 
+The sector median is context and does not change the rating ( | link | Littledata | , Shopify stores, September–December 2026).
+heading | level 3 | Plans for the weak metrics
+Every plan in the catalogue that targets a weak metric. 
+The  | link | action plan |  proposes where to start; a consultant decides.
+heading | level 3 | repeat rate: 11.42% against 12.76% weak
+list | with 6 items | • 20 Email segmentation · digital marketing · data fit yes | link | start an action
+• 43 Purchase frequency · digital growth · data fit yes | link | start an action
+• 40 Onboarding · digital growth · data fit partial · reference only
+• 41 Time to value · digital growth · data fit partial · reference only
+• 42 Retention · digital growth · data fit partial · reference only
+• 66 Post-purchase journeys · automations · data fit partial · reference only | out of list
+heading | level 2 | 3 · The scoreboard — the agency's result
+Only measured, incremental results of running components. 
+Each benefit counted once.
+Monthly cost | €530
+Benefit | €2,831
+Net | €2,301
+System ROI | 434%
+target 20% · on target | Setup payback | 498%
+€7,765 of €1,560 setup | table | with 3 rows and 9 columns | caption | The agency's result, 2026-10 | out of caption
+row 1 | column 1 | Month
+column 2 | 2026-05
+column 3 | 2026-06
+column 4 | 2026-07
+column 5 | 2026-08
+column 6 | 2026-09
+column 7 | 2026-10
+column 8 | 2026-11
+column 9 | 2026-12
+row 2 | Month | column 1 | System ROI
+2026-05 | column 2 | —
+2026-06 | column 3 | —
+2026-07 | column 4 | 328%
+2026-08 | column 5 | 829%
+2026-09 | column 6 | 498%
+2026-10 | column 7 | 434%
+2026-11 | column 8 | 244%
+2026-12 | column 9 | 239%
+row 3 | Month | column 1 | Net
+2026-05 | column 2 | €0
+2026-06 | column 3 | €0
+2026-07 | column 4 | €1,084
+2026-08 | column 5 | €2,737
+2026-09 | column 6 | €1,644
+2026-10 | column 7 | €2,301
+2026-11 | column 8 | €1,291
+2026-12 | column 9 | €1,269 | out of table
+heading | level 2 | 4 · Guardrails
+table | with 3 rows and 4 columns | caption | Guardrails, 2026-10 | out of caption
+row 1 | column 1 | Guardrail
+column 2 | 2026-10
+column 3 | Previous 3 months
+column 4 | Status
+row 2 | Guardrail | column 1 | margin pct
+2026-10 | column 2 | 31.4%
+Previous 3 months | column 3 | 30.1%
+Status | column 4 | within tolerance
+row 3 | Guardrail | column 1 | refund rate
+2026-10 | column 2 | 6.1%
+Previous 3 months | column 3 | 5.7%
+Status | column 4 | within tolerance | out of table
+Breached means margin more than 2 points lower, or refund rate more than 1 point higher, than the previous three months — flagged even when ROI looks good. 
+These limits are stricter than the rating scale above on purpose: they warn early.
+heading | level 2 | 5 · The growth system
+table | with 3 rows and 7 columns | caption | Running components of the growth system, 2026-10 | out of caption
+row 1 | column 1 | Component
+column 2 | Discipline · stage
+column 3 | Cost
+column 4 | Benefit
+column 5 | ROI
+column 6 | Measured by
+column 7 | Status
+row 2 | Component | column 1 | link | Cart-abandonment email flow
+Discipline · stage | column 2 | automations · conversion
+Cost | column 3 | €330
+Benefit | column 4 | €2,181
+ROI | column 5 | 561%
+Measured by | column 6 | holdout kept · holdout
+Status | column 7 | running
+row 3 | Component | column 1 | link | Read-only analytics agent
+Discipline · stage | column 2 | agentic ai · operations (no customer stage)
+Cost | column 3 | €200
+Benefit | column 4 | €650
+ROI | column 5 | 225%
+Measured by | column 6 | invoice · documented
+Status | column 7 | running | out of table
+heading | level 3 | Pilots in progress
+list | with 3 items | •  | link | Bare | submitted
+•  | link | Gift guide for the Christmas season | approved
+•  | link | Free-shipping threshold at €75 | in review

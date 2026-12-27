@@ -37,7 +37,7 @@ independently verified; and the rules already in `lifecycle.py` and `roi.py`.
 | Templating | Jinja2 | 3.1.6 | Week 3 |
 | Data | SQLite, standard-library `sqlite3`, raw parameterised SQL, no ORM | file-based | Week 5 |
 | Data (prod) | PostgreSQL | 16, in Compose | Week 9 |
-| CSS and charts | Tailwind and Chart.js, both via CDN, no build step | | Week 6 |
+| CSS | The project's own stylesheet, `static/style.css`, no framework and no build step (decided 26 December; Tailwind and Chart.js were planned and never added) | | Week 3 |
 | Tests and lint | pytest, Ruff | | Week 7 |
 | Security | Bandit · Semgrep · pip-audit | | Week 8 |
 | Packaging and hosting | Gunicorn, Docker (multi-stage, non-root), AWS Lightsail | | Weeks 9–10 |
@@ -557,6 +557,8 @@ reviewer the action stays blocked. `lifecycle.User` becomes multi-role
 | GET | `/clients/<id>/action-plan` | assigned | the diagnosis, the ten ratings, the ordered actions and the estimate; prints as a report (§4) |
 | GET | `/clients/<id>/action-plan/report` | assigned | the same plan as a client document, to save as PDF (§4) |
 | GET/POST | `/clients/<id>/import` | assigned | check or load a store's two CSV files (§4) |
+| GET | `/plans` | signed in | the plan library: the featured plans with the person's own stores each one suits, then the rest by discipline |
+| GET | `/help` | signed in | how an action works, a glossary of the words on the screen, and what the app does not cover |
 | GET | `/clients/<id>/plans` | assigned | all 72 plans, those that suit this client first; only featured plans offer "start an action" |
 | GET/POST | `/clients/<id>/actions/new` | assigned consultant | new action, optionally from a template |
 | GET | `/actions/<id>` | assigned | the action, its history and its measured result |
@@ -821,6 +823,12 @@ time; the spec keeps them so the design stays complete.
 56. Four very different example stores, loaded from their files, each give the plan for the problem put into them
 57. The client report: the parts of the loss add up to the total, when to start follows the net benefit, the roadmap runs one test at a time, an adopted action is not proposed again, every plan that can start has its text, a store with nothing weak gets no actions, and only the assigned team opens it
 58. The paid ads check: ROAS reaches break-even exactly when the channel pays for its ads, a missing cost is incomplete, the page names only the channels that lose, and a store without ads has no check
+59. The interface: every table has its own name and no empty header, only the main action of a review is a main button, assigning again is secondary once the action can be sent, the action form can be left without saving, starting an action looks like a button, and each status has its own colour and always its word
+60. The action form: title, hypothesis, discipline, benefit type and hurdle are required to create an action; the action page lists what review still needs, and that list agrees with the review check
+61. The plan library offers a plan only in the stores the person is assigned to and that it suits; the store's menu stays on action and component pages; the top bar marks the section
+62. When the action form is refused, the field that fails is marked, receives the cursor and carries its message, also for a screen reader
+63. The help page needs a sign-in, is linked from every page and explains the app's own words
+64. The help page says which areas of e-commerce the app does not cover
 
 ## 12 · Security surface — what Week 8 should find
 

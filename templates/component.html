@@ -2,6 +2,8 @@
 {% block title %}{{ component.name }}{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('clients.dashboard', client_id=client.id) }}">← {{ client.name }}</a></p>
+{% set tab = none %}{% set month = none %}
+{% include "_client_tabs.html" %}
 <h1>{{ component.name }} <span class="status">{{ component.status|label }}</span></h1>
 <p class="muted">{{ component.discipline|label }} · {{ component.lifecycle_stage|label }} · {{ component.benefit_type|label }} ·
     measured by <strong>{{ component.measurement|label }}</strong> · running since {{ component.started_on }}
@@ -9,7 +11,7 @@
 {% if component.measurement == 'pilot_estimate' %}<p class="flag-text">Each month carries the pilot's result forward: an estimate, re-tested six months after the component started.</p>{% endif %}
 
 <h2>Month by month <span class="muted small">(append-only; a correction supersedes a row)</span></h2>
-<table class="compact">
+<table class="compact"><caption class="visually-hidden">Results of {{ component.title }} month by month</caption>
     <tr><th>#</th><th>Month</th><th class="num">Cost</th><th class="num">Benefit</th><th class="num">Continuation ROI</th><th>Confidence</th><th class="num">Runs / failed</th><th class="num">Hours freed</th><th>Recorded by</th></tr>
     {% for r in rows %}
     <tr {% if r.m.superseded %}class="muted struck"{% endif %}>
@@ -50,7 +52,7 @@
     <h3>Keep, review or retire</h3>
     <label for="status">Status (assigned leads)</label>
     <select id="status" name="status">{% for s in ('running', 'review_due', 'retired') %}<option value="{{ s }}" {% if component.status == s %}selected{% endif %}>{{ s|label }}</option>{% endfor %}</select>
-    <button type="submit">Update</button>
+    <button type="submit" class="quiet">Update</button>
 </form>
 </div>
 {% endblock %}

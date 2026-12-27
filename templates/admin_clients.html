@@ -3,7 +3,7 @@
 {% block content %}
 <h1>Clients</h1>
 <p class="muted">Clients are deactivated, never deleted.</p>
-<table>
+<table><caption class="visually-hidden">Clients and whether they are active</caption>
     <tr><th>Name</th><th>Model</th><th class="num">Average order</th><th class="num">Margin</th><th class="num">Rate</th><th>Status</th><th><span class="visually-hidden">Change status</span></th></tr>
     {% for c in clients %}
     <tr {% if not c.is_active %}class="muted"{% endif %}>

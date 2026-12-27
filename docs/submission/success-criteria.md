@@ -1,8 +1,10 @@
-# Success criteria — DRAFT
+# Success criteria
+
+**Reviewed and approved by Carlos on 27 December 2026: all 21 criteria.**
 
 > **Who wrote what.** Drafted by Claude Code on 15 December 2026 at Carlos's
-> request, from what the repository already records. Carlos reviews, changes or
-> removes any criterion before it counts. The success criteria are not one of the
+> request, from what the repository already records. Carlos reviewed them on
+> 27 December (see below). The success criteria are not one of the
 > sections the CA2 brief reserves for the student; the judgement on whether each
 > one was met, at the end, is Carlos's.
 >
@@ -26,13 +28,28 @@
 > then questioned whether it fits a tool that mostly rates e-commerce metrics. The
 > answer he chose is a warning by channel, only for stores that pay for ads. Worded
 > by Claude Code; written and built the same day.
+>
+> **27 December 2026:** Carlos's review. He chose who the app is for first and
+> said what would make him call it a failure: finding that it does not cover some
+> aspect of e-commerce. A11 comes from that; Claude Code worded it as a gap the app
+> does not admit, and Carlos accepted it. The most important decision was proposed by
+> Claude Code and chosen by Carlos.
+> He also set A6 to 5 minutes, said who should check A6 and A7, and changed A8: it used to
+> say the app never calls the plans recommendations, but the client report does say
+> "We recommend"; what matters is that a person decides.
+>
+> **C6 is expected to be only partly met.** Approvals, status changes, data loads and
+> automation events are recorded, but the app does not record who signed in or when. On
+> 27 December Carlos chose not to build that log, as Claude Code recommended: separating the
+> costs of an action comes first, because it changes the ROI. The criterion stays as it was,
+> so the gap is reported and not hidden.
 
 ## When these were set, honestly
 
 The CA2 brief asks for success criteria set **before** the build. These were
 written down on **15 December 2026**, after most of the app was built. The
 write-up must say so. A9 was added on 18 December, before the scale it checks
-was built, and A10 on 26 December, the day its check was built.
+was built, A10 on 26 December and A11 on 27 December, the day each check was built.
 
 What *was* decided before the build is the intent behind most of them. The
 column "Intent first recorded" points to the dated document where it first
@@ -51,6 +68,15 @@ action, whether its work paid for itself after **all** its costs, because the
 usual dashboards report ROAS, ignore margin and people's time, and keep no
 trustworthy record of who approved what.
 
+## Who it is for, and what it must let them decide
+
+Scaling is first for **the lead of an agency that advises online stores**. The most
+important thing it must let them decide is **whether to keep or drop an action, once its
+result has been measured after all its costs** (A1).
+
+An online store could also use it directly, without an agency. That is a possible future
+use and is not tested here.
+
 ## Criteria
 
 ### A. Does it solve the problem? (for the agency's consultants, leads and their clients)
@@ -62,11 +88,12 @@ trustworthy record of who approved what.
 | A3 | **No one approves or certifies work they proposed or own**, and the server refuses it, not just the screen | Tests sign in as the proposer and the owner, try to approve, and are refused | `project-definition.md`, 21 Oct; `design/roles.md` | |
 | A4 | **The record cannot be quietly rewritten**: every status change leaves a history row saying who did it and when | Change an action's status in the demo; its history shows the row; a test checks it | `project-definition.md`, 21 Oct (append-only invariant) | |
 | A5 | A batch of shop data whose control totals do not match is **refused whole**, and the corrected batch can be sent again under the same id | Tests; the A2 automation run of 13 Dec with one batch refused on purpose | Decision of 4 Nov (rejected batch frees its id) | |
-| A6 | A consultant can answer **"is this client's growth system paying back this month?" from one screen, in under 2 minutes**, without opening a spreadsheet *(the 2-minute target was proposed by Claude: Carlos confirms or changes it)* | Timed walk-through by someone who is not Carlos and has not seen the app, using the demo data | *new* | |
-| A7 | A **non-technical person** follows the Week 12 demo and can say, afterwards, in their own words, what the app decides and why that is better than ROAS | Ask one person after a rehearsal, and the audience in Week 12 | *new* | |
-| A8 | For each metric in which a store is **weaker than its own baseline**, the app lists the plans from the **catalogue of 72** that target that metric and suit the store's business model and purchase frequency. It shows them as options; **the consultant chooses**, and the app never calls them recommendations | Open a client's page in the demo data and check each weak metric's list against the plan tags; test 41 in `tests/test_measure.py` | `product-definition-v2.md`, 30 Oct ("where to grow"; the 72 ROI Action Plans) | |
+| A6 | An agency lead can answer **"is this client's growth system paying back this month?" from one screen, in under 5 minutes**, without opening a spreadsheet *(target set by Carlos on 27 December; Claude Code had proposed 2 minutes, which he found too demanding)* | Timed walk-through, on the demo data, by someone who works in e-commerce or digital marketing and has not seen the app (Carlos will look for a classmate) | *new* | |
+| A7 | A person who **works in e-commerce or digital marketing**, and does not need to know how to code, follows the Week 12 demo and can say, afterwards, in their own words, what the app decides and why that is better than ROAS | Ask one person after a rehearsal, and the audience in Week 12 | *new* | |
+| A8 | For each metric in which a store is **weaker than its own baseline**, the app proposes the plans from the **catalogue of 72** that target that metric and suit the store's business model and purchase frequency. **The app proposes; the agency lead decides**: nothing starts until a person creates the action and another one approves it | Open a client's page in the demo data and check each weak metric's list against the plan tags; test 41 in `tests/test_measure.py`; create an action and see that it waits for another person's approval (A3) | `product-definition-v2.md`, 30 Oct ("where to grow"; the 72 ROI Action Plans) | |
 | A9 | Each of the ten metrics is rated on a **written five-level scale**, from very weak to very strong, against the store's own average. **Only complete months are rated**, and the screen shows the rule used | A test for each limit of the scale; in the demo data, open a complete month and an unfinished one | *new*, 18 Dec (written before the scale was built) | |
 | A10 | When a store pays for ads, the app shows **which channels do not cover their own cost**: ROAS beside its break-even point and the euros left after ads. It is a warning; **ROAS never decides** whether an action worked | Test 58 in `tests/test_paid_ads.py`; in the demo data, open the action plan of Roble Muebles for September 2026 (two channels lose) and of Luna Home for November (none does) | *new*, 26 Dec; ROAS as a diagnostic only: `product-definition-v2.md`, 30 Oct | |
+| A11 | The app **says what it cannot measure**: every plan shows whether the app's own data can measure it (yes, partial or no), and the areas of e-commerce it does not cover are written down. It has **failed if an important area is missing and nobody was told** | Read the "What Scaling does not cover" part of the Help page and the data fit of each plan on a store's Plans page; test 64 in `tests/test_interface.py` | *new*, 27 Dec; data fit of the plans: `specification-v2.md`, 2 Nov | |
 
 ### B. Does it work as a real application? (for the marker and anyone who takes it over)
 
@@ -90,7 +117,7 @@ trustworthy record of who approved what.
 
 ## For the write-up
 
-- Say plainly that these were written on 15 December (A9 on 18 December, A10 on 26 December), and why: the app's scope
+- Say plainly that these were written on 15 December (A9 on 18 December, A10 on 26 December, A11 on 27 December), and why: the app's scope
   was decided in October, but the criteria were never written as a list.
 - Report each criterion as met, partly met or not met, with the evidence, at
   the end. A criterion not met is reported as such, not reworded.

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Plan library{% endblock %}
+{% block content %}
+{% set ready = plans|selectattr('featured')|list %}
+{% set reference = plans|rejectattr('featured')|list %}
+<h1>Plan library</h1>
+<p class="muted">{{ plans|length }} ROI Action Plans. Each one is a template: you start it as an action in a store it suits. The plans were generated with an AI assistant.</p>
+<section>
+    <h2>Ready to start ({{ ready|length }})</h2>
+    <table><caption class="visually-hidden">Plans that can start an action</caption>
+        <tr><th>#</th><th>Plan</th><th>Start an action in</th></tr>
+        {% for p in ready %}
+        <tr>
+            <td>{{ '%02d'|format(p.id) }}</td>
+            <td><strong>{{ p.title }}</strong><br><span class="small">{{ p.summary }}</span><br><span class="small muted">{{ p.discipline|label }}</span></td>
+            <td>{% for c in stores.get(p.id, []) %}<a class="button outline" href="{{ url_for('actions.new', client_id=c.id, plan=p.id) }}">{{ c.name }}<span class="visually-hidden">: start an action from plan {{ '%02d'|format(p.id) }}, {{ p.title }}</span></a> {% else %}<span class="muted">none of your stores</span>{% endfor %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+<section>
+    <h2>For reference ({{ reference|length }})</h2>
+    <p class="muted">These cannot start an action yet.</p>
+    {% for discipline, group in reference|groupby('discipline') %}
+    <details>
+        <summary>{{ discipline|label|capitalize }} ({{ group|length }})</summary>
+        <ul>{% for p in group %}<li><strong>{{ '%02d'|format(p.id) }} {{ p.title }}</strong>: {{ p.summary }}</li>{% endfor %}</ul>
+    </details>
+    {% endfor %}
+</section>
+{% endblock %}
