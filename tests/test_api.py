@@ -63,6 +63,19 @@ def test_18_refuses_missing_header_unknown_name_or_bad_signature(client, app_con
     assert count(app_conn, "orders") == 0 and count(app_conn, "automation_events") == 0
 
 
+def test_item91_an_early_refusal_is_written_to_the_server_log(client, app_conn, caplog):
+    signed(client, "/api/events", batch(), secret="wrong")
+    assert "API refused POST /api/events from 'shop_intake': 401 'bad signature'" in caplog.text
+    signed(client, "/api/alerts", None, automation="nobody", secret="x", method="get")
+    assert "from 'nobody': 401 'unknown automation'" in caplog.text
+    forged = batch() | {"event_type": "x\nAPI refused nothing" + "y" * 5000}
+    caplog.clear()
+    signed(client, "/api/events", forged)
+    assert len(caplog.records) == 1 and "\n" not in caplog.records[0].getMessage()
+    assert len(caplog.records[0].getMessage()) < 400
+    assert count(app_conn, "automation_events") == 0
+
+
 def test_18b_accepts_a_valid_batch_once_and_records_its_automation(client, app_conn):
     assert signed(client, "/api/events", batch()).status_code == 201
     event = app_conn.execute("SELECT * FROM automation_events").fetchone()
