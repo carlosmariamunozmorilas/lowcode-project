@@ -484,6 +484,13 @@ CHECK to an existing table without rebuilding it.
   that action's page then failed. Both now refuse a date that does not exist
   (`routes/api.py`, `routes/actions.py`; tests named `item39`). A script or a
   direct change to the database can still skip the check.
+- **Kept:** `component_months.operating_cost_eur` and `operating_hours` have
+  `DEFAULT 0` (item 168, accepted by Carlos on 1 January 2027 on Claude Code's
+  recommendation). The app refuses a month with an empty cost or empty hours, so
+  this 0 can only appear in a row written outside the app, by a script or by
+  hand, that leaves the cost out. SQLite cannot remove a default without
+  rebuilding the whole table, a bigger risk just before the deployment than the
+  gap it closes. **Known limit:** such a row would count an unknown cost as no cost.
 
 ## Health check (`tools/check_db.py`, 14 November)
 
@@ -578,4 +585,4 @@ random key (by design, since Week 3).
 | 21 Dec | A pilot's benefit is counted once also when the benefit key is empty (`routes/components.py`) | Checking Carlos's answer on shared pilots (item 39): two components without a key each counted the same €53 |
 | 21 Dec | The action form and the API refuse a date that does not exist | Checking Carlos's answer on dates (item 39): an invalid window date was saved and the action's page then failed |
 | 27 Dec | An action's costs are kept by kind and may be empty (`schema/007_action_costs.sql`) | An empty cost box was saved as 0, so an unknown cost counted as no cost and raised the ROI |
-| 27 Dec | A component's month is refused while its cost or its hours are empty (`routes/components.py`); the table still has `DEFAULT 0` for a row written outside the app | The audit against `AGENTS.md`: an empty box was saved as 0, as in item 163 but for components |
+| 27 Dec | A component's month is refused while its cost or its hours are empty (`routes/components.py`); the table still has `DEFAULT 0` for a row written outside the app (kept as a known limit, item 168) | The audit against `AGENTS.md`: an empty box was saved as 0, as in item 163 but for components |

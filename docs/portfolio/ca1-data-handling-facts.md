@@ -95,11 +95,12 @@ they used for training?"
 |---|---|---|
 | Make run history (full content, including A1's whole emails) | 30 days on this plan | Checked |
 | Make webhook logs | 3 days | Checked |
-| Run log, A1 log and feed Sheets | No limit set | Open |
+| Run log, A1 log and feed Sheets | 90 days, deleted by hand | Approved 1 January 2027 (item 172) |
+| App: orders and test groups | The project period plus 24 months | Approved 1 January 2027 (item 172) |
 | App: accepted shop batch | Only a row count is kept with the event; the orders themselves go to the app's tables | Checked |
 | App: refused batch | The content received, up to 20,000 characters | Checked |
-| App: events, actions, leavers | Events 90 days; actions the project period plus 24 months; leavers pseudonymised after 12 months | Approved 27 December (item 134); **not applied by the app yet** (item 172) |
-| Deletion | Nothing deletes old data automatically | Open |
+| App: events, actions, leavers | Events 90 days; actions the project period plus 24 months; leavers pseudonymised after 12 months | Approved 27 December (item 134); **not applied by the app**: manual procedure in `gdpr.md` (item 172) |
+| Deletion | Nothing deletes old data automatically | Accepted as a known limit, with a manual procedure (item 172) |
 
 ## 7 · What the messages carry
 
@@ -113,8 +114,7 @@ Item 126 accepted this for fictional data only.
 
 - [x] Two-step login on the Make account and the list of team members (item 24, 24 December 2026).
 - [x] Retention periods for events, actions and leavers (item 134, approved 27 December 2026).
-- [ ] Applying them, or declaring it as a limit (item 172); and how long to keep orders, test groups and the
-  Google Sheets logs, which item 134 did not cover.
+- [x] Orders, test groups and the Google Sheets, and applying the periods by hand as a known limit (item 172, 1 January 2027).
 - [ ] Make's answer on AI retention and training.
 - [ ] The model behind the "large" setting.
 - [x] Whether A3 and A4 should check the app's signature: not for this fictional demonstration; yes before real data

@@ -80,15 +80,51 @@ customer data is processed in this project.*
 | A user who leaves | Account deactivated on the day | Pseudonymised after 12 months — see below |
 | Outbound events | 90 days after delivery | Deleted — they are a delivery queue, not the record |
 | Automation event payloads | 90 days | Deleted; the `(source, external_id)` key is kept so an old redelivery still changes nothing |
-| Orders and test groups, with customer codes | Not proposed yet ❓ | — |
+| Orders and test groups, with customer codes | The project period plus 24 months, like the actions measured with them | Deleted by hand |
 | Intake form answers | 6 months if no work follows, as the form promises | Deleted by hand |
 | Make run history, including whole prospect emails | 30 days, set by the plan | Deleted by Make |
-| Run log, email-sorting log and shop-data feed (Google Sheets) | No limit set ❓ | — |
+| Run log, email-sorting log and shop-data feed (Google Sheets) | 90 days | Old rows deleted by hand |
 
-Carlos approved the first four periods on 27 December 2026 (to-do item 134). The
-rows marked ❓ are not decided. **Nothing in the app deletes or pseudonymises old
-data automatically today**: building it, or declaring it as a known limit, is
-item 172.
+Carlos approved the first four periods on 27 December 2026 (to-do item 134), and
+those for orders, test groups and the Google Sheets on 1 January 2027 (item 172).
+
+**Known limit: nothing in the app deletes or pseudonymises old data by itself.**
+Decided on 1 January 2027 (item 172): declare it and follow the manual procedure
+below, because all the data is fictional and nothing in the database was past its
+period that day. With real data, the clean-up would have to be built first.
+
+### Manual procedure
+
+Who does it and how often belongs in the governance policy (item 90). Make a backup
+first ([`deployment.md`](../deployment.md)), and delete backups older than the periods
+too: they hold the same data. `<id>` is the person's number in `users`.
+
+```sql
+PRAGMA foreign_keys = ON;
+
+-- Announcements delivered more than 90 days ago. Undelivered ones stay.
+DELETE FROM outbound_events
+WHERE delivered_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-90 days');
+
+-- Content of events received more than 90 days ago. The row and its key stay.
+UPDATE automation_events SET payload = '{}'
+WHERE received_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-90 days');
+
+-- A person who left more than 12 months ago.
+UPDATE users SET full_name = 'Former user #' || id,
+    email = 'former-user-' || id || '@example.invalid', is_active = 0
+WHERE id = <id>;
+```
+
+- Tried on a copy of the demo database on 1 January 2027: old delivered
+  announcements went, an undelivered one stayed, every event kept its key, and the
+  person's history rows stayed.
+- The app does not record the day a person leaves, so that date must be noted by hand.
+- Emptying an old alert also removes its text from a monthly report drafted later
+  for that month.
+- In Google Sheets, delete the rows older than 90 days by hand.
+- Orders and test groups reach their period two years after the project ends; no
+  steps are written for them yet.
 
 ## Erasure without breaking the audit trail
 
