@@ -42,7 +42,7 @@ For product v2. The pages for requirements 1 and 3 describe v2 (revised
 | 3 | Role-based access | ≥ 2 roles, enforced on the data | Consultant, lead, admin and service; a person may hold several; each person sees only their assigned clients (404 otherwise); only the named, independent lead signs off; automations limited to their own scope; record tables protected by database triggers | [`roles.md`](roles.md) |
 | 4 | Data flow diagram | Level 1, trust boundaries | 8 processes, 4 data stores, 4 external entities, 18 numbered flows, 14 crossing a boundary | [`dfd.md`](dfd.md) |
 | 5 | Threat analysis | STRIDE on every boundary-crossing flow | 32 threats, each with a mitigation and where it stands | [`stride.md`](stride.md) |
-| 6 | Data protection | Lawful basis, minimisation, retention, access | Three groups of people: the team, the stores' customers (a code on each order) and prospects. Erasure without breaking the audit trail. Retention periods still to be confirmed (item 134) | [`gdpr.md`](gdpr.md) |
+| 6 | Data protection | Lawful basis, minimisation, retention, access | Three groups of people: the team, the stores' customers (a code on each order) and prospects. Erasure without breaking the audit trail. Main retention periods approved (item 134); nothing applies them yet (item 172) | [`gdpr.md`](gdpr.md) |
 
 ## The submission checklist, mapped
 
@@ -51,20 +51,21 @@ For product v2. The pages for requirements 1 and 3 describe v2 (revised
 | Working app shared with the lecturer, test accounts for each role | Live URL in the root README (Session 10, 6 January; not online yet); one seeded account per role, credentials sent privately, never committed |
 | ERD | [`erd.md`](erd.md) |
 | Role table with where each rule is enforced | [`roles.md`](roles.md) |
-| Three or more automations, each with a successful test run | [`../portfolio/automation-strategy.md`](../portfolio/automation-strategy.md); a page each for A1 to A3 in `../portfolio/`, A4 and A5 not written up yet; test runs in the [evidence pack](../evidence/ca1/README.md) |
+| Three or more automations, each with a successful test run | [`../portfolio/automation-strategy.md`](../portfolio/automation-strategy.md); a page each for A1 to A3 in `../portfolio/`; all five are in the technical draft of the CA1 document; test runs in the [evidence pack](../evidence/ca1/README.md) |
 | Level-1 DFD | [`dfd.md`](dfd.md) |
 | STRIDE table with the mitigations actually built | [`stride.md`](stride.md) — the *Status* column is updated as each one is built and tested |
 | GDPR write-up | [`gdpr.md`](gdpr.md) |
 | Short demo video of the main user journey | Week 12: a consultant proposes an action for one client, its named lead approves it, the result is measured from the store's data, and the client's growth-system dashboard shows its ROI |
 
-## Honest status, 27 December
+## Honest status, 1 January 2027
 
 Built. The v2 application runs: 18 tables (`schema/002_v2.sql` to
 `007_action_costs.sql`), sign-in with roles, client dashboards, the action
 lifecycle in `lifecycle.py`, the ROI and measurement code in `roi.py` and
-`measure.py`, a signed API for the Make automations, and 755 passing tests. The
+`measure.py`, a signed API for the Make automations, and 758 passing tests. The
 five automations are built and tested in Make: A1, A3 and A4 are switched on;
 A2, A5 and the approval reminders (A4c) wait until the app has a fixed public
 address. Every page of this pack describes v2. The app runs in Docker on the
 laptop and the deployment has been rehearsed there, but it is not online yet.
-Still open: real-user evidence, and the retention periods (item 134).
+Still open: real-user evidence, and applying the approved retention periods or
+declaring that as a limit (item 172).

@@ -76,18 +76,19 @@ customer data is processed in this project.*
 
 | Data | Kept for | Then |
 |---|---|---|
-| Actions, history, targets, measurements | The project period plus 24 months ❓ | Archived; the record is the business's accounting trail |
-| A user who leaves | Account deactivated on the day | Pseudonymised after 12 months ❓ — see below |
-| Outbound events | 90 days after delivery ❓ | Deleted — they are a delivery queue, not the record |
-| Automation event payloads | 90 days ❓ | Deleted; the `(source, external_id)` key is kept so an old redelivery still changes nothing |
+| Actions, history, targets, measurements | The project period plus 24 months | Archived; the record is the business's accounting trail |
+| A user who leaves | Account deactivated on the day | Pseudonymised after 12 months — see below |
+| Outbound events | 90 days after delivery | Deleted — they are a delivery queue, not the record |
+| Automation event payloads | 90 days | Deleted; the `(source, external_id)` key is kept so an old redelivery still changes nothing |
 | Orders and test groups, with customer codes | Not proposed yet ❓ | — |
 | Intake form answers | 6 months if no work follows, as the form promises | Deleted by hand |
 | Make run history, including whole prospect emails | 30 days, set by the plan | Deleted by Make |
 | Run log, email-sorting log and shop-data feed (Google Sheets) | No limit set ❓ | — |
 
-❓ The periods are proposals, to be confirmed in the Week 11 governance
-document (to-do item 134). **Nothing in the app deletes or pseudonymises old data
-automatically today.**
+Carlos approved the first four periods on 27 December 2026 (to-do item 134). The
+rows marked ❓ are not decided. **Nothing in the app deletes or pseudonymises old
+data automatically today**: building it, or declaring it as a known limit, is
+item 172.
 
 ## Erasure without breaking the audit trail
 

@@ -303,8 +303,8 @@ Capture it while it is on screen. Reconstructing a screenshot in January is how 
 |---|---|---|---|---|
 | 1 · Reply to a new inquiry | Event-triggered | Week 4 | Week 4 | built; written up in [`automation-01.md`](automation-01.md) |
 | 2 · Shop data intake | Scheduled | Week 5 | Week 5 | built 16 Nov; written up in [`automation-02.md`](automation-02.md) |
-| 3 · Approval routing | Human approval | Week 7 | Week 7 | built (A4, A4c); not written up |
-| 4 · Monthly client report | Scheduled, AI | Week 8 / break | Week 11 | built (A5); not written up |
+| 3 · Approval routing | Human approval | Week 7 | Week 7 | built (A4, A4c); technical draft in the CA1 document |
+| 4 · Monthly client report | Scheduled, AI | Week 8 / break | Week 11 | built (A5); technical draft in the CA1 document |
 | Optional · Below-target alert | Event-triggered | after Week 7 | — | built 16 Nov (A3); written up in [`automation-03.md`](automation-03.md) |
 
 Four, not three. The brief's minimum is three of the three types; the fourth is the AI one, and the cheapest mark on the course: it reads a record that already exists.
