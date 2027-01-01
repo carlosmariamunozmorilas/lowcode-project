@@ -1,11 +1,9 @@
 # Week 10 · Block A — forum post
 
-**Status: NOT POSTED YET.** Written 15 December 2026, ready to post before the
-Session 10 live session (expected 6 January 2027; the course runs one week
-late). When it is posted, add the thread, date and time here and note any
-differences from this text, as in `week09-forum-posts.md`. Updated on 27
-December: answers 2 and 3 now describe the server Carlos chose on 20 December,
-not the container service of the first plan.
+**Status: posted** by Carlos on Friday 1 January 2027 at 22:14, as a reply in the
+thread "Output posting". The words are the ones below. Moodle shows the formatting
+marks as plain characters: a `#` before each heading and the backquotes around the
+two addresses.
 
 **How it was written:** drafted with Claude Code on 15 December at Carlos's
 request (Sheet item 83). The text below is the reworded version Carlos supplied on 1
@@ -24,7 +22,7 @@ posts were.
 - The AWS account (Free plan, $100 credits until 15 June 2027) and the
   `CCT-Monthly` budget at $10 are Sheet item 76.
 
-**To check before posting:**
+**Checked before posting:**
 
 - [x] The price and memory on the pricing page: $7 a month, 1 GB (27 December).
 - [x] Whether the Free plan's credits cover Lightsail: AWS's pages say yes
@@ -35,7 +33,7 @@ posts were.
 
 ---
 
-## Reply — final text, not posted yet
+## Reply — as posted
 
 Session 10
 
