@@ -1,0 +1,72 @@
+# Output of the checks of 1 January 2027 (see README.md)
+
+## Tests inside the container, in three parts
+304 passed in 6.67s
+exit 0
+228 passed in 38.75s
+exit 0
+227 passed in 33.88s
+exit 0
+
+## ruff check . and bandit -r . -x ./tests,./experiments -ll
+All checks passed!
+ruff exit 0
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.12.16
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/actions.py:234
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/actions.py:234
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/actions.py:235
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/actions.py:398
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/actions.py:450
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/admin.py:79
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/admin.py:79
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./routes/admin.py:80
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1782
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1782
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1783
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1785
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1786
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1862
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1868
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1872
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1880
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1885
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1885
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1886
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1889
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1900
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1907
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1913
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/build_metric_templates.py:1918
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/generate_shop_data.py:472
+[tester]	WARNING	nosec encountered (B608), but no failed test on file ./scripts/generate_shop_data.py:472
+Run started:2027-01-01 21:47:42.138375+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 7664
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 9
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 8
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 8
+Files skipped (0):
+bandit exit 0
+
+## Rows per table before "down", and after "down" and "up -d" (identical)
+before: {'action_history': 33, 'actions': 8, 'ad_spend': 920, 'assignments': 11152, 'automation_events': 94, 'client_assignments': 10, 'client_reports': 0, 'clients': 3, 'component_months': 5, 'components': 2, 'orders': 10068, 'outbound_events': 0, 'plan_template_tags': 84, 'plan_templates': 72, 'refunds': 517, 'sessions': 2392, 'user_roles': 9, 'users': 9} failed sign-ins: 1 integrity: ok
+after:  {'action_history': 33, 'actions': 8, 'ad_spend': 920, 'assignments': 11152, 'automation_events': 94, 'client_assignments': 10, 'client_reports': 0, 'clients': 3, 'component_months': 5, 'components': 2, 'orders': 10068, 'outbound_events': 0, 'plan_template_tags': 84, 'plan_templates': 72, 'refunds': 517, 'sessions': 2392, 'user_roles': 9, 'users': 9} failed sign-ins: 1 integrity: ok

@@ -25,3 +25,43 @@ folder. After the fix it is not in the image, and neither is `.env` or any datab
 
 **Not checked:** HTTPS and the production file (`docker-compose.prod.yml`), last rehearsed on 20 December
 ([`deployment.md`](../../deployment.md)).
+
+## Checked again after the rules audit, 1 January 2027 (item 165)
+
+*Run by Claude Code on this laptop: Docker 29.10.2, Docker Desktop 4.103.0, the code of `main` at `6dd9d30`.* Same method:
+a separate copy with an empty volume and made-up keys, deleted afterwards. It had no address of the Make automations.
+
+| Check | Result |
+|---|---|
+| Image | 210 MB, user `appuser`, no `.env`, database or private folder inside |
+| Tests inside the container | 759 pass (304 + 228 + 227, in three parts) |
+| Ruff and Bandit (`-ll`) | Clean; 0 High, 0 Medium |
+| Sign-in | Right password 200, wrong password 401 |
+| Pages | Portfolio, a client and an action 200; an action that does not exist 404 |
+| Data survives `down` and `up -d` | Yes: a new container, the same number of rows in all 18 tables, and the failed sign-in made just before |
+| API, good requests signed by each automation's user | 200 |
+| API, a badly written month (`2026-13`, `november`, `2026-1`) | 400, "month must look like 2026-10" |
+| API, a body that is not JSON, is a list or is empty | 400 with the reason |
+| API, unknown client, no permission, wrong key | 404, 403, 401 |
+| Server log | One line per refusal; no Python error |
+
+Output of the tests, tools and row counts: [`container-checks-2027-01-01.txt`](container-checks-2027-01-01.txt).
+
+### One controlled run of the real automations, 1 January 2027, 21:57 UTC
+
+With Carlos's yes, the same image ran on a copy of the local database with 31 December removed, behind a temporary public
+address. For the run, that address was written in the five steps of A2, A3 and A4c that call the app.
+
+| Automation | Expected | Result |
+|---|---|---|
+| A2 | Load 31 December for three stores | Three batches accepted (201). Orders, revenue, sessions, ad spend and refunds equal to the original day |
+| A3, started by the app three times | One alert, already recorded | No new alert and no email |
+| A4c | One reminder, for action 7 | One email, to the demonstration mailbox; Gmail's answer shows it in the inbox |
+
+45 Make operations in total, no errors, and no refusal in the app's log. The run ids and log rows are in
+[the facts about the automations' records, section 8](../ca1/audit-logging-facts.md). Afterwards the five steps were put back
+and read, A2 and A4c were switched off again, the address was closed and the copy was deleted.
+
+**Not run:** the real A5, because it would have drafted December's reports with paid AI and marked the month as done. Its copy
+ran the same day, against an app that already had the audit corrections, and stopped before the AI step. A4 was not run, and A1
+does not call the app. The link in the reminder email does not open: it uses the team variable, which holds an old address until deployment.
