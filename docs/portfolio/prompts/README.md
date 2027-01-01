@@ -75,7 +75,7 @@ Generated drafts, unedited: [`a5-drafts-2026-12-13.md`](../../evidence/ca1/a5-dr
 |---|---|---|
 | `eb25a1dce62c4abf992f3d54908187b4` (00:31) | Reports 1 to 3 | Rejected: only one day of November was loaded |
 | `8947119658fa45e88617f5661d372ff9` (01:24) | 3, not in the app | App answered 200 duplicate. The text is only in Make's history until about 12 January |
-| `b77b2d4b90f848348c6b33ca212f948a` (01:41) | Reports 4 to 6 | Full month. Still waiting for a person's review |
+| `b77b2d4b90f848348c6b33ca212f948a` (01:41) | Reports 4 to 6 | Full month. Corrected and approved on 1 January 2027 |
 | `d2f8da42dd414c16ab5878efb8466e06` (01:42) | Events 275 to 277 | Refused, 409: a report was already waiting |
 
 **What can be seen in the drafts (facts, for Carlos's review):**
