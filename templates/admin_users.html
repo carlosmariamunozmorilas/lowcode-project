@@ -17,12 +17,12 @@
 <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="grid">
-        <div><label for="full_name">Name</label><input type="text" id="full_name" name="full_name" required></div>
-        <div><label for="email">Email</label><input type="text" id="email" name="email" required></div>
+        <div><label for="full_name">Name</label><input type="text" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" required></div>
+        <div><label for="email">Email</label><input type="text" id="email" name="email" value="{{ form.get('email', '') }}" required></div>
         <div><label for="password">Password (12+ characters)</label><input type="password" id="password" name="password" minlength="12" required autocomplete="new-password"></div>
     </div>
-    <fieldset><legend>Roles</legend>{% for r in roles %}<label class="check"><input type="checkbox" name="roles" value="{{ r }}"> {{ r }}</label>{% endfor %}</fieldset>
-    <fieldset><legend>Clients</legend>{% for c in clients %}<label class="check"><input type="checkbox" name="clients" value="{{ c.id }}"> {{ c.name }}</label>{% endfor %}</fieldset>
+    <fieldset><legend>Roles</legend>{% for r in roles %}<label class="check"><input type="checkbox" name="roles" value="{{ r }}"{% if r in form.getlist('roles') %} checked{% endif %}> {{ r }}</label>{% endfor %}</fieldset>
+    <fieldset><legend>Clients</legend>{% for c in clients %}<label class="check"><input type="checkbox" name="clients" value="{{ c.id }}"{% if c.id|string in form.getlist('clients') %} checked{% endif %}> {{ c.name }}</label>{% endfor %}</fieldset>
     <button type="submit">Add person</button>
 </form>
 {% endblock %}

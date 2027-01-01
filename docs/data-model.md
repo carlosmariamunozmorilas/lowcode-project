@@ -578,3 +578,4 @@ random key (by design, since Week 3).
 | 21 Dec | A pilot's benefit is counted once also when the benefit key is empty (`routes/components.py`) | Checking Carlos's answer on shared pilots (item 39): two components without a key each counted the same €53 |
 | 21 Dec | The action form and the API refuse a date that does not exist | Checking Carlos's answer on dates (item 39): an invalid window date was saved and the action's page then failed |
 | 27 Dec | An action's costs are kept by kind and may be empty (`schema/007_action_costs.sql`) | An empty cost box was saved as 0, so an unknown cost counted as no cost and raised the ROI |
+| 27 Dec | A component's month is refused while its cost or its hours are empty (`routes/components.py`); the table still has `DEFAULT 0` for a row written outside the app | The audit against `AGENTS.md`: an empty box was saved as 0, as in item 163 but for components |

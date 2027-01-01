@@ -5,6 +5,7 @@ together with its action_history row in one transaction. Fields the workflow
 owns (status, measured result, decision) are never read from an edit form.
 """
 
+import math
 import sqlite3
 from dataclasses import replace
 from datetime import date
@@ -57,6 +58,7 @@ MONEY_FIELDS = (
 )
 INT_FIELDS = ("post_period_days",)
 DATE_FIELDS = ("window_start", "window_end")
+MAX_POST_PERIOD_DAYS = 3650  # ten years
 DISCIPLINES = (
     "ecommerce",
     "digital_marketing",
@@ -91,9 +93,10 @@ def get_action(action_id: int, *, write: bool = False) -> sqlite3.Row:
 
 
 def is_real_date(value: str) -> bool:
-    """A calendar date written YYYY-MM-DD; dates are compared as text, so no other form."""
+    """A date from 2000 to 2099 written YYYY-MM-DD; dates are compared as text, so no other
+    form. Measuring adds and subtracts days, which fails at the ends of the calendar."""
     try:
-        return date.fromisoformat(value).isoformat() == value
+        return date.fromisoformat(value).isoformat() == value and value.startswith("20")
     except ValueError:
         return False
 
@@ -124,6 +127,8 @@ def read_form(form) -> dict:
             raise FormError(f"{label} must be a finite number", name)
         if number < 0 and name != "expected_benefit_eur":
             raise FormError(f"{label} cannot be negative", name)
+        if name == "post_period_days" and number > MAX_POST_PERIOD_DAYS:
+            raise FormError(f"{label} must be {MAX_POST_PERIOD_DAYS} or fewer", name)
         values[name] = number
     if values.get("discipline") and values["discipline"] not in DISCIPLINES:
         raise FormError("unknown discipline", "discipline")
@@ -574,9 +579,12 @@ def close(action_id):
         incomplete = measured.incomplete
     elif action["benefit_type"] == "avoided_cost":
         try:
-            updates["measured_benefit_eur"] = float(form.get("measured_benefit_eur", ""))
+            typed = float(form.get("measured_benefit_eur", ""))  # nosemgrep: nan-injection
         except ValueError:
+            typed = math.nan
+        if not math.isfinite(typed):
             return refused(action_id, "an avoided cost needs the amount the invoices show")
+        updates["measured_benefit_eur"] = typed
         updates["confidence"] = "documented"
         updates["evidence_note"] = form.get("evidence_note", "").strip() or None
     invested = roi.action_investment(

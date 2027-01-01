@@ -63,7 +63,7 @@ A1 does not call the app, so it has no secret.
 | A2 Shop data | Order rows with a customer code such as `C-L04404`, dates, channel, revenue, costs | Nothing | Batch ids and the reason for a refusal | **Feed: the same order rows.** Log: batch id and result |
 | A3 Alerts | Client, flag text, consultants' email addresses | Nothing | Client name, action title, link | Flag id |
 | A4 and A4c Approvals | Names and email addresses of requester and reviewer, action title | Nothing | Names, action title, client name, decision note, link | Action id and status |
-| A5 Report draft | Monthly totals, client name, titles of closed actions | The same. **No orders and no customer codes** | Notice that a draft is waiting | Client, month and result |
+| A5 Report draft | Monthly totals, client name, titles of closed actions, texts of the month's alerts (they name actions and components) | The same. **No orders and no customer codes** | Notice that a draft is waiting | Client, month and result |
 
 Three points that matter for section 6:
 
@@ -98,7 +98,7 @@ they used for training?"
 | Run log, A1 log and feed Sheets | No limit set | Open |
 | App: accepted shop batch | Only a row count is kept with the event; the orders themselves go to the app's tables | Checked |
 | App: refused batch | The content received, up to 20,000 characters | Checked |
-| App: events, actions, leavers | Proposed in `gdpr.md`: 90 days, 24 months, 12 months | **Not decided (item 134)** |
+| App: events, actions, leavers | Events 90 days; actions the project period plus 24 months; leavers pseudonymised after 12 months | Approved 27 December (item 134); **not applied by the app yet** (item 172) |
 | Deletion | Nothing deletes old data automatically | Open |
 
 ## 7 · What the messages carry
@@ -112,7 +112,9 @@ Item 126 accepted this for fictional data only.
 ## 8 · Still open
 
 - [x] Two-step login on the Make account and the list of team members (item 24, 24 December 2026).
-- [ ] Retention periods (item 134).
+- [x] Retention periods for events, actions and leavers (item 134, approved 27 December 2026).
+- [ ] Applying them, or declaring it as a limit (item 172); and how long to keep orders, test groups and the
+  Google Sheets logs, which item 134 did not cover.
 - [ ] Make's answer on AI retention and training.
 - [ ] The model behind the "large" setting.
 - [x] Whether A3 and A4 should check the app's signature: not for this fictional demonstration; yes before real data

@@ -66,7 +66,7 @@ customer data is processed in this project.*
   the answer to a request also carries the decision note. Accepted because the data
   is fictional (to-do item 126; [`stride.md`](stride.md), T21). For real use the
   proposal is to send only the action number and a link.
-- The monthly report prompt gets monthly totals, the client's name and the titles of
+- The monthly report prompt gets monthly totals, the client's name, that month's alert texts and the titles of
   closed actions: no orders and no customer codes (T19).
 - The email-sorting prompt gets the subject and the first 2,000 characters of the
   message. Email addresses and phone numbers are masked in the message, but not in
@@ -76,18 +76,19 @@ customer data is processed in this project.*
 
 | Data | Kept for | Then |
 |---|---|---|
-| Actions, history, targets, measurements | The project period plus 24 months ❓ | Archived; the record is the business's accounting trail |
-| A user who leaves | Account deactivated on the day | Pseudonymised after 12 months ❓ — see below |
-| Outbound events | 90 days after delivery ❓ | Deleted — they are a delivery queue, not the record |
-| Automation event payloads | 90 days ❓ | Deleted; the `(source, external_id)` key is kept so an old redelivery still changes nothing |
+| Actions, history, targets, measurements | The project period plus 24 months | Archived; the record is the business's accounting trail |
+| A user who leaves | Account deactivated on the day | Pseudonymised after 12 months — see below |
+| Outbound events | 90 days after delivery | Deleted — they are a delivery queue, not the record |
+| Automation event payloads | 90 days | Deleted; the `(source, external_id)` key is kept so an old redelivery still changes nothing |
 | Orders and test groups, with customer codes | Not proposed yet ❓ | — |
 | Intake form answers | 6 months if no work follows, as the form promises | Deleted by hand |
 | Make run history, including whole prospect emails | 30 days, set by the plan | Deleted by Make |
 | Run log, email-sorting log and shop-data feed (Google Sheets) | No limit set ❓ | — |
 
-❓ The periods are proposals, to be confirmed in the Week 11 governance
-document (to-do item 134). **Nothing in the app deletes or pseudonymises old data
-automatically today.**
+Carlos approved the first four periods on 27 December 2026 (to-do item 134). The
+rows marked ❓ are not decided. **Nothing in the app deletes or pseudonymises old
+data automatically today**: building it, or declaring it as a known limit, is
+item 172.
 
 ## Erasure without breaking the audit trail
 
@@ -110,7 +111,7 @@ data-protection right.
 | Make (processor) | Prospects' emails, order rows with customer codes, and the names and email addresses of the staff it writes to |
 | Google (processor) | The emails in Gmail, the shop-data feed and logs in Sheets, and the intake form's answers |
 | Calendly (processor) | What a prospect types when booking a call |
-| AI provider, through Make (processor) | The masked prospect message, which can still hold a name; the report figures with the client's name and action titles |
+| AI provider, through Make (processor) | The masked prospect message, which can still hold a name; the report figures with the client's name, action titles and alert texts |
 
 These companies would be **processors**, and each would need a data-processing
 agreement before real data is used. Make's account is in its EU zone, but the text

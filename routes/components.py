@@ -6,6 +6,7 @@ components the app fills it in. An invoice month is recorded only by an
 assigned lead who neither requested nor owned the origin action.
 """
 
+import math
 import re
 import sqlite3
 
@@ -40,13 +41,34 @@ def get_component(component_id: int, *, write: bool = False):
     return component
 
 
-def number(form, name, default=0.0):
+MAX_COUNT = 1_000_000_000_000  # runs in one month; the same cap as the API's counts
+
+
+def number(form, name):
+    """The amount typed, or None when the box is empty: not known, never zero."""
     raw = form.get(name, "").strip()
     if raw == "":
-        return default
-    value = float(raw)
-    if value != value or value < 0 or value == float("inf"):
+        return None
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or value < 0:
         raise ValueError(f"{name.replace('_', ' ')} must be a number of zero or more")
+    return value
+
+
+def count(form, name):
+    """The whole number typed, or None when the box is empty."""
+    raw = form.get(name, "").strip()
+    if raw == "":
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        value = -1
+    if not 0 <= value <= MAX_COUNT:
+        raise ValueError(f"{name.replace('_', ' ')} must be a whole number of zero or more")
     return value
 
 
@@ -90,6 +112,7 @@ def show(component_id):
         rows=rows,
         origin=origin,
         may_invoice=may_invoice,
+        form=request.form,
     )
 
 
@@ -102,7 +125,7 @@ def record_month(component_id):
     month = form.get("month", "")
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
         flash("Refused: the month must look like 2026-10.", "error")
-        return redirect(url_for("components.show", component_id=component_id))
+        return show(component_id=component_id), 400
     origin = (
         conn.execute(
             "SELECT * FROM actions WHERE id = ?", (component["origin_action_id"],)
@@ -113,9 +136,13 @@ def record_month(component_id):
     try:
         cost = number(form, "operating_cost_eur")
         hours = number(form, "operating_hours")
-        runs = form.get("runs", type=int)
-        failed = form.get("failed_runs", type=int)
-        freed = number(form, "hours_freed", None)
+        if cost is None or hours is None:
+            raise ValueError(
+                "a month needs its operating cost and its hours; write 0 only if there was none"
+            )
+        runs = count(form, "runs")
+        failed = count(form, "failed_runs")
+        freed = number(form, "hours_freed")
         if component["measurement"] == "invoice":
             if not lifecycle.may_record_invoice_month(
                 actor(),
@@ -126,7 +153,7 @@ def record_month(component_id):
                     "an invoice month is recorded by an assigned lead who neither requested "
                     "nor owned the original action"
                 )
-            benefit, confidence = number(form, "measured_benefit_eur", None), "documented"
+            benefit, confidence = number(form, "measured_benefit_eur"), "documented"
             if benefit is None:
                 raise ValueError("an invoice month needs the amount the invoices show")
         else:
@@ -208,7 +235,8 @@ def record_month(component_id):
             )
         else:
             flash("Month recorded.", "success")
-    return redirect(url_for("components.show", component_id=component_id))
+        return redirect(url_for("components.show", component_id=component_id))
+    return show(component_id=component_id), 400
 
 
 @bp.route("/components/<int:component_id>/status", methods=["POST"])

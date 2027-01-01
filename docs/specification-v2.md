@@ -36,7 +36,7 @@ independently verified; and the rules already in `lifecycle.py` and `roi.py`.
 | Back end | Flask | 3.1.3, pinned (with Werkzeug 3.1.9) | Week 3 |
 | Templating | Jinja2 | 3.1.6 | Week 3 |
 | Data | SQLite, standard-library `sqlite3`, raw parameterised SQL, no ORM | file-based | Week 5 |
-| Data (prod) | PostgreSQL | 16, in Compose | Week 9 |
+| Data (prod) | The same SQLite file, on a Docker volume that outlives the container (PostgreSQL was planned and not used) | | Week 9 |
 | CSS | The project's own stylesheet, `static/style.css`, no framework and no build step (decided 26 December; Tailwind and Chart.js were planned and never added) | | Week 3 |
 | Tests and lint | pytest, Ruff | | Week 7 |
 | Security | Bandit · Semgrep · pip-audit | | Week 8 |
@@ -575,7 +575,7 @@ reviewer the action stays blocked. `lifecycle.User` becomes multi-role
 | GET | `/components/<id>` | assigned | month-by-month record |
 | POST | `/components/<id>/months` | assigned consultant | record a month (or a correction) |
 | POST | `/components/<id>/status` | named lead | keep, mark for review, or retire |
-| GET/POST | `/clients/<id>/reports/<month>` | assigned | review and send the drafted report |
+| GET/POST | `/clients/<id>/reports/<month>` | assigned; only a lead approves it for sending | review the drafted report |
 | GET/POST | `/admin/clients`, `/admin/users` | admin | set-up |
 | POST | `/admin/clients/<id>/active` | admin | deactivate or reactivate a client — never delete |
 | POST | `/api/events` | named automation + HMAC signature (§8) | automation writes: `shop_data`, `alerts`, `report_draft`; idempotent |
@@ -661,7 +661,7 @@ edits or deletes shop data.
   reason); it never goes straight from the automation to the client.
 - **Quality measures** from the stored reports: correction rate = sent with
   `was_corrected` ÷ reviewed; rejection rate = rejected ÷ reviewed; cost per
-  draft = Σ `generation_cost_eur` ÷ drafts. A draft that needs heavy correction
+  draft = Σ `generation_cost_eur` ÷ drafts whose cost is known. A draft that needs heavy correction
   counts as lower quality, not as a success because text was produced.
 - **Every sent report carries the label** *"AI-assisted report: drafted with AI
   assistance and reviewed by a person before it was sent."* — a product choice,
@@ -837,6 +837,8 @@ time; the spec keeps them so the design stays complete.
 63. The help page needs a sign-in, is linked from every page and explains the app's own words
 64. The help page says which areas of e-commerce the app does not cover
 65. An action's costs by kind: an empty one stays unknown, leaves the totals unknown and stops the review; 0 is no cost; advertising is refused when one channel is measured; upgrading an older database changes no total of a closed action (`tests/test_action_costs.py`)
+66. The project's own rules: a component's month with an empty cost or hours is refused; a number, date, month or signature the app cannot use is refused without a crash; a refused client, person or component month is explained and stays in the form (`tests/test_audit_rules.py`)
+67. Every rule in the database refuses bad data: each required field, each CHECK, each value that may not repeat, and each relationship both ways (a row pointing at nothing, and deleting a row others point at); a rule added or removed without its test is noticed (`tests/test_every_constraint.py`)
 
 ## 12 · Security surface — what Week 8 should find
 

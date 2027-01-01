@@ -36,7 +36,7 @@ def create(client, **changes):
 def test_a_client_number_must_be_finite(client, app_conn, field, value):
     login(client, ADMIN)
     page = create(client, name=f"Probe {field} {value}", **{field: value})
-    assert page.status_code == 200
+    assert page.status_code == 400
     assert "must be a finite number" in page.get_data(as_text=True)
     saved = app_conn.execute(
         "SELECT COUNT(*) FROM clients WHERE name = ?", (f"Probe {field} {value}",)

@@ -80,4 +80,4 @@ run id. It was not investigated. A1's 8 runs match its 8 rows.
 ## 7 · Open, for Carlos
 
 - ❓ Whether to close any of these gaps in Make or accept them as known limits.
-- ❓ How long to keep the log rows: item 134.
+- ❓ How long to keep the log rows: not covered by the periods approved in item 134; see item 172.

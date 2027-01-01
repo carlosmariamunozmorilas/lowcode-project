@@ -899,7 +899,8 @@ def report_quality(conn: sqlite3.Connection, client_id: int | None = None) -> di
                    SUM(status <> 'draft') AS reviewed,
                    SUM(status = 'sent' AND was_corrected = 1) AS corrected,
                    SUM(status = 'rejected') AS rejected,
-                   COALESCE(SUM(generation_cost_eur), 0) AS cost
+                   AVG(generation_cost_eur) AS cost_per_draft,
+                   COUNT(*) - COUNT(generation_cost_eur) AS without_cost
             FROM client_reports {where}""",  # noqa: S608  # nosec B608
         params,
     ).fetchone()
@@ -908,7 +909,9 @@ def report_quality(conn: sqlite3.Connection, client_id: int | None = None) -> di
         "reports_drafted": row["drafts"],
         "correction_rate": (row["corrected"] or 0) / reviewed if reviewed else None,
         "rejection_rate": (row["rejected"] or 0) / reviewed if reviewed else None,
-        "cost_per_draft": row["cost"] / row["drafts"] if row["drafts"] else None,
+        # Over the drafts whose cost is known: a missing cost is never zero.
+        "cost_per_draft": row["cost_per_draft"],
+        "drafts_without_cost": row["without_cost"],
     }
 
 

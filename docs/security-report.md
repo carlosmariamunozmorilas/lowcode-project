@@ -1,4 +1,4 @@
-# Security report — MarketingOps v2
+# Security report — Scaling v2
 
 Session 8, security scanning. Baseline scanned **9 December 2026** on branch
 `docs/session-08-security` (base commit `c188e44`, the same code as `main`).

@@ -6,17 +6,18 @@ accessibility review and the limitations section are Carlos's to write: the brie
 
 ## 1 · Testing (item 101)
 
-**443 tests pass**, run with `python -m pytest` on 27 December 2026. Growth: 90 (2 November), 158
-(2 December), 311 (20 December), 443 (27 December). Test functions by file; one function can run as several tests:
+**758 tests pass**, run with `python -m pytest` on 1 January 2027. Growth: 90 (2 November), 158
+(2 December), 311 (20 December), 758 (1 January). The last jump is mostly one file, `test_every_constraint.py`: 7 functions that run 271 times,
+once or more per database rule. Test functions by file; one function can run as several tests:
 
 | Area | Files in `tests/` | Functions |
 |---|---|---|
 | Rules of an action and its costs | `test_lifecycle.py` 23, `test_action_costs.py` 16 | 39 |
 | Measuring results | `test_measure.py` | 30 |
 | Growth action plan and paid ads | `test_action_plan.py` 27, `test_paid_ads.py` 7 | 34 |
-| Pages, roles and forms | `test_app.py` 31, `test_interface.py` 12, `test_action_form_defaults.py` 9, `test_admin_numbers.py` 2 | 54 |
+| Pages, roles and forms | `test_app.py` 31, `test_interface.py` 12, `test_action_form_defaults.py` 9, `test_admin_numbers.py` 2, `test_audit_rules.py` 17 | 71 |
 | The signed API and automations | `test_automation_api.py` 21, `test_api.py` 11, `test_api_bad_input.py` 4, `test_webhook_addresses.py` 4 | 40 |
-| Database rules | `test_schema.py` 16, `test_constraints.py` 11 | 27 |
+| Database rules | `test_schema.py` 16, `test_constraints.py` 11, `test_every_constraint.py` 7 | 34 |
 | Sign-in | `test_login_limits.py` 8, `test_login_redirect.py` 1, `test_secure_cookie.py` 1 | 10 |
 | Data and scripts | `test_ad_delivery.py` 11, `test_generator.py` 6, `test_export_feed.py` 2, `test_metric_templates_checks.py` 2, `test_load_feed.py` 1 | 22 |
 
@@ -31,13 +32,14 @@ accessibility review and the limitations section are Carlos's to write: the brie
 - **Nothing runs the tests automatically.** The repository has no GitHub Actions workflow. They are run
   on the laptop before each change is merged.
 
-**Defects:** 26 in [`week07-bugs.md`](../week07-bugs.md): 10 found by extra checks or the second AI
-reviewer, 7 by running the app, 4 by tests, 3 in Make and 2 in design.
+**Defects:** 38 in [`week07-bugs.md`](../week07-bugs.md): 12 found by the audit against the project's own
+rules, 10 by extra checks or the second AI reviewer, 7 by running the app, 4 by tests, 3 in Make and 2 in design.
 
 ## 2 · Privacy, credentials and secrets (item 102)
 
 - What personal data there is, on what basis, for how long and who sees it: [`gdpr.md`](../design/gdpr.md).
-  All of it is fictional. Retention periods are still proposals (item 134).
+  All of it is fictional. The retention periods were approved on 27 December (item 134), but
+  nothing in the app applies them yet (item 172).
 - What reaches Make and the AI provider: [data handling facts](../portfolio/ca1-data-handling-facts.md).
 - Secrets come from the environment or a `.env` file that Git ignores. [`.env.example`](../../.env.example)
   has names and no values. Where each key lives: [automation strategy](../portfolio/automation-strategy.md).

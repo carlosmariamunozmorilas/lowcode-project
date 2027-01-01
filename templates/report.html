@@ -38,5 +38,5 @@
 <ul>{% for r in history if r.status == 'rejected' %}<li>Rejected by {{ r.reviewer }}: {{ r.rejection_reason }}</li>{% endfor %}</ul>
 {% endif %}
 <h3>Report quality, all months</h3>
-<p>{{ quality.reports_drafted }} drafts · correction rate {{ quality.correction_rate|pct(0) }} · rejection rate {{ quality.rejection_rate|pct(0) }} · cost per draft {{ quality.cost_per_draft|eur(2) }}</p>
+<p>{{ quality.reports_drafted }} drafts · correction rate {{ quality.correction_rate|pct(0) }} · rejection rate {{ quality.rejection_rate|pct(0) }} · cost per draft {{ quality.cost_per_draft|eur(2) }}{% if quality.drafts_without_cost %} ({{ quality.drafts_without_cost }} without a known cost){% endif %}</p>
 {% endblock %}

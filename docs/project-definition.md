@@ -107,7 +107,7 @@ Anything not listed as in scope is out, and these in particular:
 
 ## 2 · The portfolio — the 40%
 
-Four automations, each documented as `docs/portfolio/automation-0N.md` with: the business problem (who does it, how often, how long it takes), an architecture diagram, the tools and trigger type, the verbatim prompts, screenshots of it running, and honest answers to the three failure questions. Detail in `docs/portfolio/portfolio-plan.md`.
+Four automations, each documented as `docs/portfolio/automation-0N.md` with: the business problem (who does it, how often, how long it takes), an architecture diagram, the tools and trigger type, the verbatim prompts, screenshots of it running, and honest answers to the three failure questions. Detail in `docs/portfolio/portfolio-plan.md`. *(This section is the v1 plan. Five were built for v2: `docs/portfolio/automation-strategy.md`.)*
 
 **Built in Make** (recommended by the course: free tier allows multi-step scenarios and 1,000 operations; Zapier's free tier caps at two steps).
 
