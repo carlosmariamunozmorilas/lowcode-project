@@ -110,6 +110,51 @@
       ]
     },
     {
+      "id": 96,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "from": "drive",
+        "mode": "select",
+        "values": {
+          "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+          "1": "A4c reminders",
+          "2": "1 · read waiting actions",
+          "3": "CHECKED",
+          "4": "{{length(1.data.actions)}} actions waiting",
+          "5": "{{var.scenario.executionId}}"
+        },
+        "sheetId": "runs",
+        "spreadsheetId": "REDACTED_SHEET_ID",
+        "includesHeaders": true,
+        "insertDataOption": "INSERT_ROWS",
+        "useColumnHeaders": false,
+        "valueInputOption": "RAW",
+        "insertUnformatted": false
+      },
+      "metadata": {
+        "designer": {
+          "name": "1b · Log: checked (item 91)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 97,
+          "module": "builtin:Resume",
+          "version": 1,
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "name": "Log failed: carry on"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 2,
       "module": "builtin:BasicFeeder",
       "version": 1,

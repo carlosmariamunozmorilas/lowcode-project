@@ -87,7 +87,7 @@ plan template still takes the plan's own values. The tests and the fix were writ
   strings (S608), 2 binding to all interfaces, 3 hard-coded passwords, 2 `urlopen`, 2 non-secure
   `random`, 1 `raise` without `from`. ✍️ *The triage is the Lab 1 work.*
 - **On 27 December:** 437 tests passed before the rules audit and Ruff reported nothing. On 1 January 2027,
-  with the audit's own tests, 758 pass. The facts for the ✍️ parts, with
+  with the audit's own tests, 759 pass. The facts for the ✍️ parts, with
   what happened to each kind of finding, are in
   [`facts-2026-12-27.md`](evidence/session07/facts-2026-12-27.md).
 

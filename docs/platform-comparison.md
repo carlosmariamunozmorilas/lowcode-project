@@ -26,7 +26,7 @@ them and change often; recheck before submitting.*
 |---|---|---|---|---|
 | Can the app's logic leave the platform? | Yes: it is ordinary Python in a Git repository | **No code export** *(third-party guides)*. Bubble's own ownership page says its source code would be released only if Bubble shut down | Not stated on the pricing page | Not stated on the pricing page |
 | Can the data leave? | Yes: one SQLite file, standard SQL | Yes: CSV, JSON or NDJSON export, and a generated REST API | Spreadsheets can be a data source; export not stated on the pricing page | Dataverse is Microsoft's database; export not covered here |
-| Testing | 758 automated tests on 1 January 2027, run by hand before each merge (`python -m pytest`) | Not covered here | Not covered here | Not covered here |
+| Testing | 759 automated tests on 1 January 2027, run by hand before each merge (`python -m pytest`) | Not covered here | Not covered here | Not covered here |
 | Version history and review | Git commits and pull requests (38 so far), readable by the marker | Not covered here | Not covered here | Not covered here |
 | Who can maintain it | Anyone who reads Python and SQL | Bubble editors on the plan (2 on Growth, 5 on Team) | Team members on the plan | People with Power Apps licences in the organisation |
 | What scaling costs | A bigger server; SQLite allows one writer at a time, so heavy concurrent use would need PostgreSQL (the course's planned path) | More workload units: a higher tier or pay-as-you-go | More credits or a higher tier | One licence per additional user |

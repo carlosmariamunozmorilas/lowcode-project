@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1290" width="1500" height="1290" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
-<!-- Figure 1 of the CA1 document: A1 as configured in Make on 19 December 2026. Edit this file to change it. -->
+<!-- Figure 1 of the CA1 document: A1 as configured in Make on 1 January 2027. Edit this file to change it. -->
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
 <rect width="1500" height="1290" fill="#fff"/>
-<text font-size="28" x="750" y="46">P1 · Enquiry triage | A1</text><text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<text font-size="28" x="750" y="46">P1 · Enquiry triage | A1</text><text font-size="28" x="750" y="80">Configured routes · 1 January 2027</text>
 <rect x="240" y="110" width="480" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="480.0" y="148">Email → Make mailhook</text>
 <text font-size="23" x="480.0" y="178">Safe fields + automatic-mail filter</text>
@@ -58,7 +58,7 @@
 <text font-size="23" x="270.0" y="898">Only if HTTP 200 + no messages:</text>
 <text font-size="23" x="270.0" y="928">Gmail reply to the sender</text>
 <path d="M270 950V1006" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
-<text font-size="19" x="282" y="985" text-anchor="start">reply sent</text>
+<text font-size="19" x="282" y="985" text-anchor="start">log “reply sent”</text>
 <rect x="560" y="960" width="540" height="90" rx="26" fill="#fdeaea" stroke="#b23b36" stroke-width="2"/>
 <text font-size="23" x="830.0" y="998">Reply error: fallback Gmail notice</text>
 <text font-size="23" x="830.0" y="1028">→ rollback, run marked as failed</text>

@@ -39,9 +39,9 @@ emails are fictional. Times are UTC.
 - [`a1-classifier-results-2026-12-13.csv`](a1-classifier-results-2026-12-13.csv): the 20-email test, explained in the
   [prompt record](../../portfolio/prompts/README.md).
 - [`a5-drafts-2026-12-13.md`](a5-drafts-2026-12-13.md): nine generated drafts, unedited.
-- [`audit-logging-facts.md`](audit-logging-facts.md): what each automation records, and what leaves no trace (item 91).
-- [`scenario-exports/`](scenario-exports/README.md): the six scenarios as exported from Make on 27 December, cleaned.
-- [`img/`](img/): 50 screenshots, listed in section 6, and the diagrams of Figures 2 to 4. 35 screenshots are Figures 5 to 39 of the CA1 document. Not in it: the older
+- [`audit-logging-facts.md`](audit-logging-facts.md): what each automation records, and what leaves no trace, with the changes and tests of 1 January 2027 (item 91).
+- [`scenario-exports/`](scenario-exports/README.md): the six scenarios as exported from Make on 27 December, cleaned, with the log steps added on 1 January.
+- [`img/`](img/): 50 screenshots, listed in section 6, and the diagrams of Figures 1 to 4. 35 screenshots are Figures 5 to 39 of the CA1 document. Not in it: the older
   `a1-scenario.jpg` to `a5-scenario.jpg`, taken before the fixes, the three `…-team-warnings-received.jpg` of A2 to A5, and six more of A1 (`a1-new-enquiry-team-notice`, `a1-repeat-enquiry-run`, `a1-intake-form`, `a1-form-confirmation`, `a1-form-notice` and `a1-booking-page`).
 
 ## 1 · P1, inbound emails (A1)
@@ -124,7 +124,7 @@ shop data loaded later.
 | Draft again after rejection | Full November | New drafts | **Failed:** the app answered 200 duplicate, nothing was saved, and the log said `DRAFT SAVED` | `8947119658fa45e88617f5661d372ff9` | Complete |
 | The same, after the fix | Full November | 3 new drafts | 3 saved, 201 | `b77b2d4b90f848348c6b33ca212f948a`, reports 4 to 6 | Complete |
 | Report already waiting | Run again | No second draft, no email | 3 refused, 409, `ALREADY THERE`. The AI was called when it should not have been | `d2f8da42dd414c16ab5878efb8466e06`, events 275 to 277 | Complete |
-| Already drafted, after the second fix | Run again | No AI call | 5 operations, no AI call. This run writes no log row | `06476e7acaab41b5870722e38f27b66a` | Complete |
+| Already drafted, after the second fix | Run again | No AI call | 5 operations, no AI call. This run wrote no log row; since 1 January each run leaves a `CHECKED` row | `06476e7acaab41b5870722e38f27b66a` | Complete |
 | Final version | One store already drafted, one normal, one with the figures cut short, one with a missing day (fictional data) | Skip, draft, warning, skip | As expected | `5660551383044fa5af50c8abec1a535e` | Complete |
 
 **Sixteen tests, 19 December, on a copy of A5:** [the full table](a5-failure-tests-2026-12-19.md), with the check of the numbers in the drafts. Handled well:
@@ -160,7 +160,7 @@ Make, no screenshot.
 - [x] Screenshot of each email E1 to E8 in the inbox: `e1-…-received.jpg` to `e8-…-received.jpg`.
 - [x] Screenshot of these Make runs, opened: `a3ce5a2d…`, `398a83f9…`, `f9fdadbb…`, `b1916dc5…`, `fda4a87d…`, `b77b2d4b…`, `a0b144d7…`, `f0f763e5…`.
 - [x] Screenshots of the six scenarios: `a1-scenario.jpg` to `a5-scenario.jpg`. All six changed later that day:
-  `a1-scenario-after-fixes.jpg` to `a5-scenario-after-fixes.jpg` are the current ones (Figures 23 to 28). In the last five the steps
+  `a1-scenario-after-fixes.jpg` to `a5-scenario-after-fixes.jpg` show them as they were from then until 1 January 2027, when one log step was added to each except A4 (Figures 23 to 28). In the last five the steps
   were spread out on screen so that none covers another; that layout was not saved in Make.
 - [x] Actions 7 and 8 in the application.
 - [x] The automatic reply of 19 December, as received in spam: `e9-new-enquiry-reply-in-spam.jpg` (Figure 38).

@@ -38,7 +38,8 @@ flowchart LR
     APP1[(App: batch accepted)] -->|outbox, ids only:<br/>data.loaded, client_id| W[1 · Make webhook]
     W --> P[2 · Path to read]
     P --> G[3 · App: what deserves an alert?<br/>signed GET /api/alerts]
-    G --> I[4 · One flag at a time]
+    G --> G2[3b · Run log: checked]
+    G2 --> I[4 · One flag at a time]
     I --> J[5 · Alert record, JSON built by Make]
     J --> S[6 · Record it in the app<br/>signed POST /api/events]
     S --> R{7 · App's answer}
@@ -68,6 +69,7 @@ second time the same flag is sent, the app answers 200 instead of 201 and no ema
 | 1 | Custom webhook | Receives the app's announcement: the event name and `client_id`, nothing else |
 | 2 | Set variable | The path `/api/alerts?client_id=…` (the signature covers path and query) |
 | 3 | HTTP GET `/api/alerts` | Signed with the alert automation's own secret |
+| 3b | Google Sheets add row | One `CHECKED` row per run: how many flags the client has (since 1 January 2027). If it fails, the run carries on |
 | 4 | Iterator | One flag at a time |
 | 5 | Create JSON | The alert record; Make escapes the text, so a store or component name cannot break the JSON |
 | 6 | HTTP POST `/api/events` | Signed; does not stop on an HTTP error, so the router can read the answer |

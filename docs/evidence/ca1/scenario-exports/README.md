@@ -3,6 +3,10 @@
 **To-do item 155.** The six scenarios, exported with Make's *Export blueprint* on 27 December 2026 and then cleaned.
 Compiled by Claude Code. None of the scenarios had been edited since 19 December.
 
+**Changed on 1 January 2027 (item 91).** A1 got the step `8b · Log: reply sent`; A2, A3, A4c and A5 got `1b` or `3b · Log: checked`, each
+with its error route. These steps were added to the five files from the configuration read in Make that day; the files were not
+exported again, so the new steps have no screen position. A4 did not change.
+
 | Process | File | Scenario in Make | Scenario ID | State on 27 December |
 |---|---|---|---|---|
 | P1 Inbound emails | [`a1-reply-to-inquiry`](a1-reply-to-inquiry.blueprint.json) | A1 | 10104840 | Active |

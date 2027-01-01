@@ -25,7 +25,7 @@ make a decision a person should make.*
 | G1 | **Fresh, trusted data** | Each store's orders, sessions and ad spend arrive daily; a batch that misses its control totals is rejected whole and someone is told |
 | G2 | **Nothing slips** | A component below target, a test whose window ended, an action waiting for approval or a report waiting for review is noticed within a day |
 | G3 | **People decide, on the record** | Approvals and report sign-off happen signed in to the app, by the named person; Make only routes and chases |
-| G4 | **The system watches itself** | Every run and every failure is logged in one place, and a silent stop is noticed |
+| G4 | **The system watches itself** | Every run that reaches the app leaves a row in a log, and a failure is emailed to the team or, if the scenario cannot start, to the owner by Make |
 
 *Scaling's own Make scenarios are agency plumbing, not components of a client's
 growth system: `components` and `component_months` belong to a client, so these
@@ -37,8 +37,8 @@ scenarios' runs and costs are tracked in the run log, not in the app's ROI.*
 2. **Only through the signed API.** `X-Automation` + `X-Signature` (HMAC-SHA256), one secret and one scope per automation. A POST signs its body; a GET signs its path and query. No automation touches the database.
 3. **Doorbells, not deliveries.** The app announces changes with ids only; Make reads what it needs back over a signed `GET`.
 4. **Idempotent.** Every write carries an `external_id`; firing twice changes nothing.
-5. **Fail visibly.** Every scenario has an error route that writes to the run log and emails the team. Nothing stops silently.
-   *Checked 27 December 2026: not fully true yet. The gaps are in [what the automations record](../evidence/ca1/audit-logging-facts.md).*
+5. **Fail visibly.** The main steps of every scenario have an error route that emails the team; A2 to A5 also write it to the run log.
+   *Reworded on 1 January 2027, after the check of 27 December. Known limits: a log row that cannot be written, and a few steps with no error route. They are in [what the automations record](../evidence/ca1/audit-logging-facts.md).*
 
 ---
 
@@ -124,12 +124,12 @@ the limits below, and the risk is recorded as a limitation. Moving them is the n
 
 | # | Automation | Trigger | Systems | Brief requirement | Status |
 |---|---|---|---|---|---|
-| **A1** | Reply to a new inquiry | Mailhook | Gmail, AI (classify), Google Sheets | CA1: AI step + branching | **Built, active**. Error routes on the AI, log, search, reply and team notices since 19 Dec |
-| **A2** | Daily shop-data intake | Schedule 06:00 | Google Sheets, app | CA2: **scheduled** | Built, **tested since 13 Dec**, inactive until the app has a fixed address. Error route on the Sheet since 19 Dec |
-| **A3** | Below-target / window-ended alert | App event `data.loaded` | app, Gmail | CA2: **event-triggered** | Built, **tested since 13 Dec**, active. Error route on the alert email since 19 Dec |
+| **A1** | Reply to a new inquiry | Mailhook | Gmail, AI (classify), Google Sheets | CA1: AI step + branching | **Built, active**. Error routes on the AI, log, search, reply and team notices since 19 Dec. Logs the reply it sent since 1 Jan |
+| **A2** | Daily shop-data intake | Schedule 06:00 | Google Sheets, app | CA2: **scheduled** | Built, **tested since 13 Dec**, inactive until the app has a fixed address. Error route on the Sheet since 19 Dec. One `CHECKED` row per run since 1 Jan |
+| **A3** | Below-target / window-ended alert | App event `data.loaded` | app, Gmail | CA2: **event-triggered** | Built, **tested since 13 Dec**, active. Error route on the alert email since 19 Dec. One `CHECKED` row per run since 1 Jan |
 | **A4** | Approval routing: ask the reviewer, tell the requester | App events `action.review_requested`, `action.approved`, `action.rejected` | app, Gmail | CA2: **human approval** | Built, **tested since 13 Dec**, active. Error routes on both emails since 19 Dec |
-| **A4c** | Approval reminders | Schedule weekdays 09:00 | app, Gmail | part of A4 | Built, **tested since 13 Dec**, inactive. Error route on the reminder since 19 Dec |
-| **A5** | Monthly AI client report draft | Schedule day 1, 07:00 | app, AI, Make data store, Gmail | CA1: second AI step | Built, **tested since 13 Dec**, inactive. Check that the figures arrived whole, and warnings for a failed save or email, since 19 Dec |
+| **A4c** | Approval reminders | Schedule weekdays 09:00 | app, Gmail | part of A4 | Built, **tested since 13 Dec**, inactive. Error route on the reminder since 19 Dec. One `CHECKED` row per run since 1 Jan |
+| **A5** | Monthly AI client report draft | Schedule day 1, 07:00 | app, AI, Make data store, Gmail | CA1: second AI step | Built, **tested since 13 Dec**, inactive. Check that the figures arrived whole, and warnings for a failed save or email, since 19 Dec. One `CHECKED` row per run since 1 Jan |
 
 ### One paragraph each
 

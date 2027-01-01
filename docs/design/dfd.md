@@ -161,6 +161,7 @@ on 20 December 2026 (Claude Code, read only; nothing was changed).
 
   No person's name, email address or customer code was found in the 348 rows
   logged so far. A refusal can also copy the start of an unexpected answer, such as an error
-  page.
+  page. Since 1 January 2027 each run of A2, A3, A4c and A5 also logs a count, such as
+  `3 stores, 0 days to load`.
 - **F8, who can open the feed Sheet:** only its owner, Carlos. The same is true
   of the run log and of A1's log.

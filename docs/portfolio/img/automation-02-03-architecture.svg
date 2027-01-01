@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1650" width="1500" height="1650" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
-<!-- Figure 2 of the CA1 document: A2 and A3 as configured in Make on 19 December 2026. Edit this file to change it. -->
+<!-- Figure 2 of the CA1 document: A2 and A3 as configured in Make on 1 January 2027. Edit this file to change it. -->
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
 <rect width="1500" height="1650" fill="#fff"/>
 <text font-size="28" x="750" y="46">P2 · Daily shop-data intake and alerts | A2 + A3</text>
-<text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<text font-size="28" x="750" y="80">Configured routes · 1 January 2027</text>
 <text font-size="24" x="60" y="130" text-anchor="start">A2 · every day at 06:00</text>
 <rect x="120" y="150" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="400.0" y="188">Ask the app which days each store</text>
@@ -14,7 +14,7 @@
 <text font-size="23" x="1180.0" y="188">Log + fallback Gmail to the team</text>
 <text font-size="23" x="1180.0" y="218">→ rollback, run marked as failed</text>
 <path d="M400 240V286" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
-<text font-size="19" x="412" y="270" text-anchor="start">one store and one day at a time</text>
+<text font-size="19" x="412" y="270" text-anchor="start">log CHECKED; one store and one day at a time</text>
 <rect x="120" y="290" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="400.0" y="328">Google Sheets: find that day&#x27;s</text>
 <text font-size="23" x="400.0" y="358">export row; build the batch</text>
@@ -58,7 +58,7 @@
 <text font-size="23" x="1180.0" y="928">Log + fallback Gmail to the team</text>
 <text font-size="23" x="1180.0" y="958">→ rollback, run marked as failed</text>
 <path d="M400 980V1026" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
-<text font-size="19" x="412" y="1010" text-anchor="start">one alert at a time</text>
+<text font-size="19" x="412" y="1010" text-anchor="start">log CHECKED; one alert at a time</text>
 <rect x="120" y="1030" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="400.0" y="1068">Record the alert in the app</text>
 <text font-size="23" x="400.0" y="1098">(signed)</text>

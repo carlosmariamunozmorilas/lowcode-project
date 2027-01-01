@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1655" width="1500" height="1655" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
-<!-- Figure 4 of the CA1 document: A5 as configured in Make on 19 December 2026. Edit this file to change it. -->
+<!-- Figure 4 of the CA1 document: A5 as configured in Make on 1 January 2027. Edit this file to change it. -->
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
 <rect width="1500" height="1655" fill="#fff"/>
 <text font-size="28" x="750" y="46">P4 · Monthly report drafts | A5</text>
-<text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<text font-size="28" x="750" y="80">Configured routes · 1 January 2027</text>
 <rect x="120" y="110" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="400" y="148">Day 1 of each month, 07:00: ask the</text>
 <text font-size="23" x="400" y="178">app for its active stores</text>
@@ -13,13 +13,13 @@
 <text font-size="23" x="1180" y="148">Log + fallback Gmail to the team</text>
 <text font-size="23" x="1180" y="178">→ rollback, run marked as failed</text>
 <path d="M400 200V246" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
-<text font-size="19" x="412" y="230" text-anchor="start">one store at a time</text>
+<text font-size="19" x="412" y="230" text-anchor="start">log CHECKED; one store at a time</text>
 <path d="M400 250L600 295L400 340L200 295Z" fill="#fff0cc" stroke="#5b768c" stroke-width="2"/><text font-size="23" x="400" y="303">Drafted already?</text>
 <path d="M600 295H896" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
 <text font-size="19" x="618" y="285" text-anchor="start">yes (Make data store)</text>
 <rect x="900" y="250" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="1180" y="288">Skip the store</text>
-<text font-size="23" x="1180" y="318">No AI call, no log row</text>
+<text font-size="23" x="1180" y="318">No AI call, no row of its own</text>
 <path d="M400 340V386" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
 <text font-size="19" x="412" y="370" text-anchor="start">no</text>
 <rect x="120" y="390" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>

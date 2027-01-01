@@ -47,7 +47,8 @@ faster. A fixed run at 06:00 loads yesterday before anyone opens the dashboard.
 ```mermaid
 flowchart LR
     T([Every day 06:00]) --> A1[1 · App: which day does<br/>each store need next?<br/>signed GET /api/clients]
-    A1 --> A2[2 · One store at a time]
+    A1 --> A1b[1b · Run log: checked]
+    A1b --> A2[2 · One store at a time]
     A2 --> F{Store is behind?}
     F -->|no| X([next store])
     F -->|yes| A3[3 · One missing day at a time,<br/>oldest first, max 31]
@@ -72,7 +73,7 @@ day (decided 4 November). Since 19 December the app asks from the first missing 
 back, so a refused day is asked for again even when later days were loaded. An accepted batch puts a `data.loaded` announcement in the app's outbox,
 which starts automation 3.
 
-The same picture for A2 and A3 together, as configured on 19 December, is Figure 2 of the CA1
+The same picture for A2 and A3 together, as configured on 1 January 2027, is Figure 2 of the CA1
 document: [`automation-02-03-architecture.svg`](img/automation-02-03-architecture.svg).
 
 ## 3 · The build
@@ -80,6 +81,7 @@ document: [`automation-02-03-architecture.svg`](img/automation-02-03-architectur
 | # | Module | What it does |
 |---|---|---|
 | 1 | HTTP GET `/api/clients` | Signed request (header `X-Automation: shop_intake`, HMAC-SHA256 of the path) |
+| 1b | Google Sheets add row | One `CHECKED` row per run: stores and days to load (since 1 January 2027). If it fails, the run carries on |
 | 2 | Iterator | One store at a time |
 | 3 | Repeater, filter "store is behind" | One missing day at a time, oldest first |
 | 4 | Set variable | The day to load |

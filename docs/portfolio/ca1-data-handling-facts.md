@@ -59,7 +59,7 @@ A1 does not call the app, so it has no secret.
 
 | Automation | Passes through Make | Sent to the AI | Sent by email | Kept in the Sheets |
 |---|---|---|---|---|
-| A1 Email sorting | The whole email: name, address, headers, text | Subject (not masked) and first 2,000 characters of the body, with addresses and phone numbers masked. **Names are not masked** | Reply to the sender. The team notice carries sender name, address and subject | Time, label, planned action, run id |
+| A1 Email sorting | The whole email: name, address, headers, text | Subject (not masked) and first 2,000 characters of the body, with addresses and phone numbers masked. **Names are not masked** | Reply to the sender. The team notice carries sender name, address and subject | Time, label, planned action or `reply sent`, run id |
 | A2 Shop data | Order rows with a customer code such as `C-L04404`, dates, channel, revenue, costs | Nothing | Batch ids and the reason for a refusal | **Feed: the same order rows.** Log: batch id and result |
 | A3 Alerts | Client, flag text, consultants' email addresses | Nothing | Client name, action title, link | Flag id |
 | A4 and A4c Approvals | Names and email addresses of requester and reviewer, action title | Nothing | Names, action title, client name, decision note, link | Action id and status |
