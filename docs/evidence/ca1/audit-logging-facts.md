@@ -4,7 +4,8 @@
 why the present state is acceptable or not, is Carlos's to decide and write.
 
 **Updated on 1 January 2027.** Carlos decided to close points 2, 5 and 6 of section 3 and to accept points 3 and 4 as
-known limits. The new steps are in the real A1, A2, A3, A4c and A5 since that day; they were tested on copies (section 8).
+known limits. The new steps are in the real A1, A2, A3, A4c and A5 since that day; they were tested on copies, and then
+A2, A3 and A4c ran once for real (section 8).
 
 **How it was checked on 27 December.** Read only; nothing was changed or run in Make. Sources: the six
 [exported scenarios](scenario-exports/README.md), Make's list of runs, and the two log Sheets, all read on 27 December.
@@ -114,4 +115,16 @@ date was set to 15 December and no reminder was due. Rows are in the test tabs o
 - The two A1 runs repeat a fictional inquiry of 19 December with Make's *replay*. For the second, the search phrase was changed
   so that it found no earlier reply, and then put back.
 - **Not tested:** the error route of the new step in A1, A3, A4c and A5 (same design as A2's), and whether the two A1 emails
-  reached an inbox. The real scenarios were not run after the change: their steps were read back and compared with the copies.
+  reached an inbox.
+
+**The real A2, A3 and A4c, 21:57 UTC the same day (item 165).** Run once against a copy of the local database with 31 December
+removed. All runs ended as a success, and the run log got exactly the ten rows below. The real A1 and A5 have not run since the
+change.
+
+| Automation | Rows in the run log | Run |
+|---|---|---|
+| A2 | `CHECKED`, "3 stores, 3 days to load"; three `accepted` | `3599fbf4f1be4943b82a2fff436002fb` |
+| A3, Luna Home | `CHECKED`, "client 1: 0 flags" | `c9165e1ed3c44ff9a071571468c5dd09` |
+| A3, Brote Cosmetics | `CHECKED`, "client 2: 0 flags" | `7bcb3ce0f6e14a80bfdbf1a9637abf00` |
+| A3, Roble Muebles | `CHECKED`, "client 3: 1 flags"; `KNOWN`, no email | `21645109765f4aa3bbea383bc4c16016` |
+| A4c | `CHECKED`, "1 actions waiting"; `REMINDED`, action 7 | `54111f46f65e4e07813e6093bfc1561e` |
