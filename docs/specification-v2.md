@@ -837,7 +837,7 @@ time; the spec keeps them so the design stays complete.
 63. The help page needs a sign-in, is linked from every page and explains the app's own words
 64. The help page says which areas of e-commerce the app does not cover
 65. An action's costs by kind: an empty one stays unknown, leaves the totals unknown and stops the review; 0 is no cost; advertising is refused when one channel is measured; upgrading an older database changes no total of a closed action (`tests/test_action_costs.py`)
-66. The project's own rules: a component's month with an empty cost or hours is refused; a number, date, month or signature the app cannot use is refused without a crash; a refused client or person is explained and stays in the form (`tests/test_audit_rules.py`)
+66. The project's own rules: a component's month with an empty cost or hours is refused; a number, date, month or signature the app cannot use is refused without a crash; a refused client, person or component month is explained and stays in the form (`tests/test_audit_rules.py`)
 67. Every rule in the database refuses bad data: each required field, each CHECK, each value that may not repeat, and each relationship both ways (a row pointing at nothing, and deleting a row others point at); a rule added or removed without its test is noticed (`tests/test_every_constraint.py`)
 
 ## 12 · Security surface — what Week 8 should find

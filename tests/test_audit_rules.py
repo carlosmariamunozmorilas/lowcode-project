@@ -191,3 +191,28 @@ def test_an_avoided_cost_must_be_a_real_amount(client, app_conn, value):
     post(client, f"/actions/{action}/close", form)
     row = app_conn.execute("SELECT status FROM actions WHERE id = ?", (action,)).fetchone()
     assert row["status"] == "approved"
+
+
+@pytest.mark.parametrize(
+    "changes, reason",
+    [
+        ({"operating_cost_eur": ""}, "write 0 only if there was none"),
+        ({"month": "June"}, "the month must look like 2026-10"),
+        ({"runs": "-1"}, "runs must be a whole number of zero or more"),
+    ],
+)
+def test_a_refused_month_is_explained_and_stays_in_the_form(
+    client, app_conn, component, changes, reason
+):
+    login(client, LEAD_A)
+    form = {"month": "2026-06", "operating_cost_eur": "12.5", "operating_hours": "3",
+            "runs": "40", "failed_runs": "2", "hours_freed": "6.5", "supersedes_id": "7",
+            **changes}
+    page = post(client, f"/components/{component}/months", form)
+    text = page.get_data(as_text=True)
+    assert page.status_code == 400
+    assert reason in text
+    for name, value in form.items():
+        box = text.split(f'name="{name}"')[1].split(">")[0]
+        assert f'value="{value}"' in box
+    assert months(app_conn) == 0

@@ -112,6 +112,7 @@ def show(component_id):
         rows=rows,
         origin=origin,
         may_invoice=may_invoice,
+        form=request.form,
     )
 
 
@@ -124,7 +125,7 @@ def record_month(component_id):
     month = form.get("month", "")
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
         flash("Refused: the month must look like 2026-10.", "error")
-        return redirect(url_for("components.show", component_id=component_id))
+        return show(component_id=component_id), 400
     origin = (
         conn.execute(
             "SELECT * FROM actions WHERE id = ?", (component["origin_action_id"],)
@@ -234,7 +235,8 @@ def record_month(component_id):
             )
         else:
             flash("Month recorded.", "success")
-    return redirect(url_for("components.show", component_id=component_id))
+        return redirect(url_for("components.show", component_id=component_id))
+    return show(component_id=component_id), 400
 
 
 @bp.route("/components/<int:component_id>/status", methods=["POST"])

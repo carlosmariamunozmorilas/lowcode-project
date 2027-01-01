@@ -35,14 +35,14 @@
         <p class="small">An invoice month is recorded by an assigned lead who neither requested nor owned the original action.</p>
     {% endif %}
     <div class="grid">
-        <div><label for="month">Month</label><input type="text" id="month" name="month" placeholder="2026-11"></div>
-        <div><label for="operating_cost_eur">Operating cost (€)</label><input type="number" step="0.01" min="0" id="operating_cost_eur" name="operating_cost_eur" required></div>
-        <div><label for="operating_hours">Operating hours</label><input type="number" step="0.5" min="0" id="operating_hours" name="operating_hours" required></div>
-        {% if component.measurement == 'invoice' %}<div><label for="measured_benefit_eur">Avoided cost shown by the invoices (€)</label><input type="number" step="0.01" min="0" id="measured_benefit_eur" name="measured_benefit_eur"></div>{% endif %}
-        <div><label for="runs">Runs</label><input type="number" min="0" id="runs" name="runs"></div>
-        <div><label for="failed_runs">Failed runs</label><input type="number" min="0" id="failed_runs" name="failed_runs"></div>
-        <div><label for="hours_freed">Hours freed (capacity)</label><input type="number" step="0.5" min="0" id="hours_freed" name="hours_freed"></div>
-        <div><label for="supersedes_id">Corrects row # (optional)</label><input type="number" min="1" id="supersedes_id" name="supersedes_id"></div>
+        <div><label for="month">Month</label><input type="text" id="month" name="month" value="{{ form.get('month', '') }}" placeholder="2026-11"></div>
+        <div><label for="operating_cost_eur">Operating cost (€)</label><input type="number" step="0.01" min="0" id="operating_cost_eur" name="operating_cost_eur" value="{{ form.get('operating_cost_eur', '') }}" required></div>
+        <div><label for="operating_hours">Operating hours</label><input type="number" step="0.5" min="0" id="operating_hours" name="operating_hours" value="{{ form.get('operating_hours', '') }}" required></div>
+        {% if component.measurement == 'invoice' %}<div><label for="measured_benefit_eur">Avoided cost shown by the invoices (€)</label><input type="number" step="0.01" min="0" id="measured_benefit_eur" name="measured_benefit_eur" value="{{ form.get('measured_benefit_eur', '') }}"></div>{% endif %}
+        <div><label for="runs">Runs</label><input type="number" min="0" id="runs" name="runs" value="{{ form.get('runs', '') }}"></div>
+        <div><label for="failed_runs">Failed runs</label><input type="number" min="0" id="failed_runs" name="failed_runs" value="{{ form.get('failed_runs', '') }}"></div>
+        <div><label for="hours_freed">Hours freed (capacity)</label><input type="number" step="0.5" min="0" id="hours_freed" name="hours_freed" value="{{ form.get('hours_freed', '') }}"></div>
+        <div><label for="supersedes_id">Corrects row # (optional)</label><input type="number" min="1" id="supersedes_id" name="supersedes_id" value="{{ form.get('supersedes_id', '') }}"></div>
     </div>
     {% if component.measurement != 'invoice' %}<p class="small">The benefit is computed by the app ({{ component.measurement|label }}); it cannot be typed.</p>{% endif %}
     <p class="small">Write 0 only if there was no cost or no hours.</p>

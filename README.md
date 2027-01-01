@@ -180,7 +180,7 @@ As of 27 December 2026.
 - **The application is built and runs on a laptop**, directly or in Docker:
   sign-in with roles, stores, plan library, action plan, the action lifecycle,
   components, client reports, loading a store's data, and the signed API.
-- **755 automated tests pass.** They are run by hand; nothing runs them on GitHub.
+- **758 automated tests pass.** They are run by hand; nothing runs them on GitHub.
 - **The five automations are built and tested in Make.** The inquiry reply, the
   alert and the approval routing are switched on; the data intake, the approval
   reminders and the monthly report wait until the app has a fixed public address.
