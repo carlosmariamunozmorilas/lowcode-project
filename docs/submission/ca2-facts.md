@@ -38,8 +38,8 @@ rules, 10 by extra checks or the second AI reviewer, 7 by running the app, 4 by 
 ## 2 · Privacy, credentials and secrets (item 102)
 
 - What personal data there is, on what basis, for how long and who sees it: [`gdpr.md`](../design/gdpr.md).
-  All of it is fictional. The retention periods were approved on 27 December (item 134), but
-  nothing in the app applies them yet (item 172).
+  All of it is fictional. The retention periods are approved (items 134 and 172). Nothing in the
+  app applies them: they are a known limit with a manual procedure.
 - What reaches Make and the AI provider: [data handling facts](../portfolio/ca1-data-handling-facts.md).
 - Secrets come from the environment or a `.env` file that Git ignores. [`.env.example`](../../.env.example)
   has names and no values. Where each key lives: [automation strategy](../portfolio/automation-strategy.md).

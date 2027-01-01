@@ -42,7 +42,7 @@ For product v2. The pages for requirements 1 and 3 describe v2 (revised
 | 3 | Role-based access | ≥ 2 roles, enforced on the data | Consultant, lead, admin and service; a person may hold several; each person sees only their assigned clients (404 otherwise); only the named, independent lead signs off; automations limited to their own scope; record tables protected by database triggers | [`roles.md`](roles.md) |
 | 4 | Data flow diagram | Level 1, trust boundaries | 8 processes, 4 data stores, 4 external entities, 18 numbered flows, 14 crossing a boundary | [`dfd.md`](dfd.md) |
 | 5 | Threat analysis | STRIDE on every boundary-crossing flow | 32 threats, each with a mitigation and where it stands | [`stride.md`](stride.md) |
-| 6 | Data protection | Lawful basis, minimisation, retention, access | Three groups of people: the team, the stores' customers (a code on each order) and prospects. Erasure without breaking the audit trail. Main retention periods approved (item 134); nothing applies them yet (item 172) | [`gdpr.md`](gdpr.md) |
+| 6 | Data protection | Lawful basis, minimisation, retention, access | Three groups of people: the team, the stores' customers (a code on each order) and prospects. Erasure without breaking the audit trail. Retention periods approved (items 134 and 172), applied by hand: a known limit | [`gdpr.md`](gdpr.md) |
 
 ## The submission checklist, mapped
 
@@ -67,5 +67,5 @@ five automations are built and tested in Make: A1, A3 and A4 are switched on;
 A2, A5 and the approval reminders (A4c) wait until the app has a fixed public
 address. Every page of this pack describes v2. The app runs in Docker on the
 laptop and the deployment has been rehearsed there, but it is not online yet.
-Still open: real-user evidence, and applying the approved retention periods or
-declaring that as a limit (item 172).
+Still open: real-user evidence. Known limit: the retention periods are applied by
+hand (item 172).
