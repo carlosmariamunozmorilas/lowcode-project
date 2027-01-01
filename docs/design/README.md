@@ -62,7 +62,7 @@ For product v2. The pages for requirements 1 and 3 describe v2 (revised
 Built. The v2 application runs: 18 tables (`schema/002_v2.sql` to
 `007_action_costs.sql`), sign-in with roles, client dashboards, the action
 lifecycle in `lifecycle.py`, the ROI and measurement code in `roi.py` and
-`measure.py`, a signed API for the Make automations, and 758 passing tests. The
+`measure.py`, a signed API for the Make automations, and 759 passing tests. The
 five automations are built and tested in Make: A1, A3 and A4 are switched on;
 A2, A5 and the approval reminders (A4c) wait until the app has a fixed public
 address. Every page of this pack describes v2. The app runs in Docker on the

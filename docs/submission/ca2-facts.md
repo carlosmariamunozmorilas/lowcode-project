@@ -6,8 +6,8 @@ accessibility review and the limitations section are Carlos's to write: the brie
 
 ## 1 · Testing (item 101)
 
-**758 tests pass**, run with `python -m pytest` on 1 January 2027. Growth: 90 (2 November), 158
-(2 December), 311 (20 December), 758 (1 January). The last jump is mostly one file, `test_every_constraint.py`: 7 functions that run 271 times,
+**759 tests pass**, run with `python -m pytest` on 1 January 2027. Growth: 90 (2 November), 158
+(2 December), 311 (20 December), 759 (1 January). The last jump is mostly one file, `test_every_constraint.py`: 7 functions that run 271 times,
 once or more per database rule. Test functions by file; one function can run as several tests:
 
 | Area | Files in `tests/` | Functions |
@@ -16,7 +16,7 @@ once or more per database rule. Test functions by file; one function can run as 
 | Measuring results | `test_measure.py` | 30 |
 | Growth action plan and paid ads | `test_action_plan.py` 27, `test_paid_ads.py` 7 | 34 |
 | Pages, roles and forms | `test_app.py` 31, `test_interface.py` 12, `test_action_form_defaults.py` 9, `test_admin_numbers.py` 2, `test_audit_rules.py` 17 | 71 |
-| The signed API and automations | `test_automation_api.py` 21, `test_api.py` 11, `test_api_bad_input.py` 4, `test_webhook_addresses.py` 4 | 40 |
+| The signed API and automations | `test_automation_api.py` 21, `test_api.py` 12, `test_api_bad_input.py` 4, `test_webhook_addresses.py` 4 | 41 |
 | Database rules | `test_schema.py` 16, `test_constraints.py` 11, `test_every_constraint.py` 7 | 34 |
 | Sign-in | `test_login_limits.py` 8, `test_login_redirect.py` 1, `test_secure_cookie.py` 1 | 10 |
 | Data and scripts | `test_ad_delivery.py` 11, `test_generator.py` 6, `test_export_feed.py` 2, `test_metric_templates_checks.py` 2, `test_load_feed.py` 1 | 22 |
@@ -49,7 +49,7 @@ rules, 10 by extra checks or the second AI reviewer, 7 by running the app, 4 by 
 | Question after an incident | Can the app answer it? | Where |
 |---|---|---|
 | Who created, assigned, sent, approved, rejected, cancelled or closed an action, and when? | **Yes.** The database refuses to change or delete these rows | `action_history` |
-| Which data load or event arrived, and was it refused? | **Yes**, with the reason | `automation_events` |
+| Which data load or event arrived, and was it refused? | **Yes**, with the reason | `automation_events`; calls refused before that, such as a wrong signature, in the server log since 1 January |
 | Was an announcement delivered to Make? | **Yes**, the delivery time | `outbound_events` |
 | Who approved or rejected a monthly report? | **Yes** | `client_reports` |
 | Who edited the figures of an action before review, and what were they before? | **No.** An edit replaces the old value and leaves no history row | `routes/actions.py`, `edit()` |
@@ -57,7 +57,7 @@ rules, 10 by extra checks or the second AI reviewer, 7 by running the app, 4 by 
 | Who signed in, when, and from where? | **No.** Only the current count of failed attempts and the end of a lock. Carlos's decision, 27 December; criterion C6 is expected to be partly met | `users` |
 
 **Monitoring today:** nothing checks by itself that the app answers, and there is no alert. The app's own log
-holds only a few warnings. CloudTrail starts when the app is deployed.
+holds a few warnings and every refused API call. CloudTrail starts when the app is deployed.
 
 ## 4 · Licences and ownership
 

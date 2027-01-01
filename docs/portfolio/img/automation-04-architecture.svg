@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1470" width="1500" height="1470" font-family="DejaVu Sans, Verdana, sans-serif" text-anchor="middle">
-<!-- Figure 3 of the CA1 document: A4 and A4c as configured in Make on 19 December 2026. Edit this file to change it. -->
+<!-- Figure 3 of the CA1 document: A4 and A4c as configured in Make on 1 January 2027. Edit this file to change it. -->
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4c667d"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b23b36"/></marker></defs>
 <rect width="1500" height="1470" fill="#fff"/>
 <text font-size="28" x="750" y="46">P3 · Action approvals and reminders | A4 + A4c</text>
-<text font-size="28" x="750" y="80">Configured routes · 19 December 2026</text>
+<text font-size="28" x="750" y="80">Configured routes · 1 January 2027</text>
 <text font-size="24" x="60" y="130" text-anchor="start">A4 · on each action event</text>
 <rect x="120" y="150" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="400" y="188">The app announces an action event</text>
@@ -62,7 +62,7 @@
 <text font-size="23" x="1180" y="1078">Log + fallback Gmail to the team</text>
 <text font-size="23" x="1180" y="1108">→ rollback, run marked as failed</text>
 <path d="M400 1130V1176" fill="none" stroke="#4c667d" stroke-width="2" marker-end="url(#a)"/>
-<text font-size="19" x="412" y="1160" text-anchor="start">one action at a time; none = no email</text>
+<text font-size="19" x="412" y="1160" text-anchor="start">log CHECKED; one action at a time; none = no email</text>
 <rect x="120" y="1180" width="560" height="90" rx="26" fill="#f0f5fc" stroke="#5b768c" stroke-width="2"/>
 <text font-size="23" x="400" y="1218">Remind the named reviewer by email</text>
 <text font-size="23" x="400" y="1248">then log REMINDED</text>

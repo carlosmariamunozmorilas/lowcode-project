@@ -239,7 +239,7 @@ no real figures.
 ## Where it stands
 
 **Built, tested, and not online yet** (27 December 2026). The application runs on
-a laptop, directly or in Docker, and 758 automated tests pass. The five
+a laptop, directly or in Docker, and 759 automated tests pass. The five
 automations have been tested in Make. The design the course brief asks for —
 data model, roles, data flows, threats and data protection — is in
 [`design/`](design/README.md). Still to do: put it on a public server

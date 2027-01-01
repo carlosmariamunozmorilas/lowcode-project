@@ -445,6 +445,46 @@
               ]
             },
             {
+              "id": 22,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 0
+              },
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\"; \"UTC\")}}",
+                  "1": "{{9.label}}",
+                  "2": "reply sent",
+                  "3": "{{var.scenario.executionId}}"
+                },
+                "sheetId": "Untitled",
+                "spreadsheetId": "REDACTED_SHEET_ID",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "name": "8b · Log: reply sent (item 91)"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 23,
+                  "module": "builtin:Resume",
+                  "version": 1,
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "name": "Log failed: carry on"
+                    }
+                  }
+                }
+              ]
+            },
+            {
               "id": 5,
               "module": "google-email:sendAnEmail",
               "version": 4,

@@ -79,6 +79,16 @@ def signed_message() -> bytes:
 
 @bp.errorhandler(Refused)
 def refused(error: Refused):
+    # These refusals reach no table, so the server log is their only trace. %r and the cut
+    # keep a sender from forging log lines or filling the log.
+    current_app.logger.warning(
+        "API refused %s %s from %.100r: %s %.200r",
+        request.method,
+        request.path,
+        request.headers.get("X-Automation", ""),
+        error.status,
+        error.reason,
+    )
     return jsonify({"status": "refused", "reason": error.reason}), error.status
 
 

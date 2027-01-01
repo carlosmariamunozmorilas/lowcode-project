@@ -68,7 +68,8 @@ flowchart LR
     Q --> F2{Filter<br/>found?}
     F2 -->|yes| X2([stop])
     F2 -->|no| S[8 · Send the reply<br/>in the same thread]
-    S --> T[9 · Tell the team<br/>follow up personally]
+    S --> LS[8b · Log: reply sent]
+    LS --> T[9 · Tell the team<br/>follow up personally]
     S -.->|error| E[E · Team: reply by hand<br/>run marked as failed]
     AI -.->|AI error| O([label = other<br/>the run carries on])
     AI -.->|log error| EL[E · Team: the missing row<br/>the run carries on]
@@ -114,7 +115,8 @@ inactive. The mailhook's address is **kept out of this public repository**:
 anyone who has it can make the scenario send mail (see *Spoofing* below).
 
 The table is the 4 November build, numbered as it was then. The AI, log and router steps came on 13 December and the
-other error routes on 19 December: the diagram above has today's numbers.
+other error routes on 19 December, and step 8b, which logs that the reply was sent, on 1 January 2027: the diagram above has
+today's numbers.
 
 | # | Make module | Does |
 |---|---|---|
@@ -332,6 +334,7 @@ Your answer (one word from the list):
 Step 4 keeps only `a–z` and `_` from the answer and maps anything not on the
 list to `other`. Step 5 logs the date, the label, the planned action and the
 Make run id to a Google Sheet, with no address, name, subject or message text.
+Since 1 January 2027 step 8b adds a second row, `reply sent`, after an automatic reply.
 
 The AI step was approved on 14 November ("Yes, build it", 20:03) and built the
 same evening; the session hit its usage limit at 20:15, before this page was
