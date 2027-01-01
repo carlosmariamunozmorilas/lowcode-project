@@ -28,7 +28,9 @@ posts were.
 - [x] The price and memory on the pricing page: $7 a month, 1 GB (27 December).
 - [x] Whether the Free plan's credits cover Lightsail: AWS's pages say yes
       (`deployment.md`, section 2); not checked in the account itself.
-- [ ] Write the ✍️ sentence in answer 3.
+- [x] The plan after the course, in answer 3: Carlos decided on 1 January 2027 to
+      shut the server down once the marks are in. Claude Code wrote the sentence and its
+      reasons; Carlos confirms them by posting.
 
 ---
 
@@ -70,6 +72,6 @@ server with 1 GB of memory, at $7 a month, which runs the same container and kee
 the file on its own disk. It bills by the hour from the moment it exists, whether anyone uses it or not, so I will create
 it shortly before I need it, not weeks ahead. My account has a $10 monthly cost
 budget, so the alert will tell me if anything costs more than expected.
-✍️ *[Carlos: what you will do after the course: tear it down after the
-presentation / after the marks, or keep it running as a portfolio piece and
-for how long, and why.]*
+After the course I will shut the server down, but only once I have my marks, so
+that it stops costing money and there is nothing left online to maintain. I will
+delete it, not just stop it, because a stopped server is still billed.
