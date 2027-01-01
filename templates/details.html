@@ -40,7 +40,7 @@
         <tr><td>Hours freed <span class="muted">(capacity — never money)</span></td><td class="num">{{ quality.hours_freed|num(1) }}</td></tr>
         <tr><td>Open alerts</td><td class="num">{{ quality.open_alerts }}</td></tr>
         <tr><td>Reports drafted · correction rate · rejection rate · cost per draft</td>
-            <td class="num">{{ quality.reports_drafted }} · {{ quality.correction_rate|pct(0) }} · {{ quality.rejection_rate|pct(0) }} · {{ quality.cost_per_draft|eur(2) }}</td></tr>
+            <td class="num">{{ quality.reports_drafted }} · {{ quality.correction_rate|pct(0) }} · {{ quality.rejection_rate|pct(0) }} · {{ quality.cost_per_draft|eur(2) }}{% if quality.drafts_without_cost %} ({{ quality.drafts_without_cost }} without a known cost){% endif %}</td></tr>
     </table>
 </section>
 <section>

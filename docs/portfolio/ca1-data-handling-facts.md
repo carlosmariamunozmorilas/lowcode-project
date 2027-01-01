@@ -63,7 +63,7 @@ A1 does not call the app, so it has no secret.
 | A2 Shop data | Order rows with a customer code such as `C-L04404`, dates, channel, revenue, costs | Nothing | Batch ids and the reason for a refusal | **Feed: the same order rows.** Log: batch id and result |
 | A3 Alerts | Client, flag text, consultants' email addresses | Nothing | Client name, action title, link | Flag id |
 | A4 and A4c Approvals | Names and email addresses of requester and reviewer, action title | Nothing | Names, action title, client name, decision note, link | Action id and status |
-| A5 Report draft | Monthly totals, client name, titles of closed actions | The same. **No orders and no customer codes** | Notice that a draft is waiting | Client, month and result |
+| A5 Report draft | Monthly totals, client name, titles of closed actions, texts of the month's alerts (they name actions and components) | The same. **No orders and no customer codes** | Notice that a draft is waiting | Client, month and result |
 
 Three points that matter for section 6:
 

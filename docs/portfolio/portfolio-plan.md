@@ -1,5 +1,21 @@
 # Workflow automation portfolio — the 40%
 
+> **This is the plan, kept as the record. It is not how things stand today.** Five
+> automations were built, not four: the below-target alert, optional here, became A3.
+> What each one does now and its state are in
+> [`automation-strategy.md`](automation-strategy.md). The numbers changed too:
+>
+> | In this plan | As built in Make | State on 27 December 2026 |
+> |---|---|---|
+> | 1 · Reply to a new inquiry | A1, with an AI step that sorts the email (the plan had none) | switched on |
+> | 2 · Shop data intake | A2 | tested, off until the app has a fixed address |
+> | Optional · Below-target alert | A3 | switched on |
+> | 3 · Approval routing | A4, and A4c for the reminders | A4 switched on; A4c tested, off |
+> | 4 · Monthly client report | A5 | tested, off |
+>
+> The steps, routes and module tables below are the design of early November. The routes
+> in use are in [`specification-v2.md`](../specification-v2.md), section 8.
+
 Plan for the four automations. Re-aimed on 22 October at the ROI layer,
 re-mapped on 27 October to the project brief — which requires **one scheduled
 automation, one triggered by an event and one with a human approval step** —
@@ -281,12 +297,14 @@ Capture it while it is on screen. Reconstructing a screenshot in January is how 
 
 ## Schedule
 
+*"Built" and "Written up" are the planned weeks; "Status" is 27 December.*
+
 | | Brief type | Built | Written up | Status |
 |---|---|---|---|---|
-| 1 · Reply to a new inquiry | Event-triggered | Week 4 | Week 4 | designed 4 Nov |
-| 2 · Shop data intake | Scheduled | Week 5 | Week 5 | |
-| 3 · Approval routing | Human approval | Week 7 | Week 7 | |
-| 4 · Monthly client report | Scheduled, AI | Week 8 / break | Week 11 | |
-| Optional · Below-target alert | Event-triggered | after Week 7 | — | |
+| 1 · Reply to a new inquiry | Event-triggered | Week 4 | Week 4 | built; written up in [`automation-01.md`](automation-01.md) |
+| 2 · Shop data intake | Scheduled | Week 5 | Week 5 | built 16 Nov; written up in [`automation-02.md`](automation-02.md) |
+| 3 · Approval routing | Human approval | Week 7 | Week 7 | built (A4, A4c); not written up |
+| 4 · Monthly client report | Scheduled, AI | Week 8 / break | Week 11 | built (A5); not written up |
+| Optional · Below-target alert | Event-triggered | after Week 7 | — | built 16 Nov (A3); written up in [`automation-03.md`](automation-03.md) |
 
 Four, not three. The brief's minimum is three of the three types; the fourth is the AI one, and the cheapest mark on the course: it reads a record that already exists.

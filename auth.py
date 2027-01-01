@@ -99,7 +99,7 @@ def check_csrf() -> None:
         return
     sent = request.form.get("csrf_token", "")
     expected = session.get("csrf", "")
-    if not expected or not hmac.compare_digest(sent, expected):
+    if not expected or not hmac.compare_digest(sent.encode(), expected.encode()):
         abort(400, "The form expired or did not come from this app. Reload and try again.")
 
 

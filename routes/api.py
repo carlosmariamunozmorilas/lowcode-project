@@ -16,6 +16,7 @@ import hashlib
 import hmac
 import json
 import math
+import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
@@ -63,7 +64,7 @@ def authenticate() -> tuple[sqlite3.Row, dict]:
     if user is None or secret is None or name not in AUTOMATION_SCOPES:
         raise Refused(401, "unknown automation")
     expected = hmac.new(secret.encode(), signed_message(), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, signature):
+    if not hmac.compare_digest(expected.encode(), signature.encode()):
         raise Refused(401, "bad signature")
     return user, AUTOMATION_SCOPES[name]
 
@@ -79,6 +80,11 @@ def signed_message() -> bytes:
 @bp.errorhandler(Refused)
 def refused(error: Refused):
     return jsonify({"status": "refused", "reason": error.reason}), error.status
+
+
+@bp.errorhandler(OverflowError)
+def number_too_large(error: OverflowError):
+    return refused(Refused(400, "a number or date is out of range"))
 
 
 def finite(value, name: str, *, minimum: float = 0.0) -> float:
@@ -435,13 +441,13 @@ def metrics():
     if not scope["metrics"]:
         raise Refused(403, "this automation may not read metrics")
     client_id = request.args.get("client_id", type=int)
-    month = request.args.get("month", "")
     conn = get_db()
     client = conn.execute(
         "SELECT * FROM clients WHERE id = ? AND is_active = 1", (client_id,)
     ).fetchone()
-    if client is None or len(month) != 7:
-        raise Refused(404, "unknown client or month")
+    if client is None:
+        raise Refused(404, "unknown client")
+    month = _month(request.args.get("month"), "")
     pnl = measure.growth_pnl(conn, client_id, month)
     current = measure.store_metrics(conn, client_id, month)
     baseline = measure.baseline_metrics(conn, client_id, month)
@@ -493,7 +499,7 @@ def _active_client(conn, client_id) -> sqlite3.Row:
 
 def _month(value: str | None, default: str) -> str:
     month = value or default
-    if len(month) != 7 or month[4] != "-" or not (month[:4] + month[5:]).isdigit():
+    if not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])", month):
         raise Refused(400, "month must look like 2026-10")
     return month
 

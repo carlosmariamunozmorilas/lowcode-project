@@ -30,6 +30,7 @@ DELIVERY = ("impressions", "clicks", "platform_purchases", "platform_revenue_eur
 def _spend(conn, day, channel="meta", spend=50.0, **delivery):
     columns = ["client_id", "date", "channel", "spend_eur", *delivery]
     marks = ", ".join("?" for _ in columns)
+    # Column names come from the calls in this file; values go in through ? placeholders.
     conn.execute(
         f"INSERT INTO ad_spend ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608  # nosec B608
         (LUNA, day, channel, spend, *delivery.values()),

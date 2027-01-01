@@ -15,12 +15,20 @@ import os
 
 import click
 from flask import Flask, g, render_template
+from werkzeug.routing import IntegerConverter
 
 import auth
 import config
 import db
 import outbox
 from routes import actions, admin, api, clients, components, imports, reports, review
+
+
+class RowId(IntegerConverter):
+    """A row id in an address. One too large for SQLite cannot exist, so it is a 404."""
+
+    def __init__(self, url_map):
+        super().__init__(url_map, max=2**63 - 1)
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -30,6 +38,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     if settings.get("SECRET_KEY_IS_RANDOM"):
         app.logger.warning("SECRET_KEY is not set; using a random key for this run")
 
+    app.url_map.converters["int"] = RowId
     db.init_app(app)
     auth.init_app(app)
     for module in (clients, imports, actions, review, components, reports, admin, api):
@@ -64,6 +73,12 @@ def create_app(overrides: dict | None = None) -> Flask:
     @app.errorhandler(404)
     def not_found(error):
         return render_template("error.html", code=404, message="Not found."), 404
+
+    @app.errorhandler(OverflowError)
+    def number_too_large(error):
+        app.logger.warning("refused a number or date out of range", exc_info=error)
+        return render_template("error.html", code=400,
+                               message="A number or date in the request is out of range."), 400
 
     @app.errorhandler(413)
     def too_large(error):

@@ -10,13 +10,13 @@ be quietly rewritten.
 > Every piece of marketing work has to justify itself, and the record shows
 > whether it did.
 
-**Version 2 (30 October 2026):** the application is becoming a growth
-consultancy tool for a marketing agency that advises several online stores and
-builds growth systems for them — marketing, growth, automations and AI agents —
-judged on real return. Growth is the method; ROI is the scoreboard. The client
-stores and their data are fictional. See
-[`docs/product-definition-v2.md`](docs/product-definition-v2.md); nothing of v2
-is built yet.
+**Version 2** is what is built: a growth consultancy tool for a marketing agency
+that advises several online stores and builds growth systems for them —
+marketing, growth, automations and AI agents — judged on real return. Growth is
+the method; ROI is the scoreboard. The client stores and their data are
+fictional. The direction was set on 30 October 2026
+([`docs/product-definition-v2.md`](docs/product-definition-v2.md)); where the
+build stands is under [Status](#status).
 
 **New here?** [`docs/overview.md`](docs/overview.md) explains the whole
 application in plain English, around one example.
@@ -37,10 +37,11 @@ margin and it ignores people's time. Three actions in one store, at 40% margin:
 | Two product bundles — €800 and 8 hours | 3.75 | **0.11** |
 
 The campaign that looks healthy on ROAS loses money. The fix that never appears
-on a ROAS report returns the most. And the application can say so before a
-euro is spent: the campaign needs €13,375 of extra revenue to break even, while
-its own hypothesis only claims €9,600. These figures come from
-[`roi.py`](roi.py), not from a spreadsheet.
+on a ROAS report returns the most. It can be known before a euro is spent: the
+campaign needs €13,375 of extra revenue to break even, while its own hypothesis
+only claims €9,600. These figures come from the first version's formulas in
+[`roi.py`](roi.py), not from a spreadsheet; today's screens calculate from each
+store's own orders.
 
 ## What it never counts
 
@@ -60,16 +61,15 @@ money — follow my own *ROI AI Influence Model* series.
 ## Against the project brief
 
 The course's project brief sets six minimum requirements. Where each one is
-answered, for product v2. Pages marked *v1* are being revised for v2 in the
-week shown.
+answered:
 
 | Requirement | Here |
 |---|---|
-| Data model, ≥ 3 related tables | 18 tables in the v2 MVP — [specification v2](docs/specification-v2.md); [ERD](docs/design/erd.md) *v1, revised for Week 5* |
-| Automations: scheduled, event-triggered, human approval | Instant reply to a new inquiry, with a booking link for the onboarding call · daily shop-data intake · approval routing to a named lead, plus a monthly client report drafted by a read-only AI — [portfolio plan](docs/portfolio/portfolio-plan.md) |
-| ≥ 2 roles, enforced on the data | Consultant, lead and admin; each consultant sees only their assigned clients, and nobody approves their own work — [roles](docs/design/roles.md) *v1, revised for Week 5* |
-| Level-1 data flow diagram | [DFD](docs/design/dfd.md) *v1, revised for Week 8* |
-| STRIDE threat analysis | [STRIDE](docs/design/stride.md) *v1, revised for Week 8 — adds one consultant reaching another's clients* |
+| Data model, ≥ 3 related tables | 18 tables — [ERD](docs/design/erd.md), [every field and the delete rule](docs/data-model.md) |
+| Automations: scheduled, event-triggered, human approval | Five, in Make: instant reply to a new inquiry · daily shop-data intake (scheduled) · below-target alert (event) · approval routing to a named lead (human approval) · monthly client report drafted by an AI — [what each one does and its state](docs/portfolio/automation-strategy.md) |
+| ≥ 2 roles, enforced on the data | Consultant, lead, admin, and a service role for the automations; each consultant sees only their assigned clients, and nobody approves their own work — [roles](docs/design/roles.md) |
+| Level-1 data flow diagram | [DFD](docs/design/dfd.md) |
+| STRIDE threat analysis | [STRIDE](docs/design/stride.md) |
 | Data protection | Team accounts, customer codes on the fictional orders (no names or contact details) and prospects' emails in automation 1 — [GDPR](docs/design/gdpr.md) |
 
 ## Run it
@@ -106,7 +106,8 @@ announcements go) and `OUTBOX_SECRET` (which signs them); without the webhook
 URLs the announcements simply wait in the outbox, and
 `flask --app app send-announcements` sends any that are waiting. Locally these
 values go in a `.env` file next to `app.py`, which the `flask` command loads
-(python-dotenv); [`.env.example`](.env.example) lists every name with no values.
+(python-dotenv); [`.env.example`](.env.example) lists every name with no values,
+including the ones only the public server needs.
 `.env` is never committed. What was built, and how it
 differs from the specification, is in
 [`docs/v2-build-notes.md`](docs/v2-build-notes.md).
@@ -125,15 +126,21 @@ differs from the specification, is in
 | [`docs/week03-review.md`](docs/week03-review.md) | that slice reviewed by a second assistant: findings, fixes, what was left and what the reviewer got wrong |
 | [`docs/v2-build-notes.md`](docs/v2-build-notes.md) | **the v2 build (2 November 2026):** what was built, how it differs from the spec, bugs found while building, what is not built |
 | [`app.py`](app.py), [`auth.py`](auth.py), [`routes/`](routes/), [`templates/`](templates/) | the v2 application: Flask factory, sign-in and access, blueprints, screens |
-| [`measure.py`](measure.py), [`schema/002_v2.sql`](schema/002_v2.sql) | figures from the shop data; the 18-table v2 schema |
+| [`measure.py`](measure.py), [`action_plan.py`](action_plan.py) | figures from the shop data; a store's ratings, plan and estimate |
+| [`schema/002_v2.sql`](schema/002_v2.sql) and `003` to `007` | the 18-table v2 schema and its later changes |
 | [`scripts/generate_shop_data.py`](scripts/generate_shop_data.py), [`data/plan_templates.json`](data/plan_templates.json) | the fictional demo data; the 72 plan templates |
 | [`tests/`](tests/) | the pytest suite |
 | [`schema.sql`](schema.sql) | the Week 3 one-table slice's schema, kept as the record |
 | [`docs/project-definition.md`](docs/project-definition.md) | scope, invariants and the week-by-week plan |
-| [`docs/portfolio/portfolio-plan.md`](docs/portfolio/portfolio-plan.md) | the four automations — the 40% portfolio |
+| [`docs/portfolio/portfolio-plan.md`](docs/portfolio/portfolio-plan.md) | the original plan for the automations, kept as the record |
+| [`docs/portfolio/automation-strategy.md`](docs/portfolio/automation-strategy.md) | **the five automations as built** and the state of each one |
+| [`docs/deployment.md`](docs/deployment.md) | how to put the app on a public server (rehearsed, not done yet) |
+| [`docs/security-report.md`](docs/security-report.md) | the security scans, before and after |
+| [`docs/week07-bugs.md`](docs/week07-bugs.md) | the defects found while building and testing |
+| [`docs/submission/`](docs/submission/README.md) | the end-of-course deliverables and their state |
 | [`lifecycle.py`](lifecycle.py) | who may move an action to which stage, and what each stage requires |
 | [`roi.py`](roi.py) | investment, incremental revenue and profit, ROI |
-| [`schema/001_initial.sql`](schema/001_initial.sql) | the database, with its append-only record |
+| [`schema/001_initial.sql`](schema/001_initial.sql) | the first version's schema, retired and kept as the record |
 | [`docs/week02-tool-comparison.md`](docs/week02-tool-comparison.md) | Claude, Gemini and ChatGPT on the same prompt, measured |
 | [`experiments/week02/`](experiments/week02/) | the raw output of all three tools behind that comparison |
 
@@ -168,19 +175,24 @@ and the append-only record all remain; the ROI layer sits on top.
 
 ## Status
 
-Week 3, as of 28 October 2026.
+As of 27 December 2026.
 
-- **Week 1** — repository, a minimal Flask application, and the project idea above.
-- **Week 2** — Claude, Gemini and ChatGPT compared on the same prompt, with the
-  raw output kept in `experiments/week02/`. Claude chosen for the main build:
-  [`docs/week02-tool-comparison.md`](docs/week02-tool-comparison.md).
-- **Week 3** — the specification is rewritten for the ROI layer and aligned
-  with the project brief, and its core rules already run: `lifecycle.py`,
-  `roi.py` and the schema. On 28 October the first slice of the application
-  was generated from the specification by Claude, reviewed by Gemini, and
-  fixed in six separate commits: [`docs/week03-review.md`](docs/week03-review.md).
+- **The application is built and runs on a laptop**, directly or in Docker:
+  sign-in with roles, stores, plan library, action plan, the action lifecycle,
+  components, client reports, loading a store's data, and the signed API.
+- **755 automated tests pass.** They are run by hand; nothing runs them on GitHub.
+- **The five automations are built and tested in Make.** The inquiry reply, the
+  alert and the approval routing are switched on; the data intake, the approval
+  reminders and the monthly report wait until the app has a fixed public address.
+- **Not online yet.** The deployment is written down and rehearsed on the laptop:
+  [`docs/deployment.md`](docs/deployment.md).
+- **The course write-ups are not finished**:
+  [`docs/submission/README.md`](docs/submission/README.md).
+
+**How it got here:** the tools compared
+([Week 2](docs/week02-tool-comparison.md)), a first small slice generated and
+reviewed ([Week 3](docs/week03-review.md)), version 2 built on 2 November
+([build notes](docs/v2-build-notes.md)), then a layer at a time.
 
 **Dependencies.** `requirements.txt` pins every package, transitive ones
-included. The Week 3 lab moved Flask 3.1.0 → 3.1.3 and Werkzeug 3.1.3 → 3.1.9,
-clearing the six advisories `pip-audit` reported on 21 October; on 28 October
-it reports none.
+included. `pip-audit` reports no known vulnerabilities in it (27 December 2026).

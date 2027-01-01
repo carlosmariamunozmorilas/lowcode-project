@@ -66,7 +66,7 @@ customer data is processed in this project.*
   the answer to a request also carries the decision note. Accepted because the data
   is fictional (to-do item 126; [`stride.md`](stride.md), T21). For real use the
   proposal is to send only the action number and a link.
-- The monthly report prompt gets monthly totals, the client's name and the titles of
+- The monthly report prompt gets monthly totals, the client's name, that month's alert texts and the titles of
   closed actions: no orders and no customer codes (T19).
 - The email-sorting prompt gets the subject and the first 2,000 characters of the
   message. Email addresses and phone numbers are masked in the message, but not in
@@ -110,7 +110,7 @@ data-protection right.
 | Make (processor) | Prospects' emails, order rows with customer codes, and the names and email addresses of the staff it writes to |
 | Google (processor) | The emails in Gmail, the shop-data feed and logs in Sheets, and the intake form's answers |
 | Calendly (processor) | What a prospect types when booking a call |
-| AI provider, through Make (processor) | The masked prospect message, which can still hold a name; the report figures with the client's name and action titles |
+| AI provider, through Make (processor) | The masked prospect message, which can still hold a name; the report figures with the client's name, action titles and alert texts |
 
 These companies would be **processors**, and each would need a data-processing
 agreement before real data is used. Make's account is in its EU zone, but the text

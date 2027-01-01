@@ -244,7 +244,8 @@ def test_38_a_typed_benefit_is_ignored_when_the_app_computes_it(client, app_conn
     post(
         client,
         f"/components/{component}/months",
-        {"month": "2026-08", "operating_cost_eur": "100", "measured_benefit_eur": "99999"},
+        {"month": "2026-08", "operating_cost_eur": "100", "operating_hours": "0",
+         "measured_benefit_eur": "99999"},
     )
     row = app_conn.execute("SELECT * FROM component_months").fetchone()
     assert row["measured_benefit_eur"] != 99999
@@ -265,14 +266,16 @@ def test_38b_owner_of_the_origin_action_cannot_record_an_invoice_month(client, a
     post(
         client,
         f"/components/{component}/months",
-        {"month": "2026-08", "measured_benefit_eur": "650"},
+        {"month": "2026-08", "operating_cost_eur": "0", "operating_hours": "0",
+         "measured_benefit_eur": "650"},
     )
     assert app_conn.execute("SELECT COUNT(*) FROM component_months").fetchone()[0] == 0
     login(client, LEAD_B)  # independent assigned lead
     post(
         client,
         f"/components/{component}/months",
-        {"month": "2026-08", "measured_benefit_eur": "650"},
+        {"month": "2026-08", "operating_cost_eur": "0", "operating_hours": "0",
+         "measured_benefit_eur": "650"},
     )
     row = app_conn.execute("SELECT * FROM component_months").fetchone()
     assert row["measured_benefit_eur"] == 650 and row["confidence"] == "documented"
@@ -288,8 +291,9 @@ def test_review_a_second_component_sharing_a_key_records_its_cost(client, app_co
     first = _component(app_conn, origin=pilot)
     second = _component(app_conn, origin=pilot)
     login(client, CONSULTANT)
-    post(client, f"/components/{first}/months", {"month": "2026-08", "operating_cost_eur": "100"})
-    post(client, f"/components/{second}/months", {"month": "2026-08", "operating_cost_eur": "60"})
+    for component, cost in ((first, "100"), (second, "60")):
+        month = {"month": "2026-08", "operating_cost_eur": cost, "operating_hours": "0"}
+        post(client, f"/components/{component}/months", month)
     rows = app_conn.execute(
         "SELECT component_id, operating_cost_eur, measured_benefit_eur FROM component_months "
         "ORDER BY component_id"
@@ -518,7 +522,7 @@ def test_item39_a_pilot_without_a_benefit_key_is_counted_once(client, app_conn):
     app_conn.commit()
     login(client, CONSULTANT)
     for component in components:
-        month = {"month": "2026-08", "operating_cost_eur": "10"}
+        month = {"month": "2026-08", "operating_cost_eur": "10", "operating_hours": "0"}
         post(client, f"/components/{component}/months", month)
     rows = app_conn.execute(
         "SELECT measured_benefit_eur AS benefit, operating_cost_eur AS cost "

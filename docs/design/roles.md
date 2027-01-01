@@ -6,7 +6,7 @@ what a person may not do as a courtesy; the control is always on the server,
 and the tests below call the routes directly as the wrong person and expect a
 refusal.
 
-This page describes the code on `main` as of 2 December 2026
+This page describes the code as of 27 December 2026
 (`auth.py`, `lifecycle.py`, `routes/`, `schema/002_v2.sql`).
 
 ## The roles
@@ -46,7 +46,7 @@ C = create · R = read · U = update · D = delete · — = nothing.
 | **Action history** | R (written by the app, never by a person) | R | R | — |
 | **Components** | R · record a measured month | R · record a month · **invoice months only if independent of the origin action** · keep, review or retire | R | — |
 | **Component months** | C · R (append-only) | C · R (append-only) | R | — |
-| **Client reports** | R · send or reject the AI draft (a rejection needs a reason) | R · send or reject | R | C a draft (`report_draft` automation only) |
+| **Client reports** | R · correct or reject the AI draft (a rejection needs a reason) | as consultant, plus **approve it for sending** | R | C a draft (`report_draft` automation only) |
 | **Shop data** (orders, refunds, sessions, ad spend) | R (through the dashboard) | R | R | C (`shop_intake` only) · R aggregates (`/api/metrics`, `/api/alerts`: `below_target_alert` and `report_draft` only) |
 | **Automation and outbound events** | — | — | — | C through the signed API only |
 

@@ -6,17 +6,18 @@ accessibility review and the limitations section are Carlos's to write: the brie
 
 ## 1 · Testing (item 101)
 
-**443 tests pass**, run with `python -m pytest` on 27 December 2026. Growth: 90 (2 November), 158
-(2 December), 311 (20 December), 443 (27 December). Test functions by file; one function can run as several tests:
+**755 tests pass**, run with `python -m pytest` on 27 December 2026. Growth: 90 (2 November), 158
+(2 December), 311 (20 December), 755 (27 December). The last jump is mostly one file, `test_every_constraint.py`: 7 functions that run 271 times,
+once or more per database rule. Test functions by file; one function can run as several tests:
 
 | Area | Files in `tests/` | Functions |
 |---|---|---|
 | Rules of an action and its costs | `test_lifecycle.py` 23, `test_action_costs.py` 16 | 39 |
 | Measuring results | `test_measure.py` | 30 |
 | Growth action plan and paid ads | `test_action_plan.py` 27, `test_paid_ads.py` 7 | 34 |
-| Pages, roles and forms | `test_app.py` 31, `test_interface.py` 12, `test_action_form_defaults.py` 9, `test_admin_numbers.py` 2 | 54 |
+| Pages, roles and forms | `test_app.py` 31, `test_interface.py` 12, `test_action_form_defaults.py` 9, `test_admin_numbers.py` 2, `test_audit_rules.py` 16 | 70 |
 | The signed API and automations | `test_automation_api.py` 21, `test_api.py` 11, `test_api_bad_input.py` 4, `test_webhook_addresses.py` 4 | 40 |
-| Database rules | `test_schema.py` 16, `test_constraints.py` 11 | 27 |
+| Database rules | `test_schema.py` 16, `test_constraints.py` 11, `test_every_constraint.py` 7 | 34 |
 | Sign-in | `test_login_limits.py` 8, `test_login_redirect.py` 1, `test_secure_cookie.py` 1 | 10 |
 | Data and scripts | `test_ad_delivery.py` 11, `test_generator.py` 6, `test_export_feed.py` 2, `test_metric_templates_checks.py` 2, `test_load_feed.py` 1 | 22 |
 

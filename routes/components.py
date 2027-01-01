@@ -6,6 +6,7 @@ components the app fills it in. An invoice month is recorded only by an
 assigned lead who neither requested nor owned the origin action.
 """
 
+import math
 import re
 import sqlite3
 
@@ -40,13 +41,34 @@ def get_component(component_id: int, *, write: bool = False):
     return component
 
 
-def number(form, name, default=0.0):
+MAX_COUNT = 1_000_000_000_000  # runs in one month; the same cap as the API's counts
+
+
+def number(form, name):
+    """The amount typed, or None when the box is empty: not known, never zero."""
     raw = form.get(name, "").strip()
     if raw == "":
-        return default
-    value = float(raw)
-    if value != value or value < 0 or value == float("inf"):
+        return None
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or value < 0:
         raise ValueError(f"{name.replace('_', ' ')} must be a number of zero or more")
+    return value
+
+
+def count(form, name):
+    """The whole number typed, or None when the box is empty."""
+    raw = form.get(name, "").strip()
+    if raw == "":
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        value = -1
+    if not 0 <= value <= MAX_COUNT:
+        raise ValueError(f"{name.replace('_', ' ')} must be a whole number of zero or more")
     return value
 
 
@@ -113,9 +135,13 @@ def record_month(component_id):
     try:
         cost = number(form, "operating_cost_eur")
         hours = number(form, "operating_hours")
-        runs = form.get("runs", type=int)
-        failed = form.get("failed_runs", type=int)
-        freed = number(form, "hours_freed", None)
+        if cost is None or hours is None:
+            raise ValueError(
+                "a month needs its operating cost and its hours; write 0 only if there was none"
+            )
+        runs = count(form, "runs")
+        failed = count(form, "failed_runs")
+        freed = number(form, "hours_freed")
         if component["measurement"] == "invoice":
             if not lifecycle.may_record_invoice_month(
                 actor(),
@@ -126,7 +152,7 @@ def record_month(component_id):
                     "an invoice month is recorded by an assigned lead who neither requested "
                     "nor owned the original action"
                 )
-            benefit, confidence = number(form, "measured_benefit_eur", None), "documented"
+            benefit, confidence = number(form, "measured_benefit_eur"), "documented"
             if benefit is None:
                 raise ValueError("an invoice month needs the amount the invoices show")
         else:

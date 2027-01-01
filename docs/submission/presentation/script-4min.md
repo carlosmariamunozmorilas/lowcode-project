@@ -105,7 +105,7 @@ tests · security · running live. Optionally one line: "What the AI got wrong."
 
 **Facts to draw on:**
 
-- Tests: 443 on 27 Dec, run by hand before merging (nothing runs them on GitHub); count again on
+- Tests: 755 on 27 Dec, run by hand before merging (nothing runs them on GitHub); count again on
   the day with `python -m pytest`.
 - Security: Bandit, Semgrep and pip-audit, before and after
   (`security/`, `docs/security-report.md`, Summary table, 20 Dec).
